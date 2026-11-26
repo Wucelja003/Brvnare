@@ -4,10 +4,12 @@ import { AnimatePresence, motion, useReducedMotion, type Variants } from 'motion
 import { useI18n } from '../i18n/LanguageContext'
 import { packagePlans } from '../data/packages'
 import SplitHeading from '../Components/fx/SplitHeading'
+import PricingNote, { ImportantNote } from '../Components/PricingNote'
 
 const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1]
 
 interface Plan {
+  id: string
   name: string
   pricePerM2: string
   tagline: string
@@ -18,10 +20,11 @@ interface Plan {
 
 // Isti izvor podataka kao i strana „Naši paketi" (src/data/packages.ts)
 const plans: Plan[] = packagePlans.map((p) => ({
+  id: p.id,
   name: p.name,
-  pricePerM2: `od ${p.pricePerM2}/m²`,
+  pricePerM2: `${p.pricePerM2}/m²`,
   tagline: p.tagline,
-  lead: 'Uključeno u paket:',
+  lead: 'Šta donosi paket:',
   cta: `Izaberi ${p.name}`,
   features: p.features,
 }))
@@ -125,7 +128,7 @@ export default function Packages() {
                     </span>
                     <span className="flex-1">
                       <span className="flex flex-wrap items-baseline justify-between gap-2">
-                        <span className="text-lg font-bold text-brand-green">
+                        <span className="font-serif text-lg font-bold uppercase tracking-[0.06em] text-brand-green">
                           {option.name}
                         </span>
                         <span className="text-sm font-bold text-brand-brown">
@@ -171,6 +174,9 @@ export default function Packages() {
                     {t('packages.priceLabel')}
                   </span>
                 </div>
+                <div className="mt-4">
+                  <ImportantNote dark brief />
+                </div>
 
                 <p className="mt-8 text-sm font-semibold text-brand-cream">
                   {plan.lead}
@@ -190,7 +196,7 @@ export default function Packages() {
                 </ul>
 
                 <Link
-                  to="/kontakt"
+                  to={`/konfigurator?paket=${plan.id}`}
                   className="mt-8 block w-full rounded-full bg-brand-cream px-8 py-3.5 text-center text-sm font-bold uppercase tracking-[0.08em] text-brand-brown transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_34px_-8px_rgba(0,0,0,0.4)]"
                 >
                   {plan.cta}
@@ -200,12 +206,16 @@ export default function Packages() {
           </motion.div>
         </div>
 
+        <motion.div variants={item} className="mx-auto mt-8 max-w-3xl">
+          <PricingNote variant="footnote" />
+        </motion.div>
+
         <motion.div variants={item} className="mt-10 text-center">
           <Link
-            to="/paketi"
+            to="/paketi#poredjenje"
             className="group inline-flex items-center gap-2 rounded-full border border-brand-brown/25 bg-[#faf6ec]/70 px-7 py-3.5 text-sm font-semibold text-brand-brown backdrop-blur-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-brand-brown/50 hover:bg-[#f8f1e0]"
           >
-            Uporedite pakete u detalje
+            Uporedite sva tri paketa
             <span
               aria-hidden="true"
               className="transition-transform duration-300 group-hover:translate-x-1"

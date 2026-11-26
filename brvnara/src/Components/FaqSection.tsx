@@ -20,43 +20,67 @@ const faqs = [
     tag: 'Cena',
     question: 'Koliko košta izgradnja brvnare?',
     answer:
-      'Cena zavisi od kvadrature, izabranog paketa i završne obrade. Okvirno kreće od 350 €/m² za osnovnu vikendicu. Nakon konsultacija dobijate tačnu ponudu. (Placeholder tekst.)',
+      'Cena zavisi od izabranog modela, kvadrature i paketa opreme: STANDARD 500 €/m², PREMIUM 700 €/m² i LUX 900 €/m². Nakon konsultacija dobijate tačnu ponudu.',
   },
   {
     tag: 'Cena',
-    question: 'Da li je moguće plaćanje na rate?',
+    question: 'Šta je uključeno u cenu po m²?',
     answer:
-      'Da, plaćanje se odvija po fazama izgradnje. Detalje dinamike dogovaramo prilikom potpisivanja ugovora. (Placeholder tekst.)',
+      'Cene po m² su po sistemu ključ u ruke: kompletan materijal prema paketu, prevoz do lokacije, svi troškovi carine i PDV-a, smeštaj radnika, organizacija i logistika gradnje, kompletna izrada i montaža. Temeljna ploča nije uključena — njenu izradu obezbeđuje naručilac pre početka montaže.',
+  },
+  {
+    tag: 'Cena',
+    question: 'Koja je razlika između paketa STANDARD, PREMIUM i LUX?',
+    answer:
+      'Svaki paket donosi različit nivo kvaliteta materijala, termoizolacije, stolarije, kupatilskog programa i komfora. Paket možete kombinovati sa bilo kojim modelom i kvadraturom — detaljno poređenje je na stranici Paketi.',
+  },
+  {
+    tag: 'Gradnja',
+    question: 'Mogu li da pošaljem svoj projekat?',
+    answer:
+      'Da. Možete izabrati model iz našeg kataloga ili nam dostaviti sopstveni projekat, skicu, fotografiju ili idejno rešenje brvnare koju želite da izgradimo.',
+  },
+  {
+    tag: 'Cena',
+    question: 'Kako se plaća izgradnja?',
+    answer:
+      'Uz potpisan ugovor uplaćuje se avans od 50% ukupne ugovorene cene — od tog dana teče rok izrade od 90 kalendarskih dana. Ostali detalji definišu se ugovorom.',
   },
   {
     tag: 'Gradnja',
     question: 'Koliko traje izgradnja kućice?',
     answer:
-      'U proseku od 6 do 12 nedelja, u zavisnosti od veličine i složenosti projekta. (Placeholder tekst.)',
+      'Rok za izradu i završetak brvnare iznosi 90 kalendarskih dana. Rok počinje da teče kada je potpisan ugovor i uplaćen avans od 50% ukupne ugovorene cene. Pre početka radova naručilac obezbeđuje temeljnu ploču i uslove za nesmetan početak izgradnje.',
   },
   {
     tag: 'Gradnja',
     question: 'Da li gradite na mojoj parceli?',
     answer:
-      'Da. Kućicu izrađujemo i sklapamo na vašoj lokaciji, uz prethodnu pripremu terena i temelja. (Placeholder tekst.)',
+      'Da. Materijal dovozimo do vaše lokacije i brvnaru gradimo na licu mesta — prevoz, smeštaj radnika i montaža su uključeni u cenu. Pre početka montaže potrebno je da naručilac obezbedi temeljnu ploču, u skladu sa tehničkim zahtevima projekta.',
   },
   {
     tag: 'Materijali',
-    question: 'Koje drvo koristite?',
+    question: 'Od kog drveta gradite?',
     answer:
-      'Koristimo kvalitetno, sušeno drvo (smreka/bor) prilagođeno klimi, sa zaštitnim premazima. (Placeholder tekst.)',
+      'Brvnaru izrađujemo od poluoblice ili ravnog brvna — prema vašem izboru, u svim paketima. Unutrašnja obloga je od prvoklasne austrijske lamperije (STANDARD i PREMIUM) ili kvalitetne lamperije i drugih obloga po izboru (LUX).',
+  },
+  {
+    tag: 'Materijali',
+    question: 'Da li su klima i podno grejanje uključeni?',
+    answer:
+      'Klima uređaj od 18.000 BTU uključen je u PREMIUM i LUX paket. Podno grejanje na aluminijumskim trakama dobija se u LUX paketu. U STANDARD paketu nisu uključeni ni klima ni podno grejanje.',
   },
   {
     tag: 'Materijali',
     question: 'Kakva je izolacija?',
     answer:
-      'Ugrađujemo termo i zvučnu izolaciju za celogodišnji boravak; nivo zavisi od paketa. (Placeholder tekst.)',
+      'Koristimo kamenu vunu sa parnom branom ili parnom kočnicom. U zidovima je 10 cm (STANDARD i PREMIUM), odnosno najmanje 15 cm u LUX paketu; u krovu 10 cm (STANDARD) ili 20 cm (PREMIUM i LUX).',
   },
   {
     tag: 'Rokovi',
     question: 'Da li dobijam garanciju?',
     answer:
-      'Da, na konstrukciju dajemo garanciju do 10 godina (zavisno od paketa). (Placeholder tekst.)',
+      'Da, na izvedene radove dajemo garanciju — tačni uslovi navode se u ugovoru. (Placeholder tekst.)',
   },
 ]
 

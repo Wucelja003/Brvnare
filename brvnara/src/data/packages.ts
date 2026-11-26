@@ -1,295 +1,483 @@
 /**
- * Podaci o paketima — PLACEHOLDER sadržaj (cene, rokovi i specifikacije se menjaju
- * kada dobijemo konačne podatke od Jela Komerc). Sve na jednom mestu da ista
- * cifra ne bi stajala na dva različita mesta na sajtu.
+ * Paketi izgradnje: STANDARD, PREMIUM i LUX — podaci od klijenta.
+ *
+ * Paket je NIVO OPREME i kombinuje se sa bilo kojim modelom i kvadraturom,
+ * ili sa projektom koji kupac sam dostavi. Cena je po m².
+ * Sve je na jednom mestu da ista cifra ne bi stajala na dva mesta na sajtu.
  */
 
+/** Jedna sekcija specifikacije (A. Konstrukcija i zidovi, B. Krov…) */
+export interface SpecSection {
+  code: string
+  title: string
+  /** Uvodna rečenica iznad stavki, npr. „Birate jednu od dve opcije:" */
+  intro?: string
+  items: string[]
+  /** Stavke koje NISU uključene u paket */
+  excluded?: string[]
+}
+
 export interface PackagePlan {
-  id: 'vikendica' | 'porodicna' | 'premium'
+  id: 'standard' | 'premium' | 'lux'
   name: string
+  /** Kratak slogan paketa */
   tagline: string
+  /** Opis paketa — kome je namenjen */
+  description: string
+  /** Prikaz cene, npr. „500 €" */
   pricePerM2: string
+  /** Ista cena kao broj — za računanje okvirne cene modela */
+  priceValue: number
   priceNote: string
-  sizeRange: string
-  buildTime: string
-  warranty: string
+  /** Tri ključne debljine izolacije za karticu */
+  stats: { label: string; value: string }[]
   badge?: string
   highlight?: boolean
-  /** Kratak opis za karticu */
-  summary: string
-  /** Glavne stavke na kartici */
+  /** Najvažnije stavke za karticu paketa */
   features: string[]
-  /** Detaljno objašnjenje na stranici paketa */
-  paragraphs: string[]
-  idealFor: string[]
+  /** Kompletna specifikacija */
+  specs: SpecSection[]
+}
+
+// Sekcije koje su iste u STANDARD i PREMIUM paketu
+const roofBase = [
+  'Falcovani plastificirani lim u antracit boji, debljine 0,6 mm.',
+  'Ventilacioni sloj od približno 4–5 cm.',
+  'Kontra-letve i letve.',
+  'Vodonepropusna, paropropusna krovna membrana.',
+  'Daska za pokrivanje, ukoliko je predviđena sistemom.',
+  'Drvena krovna konstrukcija.',
+]
+
+const wallsBase = [
+  'Izrada brvnare od poluoblice ili ravnog brvna, prema izboru kupca.',
+  'Noseća drvena konstrukcija.',
+  'Kamena vuna debljine 10 cm.',
+  'Parna brana ili parna kočnica, prema tehničkom rešenju.',
+  'Unutrašnja obloga od prvoklasne austrijske lamperije.',
+]
+
+const plumbing: SpecSection = {
+  code: 'G',
+  title: 'Vodovod i kanalizacija',
+  items: ['Kompletna instalacija vodovodnih i kanalizacionih cevi.'],
 }
 
 export const packagePlans: PackagePlan[] = [
   {
-    id: 'vikendica',
-    name: 'Vikendica',
-    tagline: 'Kompaktna kućica za odmor i kraće boravke.',
-    pricePerM2: '350 €',
-    priceNote: 'od, po m² — bez PDV-a',
-    sizeRange: '20 – 45 m²',
-    buildTime: '4 – 6 nedelja',
-    warranty: '5 godina',
-    summary:
-      'Osnovni paket sa svim što je potrebno da kućica bude useljiva: nosiva konstrukcija od sušenog drveta, izolacija, krov, stolarija i osnovne instalacije.',
+    id: 'standard',
+    name: 'Standard',
+    tagline: 'Praktično i funkcionalno rešenje za udoban boravak u prirodi.',
+    description:
+      'STANDARD paket namenjen je kupcima koji žele kvalitetnu i funkcionalnu brvnaru sa kompletnom osnovnom opremom i pažljivo odabranim materijalima.',
+    pricePerM2: '500 €',
+    priceValue: 500,
+    priceNote: 'po m²',
+    stats: [
+      { label: 'Zidovi', value: '10 cm' },
+      { label: 'Krov', value: '10 cm' },
+      { label: 'Pod (XPS)', value: '3 cm' },
+    ],
     features: [
-      'Konstrukcija od sušene smreke, 10 cm',
-      'Termoizolacija 10 cm i limeni krov',
-      'PVC stolarija sa dvostrukim staklom',
-      'Elektro instalacije i osnovna rasveta',
-      'Jedno kupatilo sa osnovnom sanitarijom',
-      'Idejni 3D projekat, transport i montaža',
+      'Poluoblica ili ravno brvno, po vašem izboru',
+      'Kamena vuna 10 cm u zidovima i krovu',
+      'Drvena prozorska i vrataška stolarija',
+      'Sigurnosna ulazna vrata do 350 €',
+      'Keramika prve klase do 20 €/m²',
+      'Kompletno opremljeno kupatilo sa bojlerom',
     ],
-    paragraphs: [
-      'Vikendica je najjednostavniji način da dođete do svoje brvnare. Radimo je po jednom od proverenih tipskih rasporeda, uz manje izmene po vašoj želji — pomeranje pregrade, dodatni prozor, veća terasa.',
-      'Kućica se izrađuje u našoj radionici, a na vašu parcelu stiže kao gotov sklop koji montiramo za nekoliko dana. Vi pripremate temeljnu ploču i priključke, mi donosimo sve ostalo.',
-      'Paket je zamišljen za sezonski boravak — proleće i jesen bez problema, zima uz dogrevanje. Ako planirate celogodišnji život, preporučujemo Porodičnu brvnaru zbog deblje izolacije.',
-    ],
-    idealFor: [
-      'Vikend odmor i boravak u prirodi',
-      'Izdavanje turistima (glamping, seoski turizam)',
-      'Gostinsku kućicu u dvorištu',
-      'Manje parcele i ograničen budžet',
-    ],
-  },
-  {
-    id: 'porodicna',
-    name: 'Porodična brvnara',
-    tagline: 'Topao dom za celogodišnji boravak cele porodice.',
-    pricePerM2: '550 €',
-    priceNote: 'od, po m² — bez PDV-a',
-    sizeRange: '45 – 90 m²',
-    buildTime: '6 – 10 nedelja',
-    warranty: '7 godina',
-    badge: 'Najtraženiji',
-    highlight: true,
-    summary:
-      'Sve iz Vikendice, ali sa debljom izolacijom, kvalitetnijom stolarijom, opremljenom kuhinjom i rasporedom koji crtamo isključivo po vašoj meri.',
-    features: [
-      'Konstrukcija od sušene smreke/bora, 14 cm',
-      'Termo i zvučna izolacija 16 cm',
-      'Drvo-alu stolarija sa trostrukim staklom',
-      'Opremljena kuhinja i do dva kupatila',
-      'Raspored i enterijer po vašoj meri',
-      '3D projekat enterijera i projekt menadžer',
-    ],
-    paragraphs: [
-      'Ovo je paket koji bira većina naših klijenata. Kreće od praznog papira: sedimo sa vama, slušamo kako živite i crtamo raspored oko toga — koliko soba, gde ide kuhinja, sa koje strane hoćete jutarnje sunce.',
-      'Izolacija i stolarija su na nivou savremene montažne kuće, pa je boravak prijatan i zimi, uz razumne račune za grejanje. Kuhinja stiže opremljena, a kupatila u potpunosti završena.',
-      'Kroz ceo posao vodi vas jedan projekt menadžer — jedan broj telefona za sva pitanja, od potpisa ugovora do primopredaje ključeva.',
-    ],
-    idealFor: [
-      'Stalno stanovanje četvoročlane porodice',
-      'Zamenu stana kućom na periferiji',
-      'Kuću za izdavanje tokom cele godine',
-      'Parcele sa lepim pogledom koje traže poseban raspored',
+    specs: [
+      { code: 'A', title: 'Konstrukcija i zidovi', items: wallsBase },
+      {
+        code: 'B',
+        title: 'Krov',
+        items: [
+          ...roofBase,
+          'Kamena vuna ukupne debljine 10 cm.',
+          'Parna brana ili parna kočnica, prema tehničkom rešenju.',
+          'Instalacioni prostor.',
+          'Unutrašnja obloga od prvoklasne austrijske lamperije ili gips-kartonskih ploča, prema izboru kupca.',
+        ],
+      },
+      {
+        code: 'C',
+        title: 'Spoljna stolarija',
+        items: ['Drvena prozorska i vrataška stolarija.', 'Drveni pervajzi oko svih prozora.'],
+      },
+      {
+        code: 'D',
+        title: 'Unutrašnja stolarija',
+        items: ['Unutrašnja vrata za sve prostorije, sa pripadajućim štokovima.'],
+      },
+      {
+        code: 'E',
+        title: 'Ulazna vrata',
+        items: ['Sigurnosna ulazna vrata, prema izboru kupca, u vrednosti do 350 €.'],
+      },
+      {
+        code: 'F',
+        title: 'Elektroinstalacije',
+        items: [
+          'Kompletna elektroinstalacija.',
+          'Kablovi odgovarajuće klase reakcije na požar, prema projektu.',
+          'Aling-Conel prekidači i utičnice osnovne serije.',
+          'Bele maske i standardni mehanizmi.',
+          'Automatski osigurači renomiranog proizvođača.',
+          'FID/RCD zaštitna sklopka.',
+          'Razvodna tabla sa jasno označenim strujnim krugovima.',
+          'Zaštitne instalacione cevi.',
+          'Uzemljenje i izjednačenje potencijala.',
+        ],
+      },
+      plumbing,
+      {
+        code: 'H',
+        title: 'Podovi i keramika',
+        items: ['XPS – Stirodur debljine 3 cm.', 'Keramičke pločice prve klase, u vrednosti do 20 €/m².'],
+      },
+      {
+        code: 'I',
+        title: 'Kupatilo',
+        items: [
+          'Standardna WC šolja.',
+          'Linearni slivnik.',
+          'Tuš kabina ili kada, prema izboru kupca.',
+          'Tuš baterija.',
+          'Baterija za lavabo.',
+          'Lavabo sa ormarićem.',
+          'Bojler renomiranog proizvođača.',
+        ],
+      },
+      {
+        code: 'J',
+        title: 'Grejanje i hlađenje',
+        items: [],
+        excluded: [
+          'Klima uređaj nije uključen u STANDARD paket.',
+          'Podno grejanje nije uključeno u STANDARD paket.',
+        ],
+      },
     ],
   },
   {
     id: 'premium',
-    name: 'Premium brvnara',
-    tagline: 'Brvnara po meri, do najsitnijeg detalja enterijera.',
-    pricePerM2: '800 €',
-    priceNote: 'od, po m² — bez PDV-a',
-    sizeRange: '70 – 150+ m²',
-    buildTime: '10 – 16 nedelja',
-    warranty: '10 godina',
-    badge: 'Ključ u ruke',
-    summary:
-      'Kompletan projekat ključ u ruke: lepljena lamela, podno grejanje, pametna kuća, nameštaj po meri i završna obrada u premium materijalima.',
+    name: 'Premium',
+    tagline: 'Viši nivo opreme, kvalitetnija stolarija i dodatni komfor.',
+    description:
+      'PREMIUM paket namenjen je kupcima koji žele unapređenu opremljenost, kvalitetniju spoljnu stolariju, modernije kupatilo, bolju završnu obradu i klima uređaj uključen u cenu.',
+    pricePerM2: '700 €',
+    priceValue: 700,
+    priceNote: 'po m²',
+    badge: 'Klima uključena',
+    highlight: true,
+    stats: [
+      { label: 'Zidovi', value: '10 cm' },
+      { label: 'Krov', value: '20 cm' },
+      { label: 'Pod (XPS)', value: '3–5 cm' },
+    ],
     features: [
-      'Konstrukcija od lepljene lamele, 16 cm',
-      'Izolacija 20 cm i energetski razred A',
-      'Podno grejanje i toplotna pumpa',
-      'Pametna kuća, scenska rasveta',
-      'Nameštaj i stolarija po meri',
-      'Garancija 10 godina i servis 3 godine',
+      'Kamena vuna 20 cm u krovu',
+      'Sedmokomorna PVC stolarija, antracit ili crna',
+      'Sigurnosna ulazna vrata do 500 €',
+      'Schneider Electric ili Aling-Conel Experience',
+      'Geberit ugradni vodokotlić i premium sanitarije',
+      'Klima uređaj 18.000 BTU uključen u cenu',
     ],
-    paragraphs: [
-      'Premium paket je za one koji žele da se ušetaju u gotovu kuću — sa nameštajem, posteljinom u ormanu i upaljenim grejanjem. Ništa nije tipsko: svaki element se crta, bira i pravi za vas.',
-      'Radimo sa lepljenom lamelom koja se ne uvija i drži savršenu geometriju i na velikim rasponima, pa su moguća staklena platna po celoj visini i otvoreni prostori bez stubova u sredini.',
-      'Kuća se predaje sa podnim grejanjem, toplotnom pumpom, rekuperacijom i pametnim sistemom kojim upravljate sa telefona — grejanje, rasveta, roletne i nadzor.',
+    specs: [
+      { code: 'A', title: 'Konstrukcija i zidovi', items: wallsBase },
+      {
+        code: 'B',
+        title: 'Krov',
+        items: [
+          ...roofBase,
+          'Kamena vuna ukupne debljine 20 cm.',
+          'Parna brana ili parna kočnica, prema tehničkom rešenju.',
+          'Instalacioni prostor.',
+          'Unutrašnja obloga od kvalitetne lamperije ili gips-kartonskih ploča, prema izboru kupca.',
+        ],
+      },
+      {
+        code: 'C',
+        title: 'Spoljna stolarija',
+        items: ['PVC stolarija u antracit ili crnoj boji.', 'Sedmokomorni PVC profil.'],
+      },
+      {
+        code: 'D',
+        title: 'Unutrašnja stolarija',
+        items: ['Unutrašnja vrata standardnog kvaliteta, sa pripadajućim štokovima.'],
+      },
+      {
+        code: 'E',
+        title: 'Ulazna vrata',
+        items: ['Sigurnosna ulazna vrata, prema izboru kupca, u vrednosti do 500 €.'],
+      },
+      {
+        code: 'F',
+        title: 'Elektroinstalacije',
+        items: [
+          'Kompletna elektroinstalacija.',
+          'Prekidači i utičnice Schneider Electric ili Aling-Conel Experience.',
+          'Dekorativne maske u antracit, crnoj ili drugoj odabranoj boji.',
+          'Kvalitetniji dizajnerski mehanizmi.',
+          'Modularne USB utičnice na predviđenim pozicijama.',
+          'Prenaponska zaštita u razvodnoj tabli.',
+          'Unapređena zaštita strujnih krugova.',
+          'Dodatne mrežne i TV instalacije.',
+          'Priprema za pametno upravljanje rasvetom i grejanjem.',
+        ],
+      },
+      plumbing,
+      {
+        code: 'H',
+        title: 'Podovi i keramika',
+        items: ['XPS – Stirodur debljine od 3 do 5 cm.', 'Keramičke pločice prve klase, u vrednosti do 30 €/m².'],
+      },
+      {
+        code: 'I',
+        title: 'Kupatilo — PREMIUM oprema',
+        items: [
+          'Geberit ugradni vodokotlić sa konzolnom WC šoljom.',
+          'Sanitarije premium kvaliteta.',
+          'Kvalitetan lavabo i kupatilski ormarić.',
+          'Kvalitetne baterije za lavabo i tuš.',
+          'Tuš kabina ili kada, prema izboru kupca.',
+          'Linearni slivnik.',
+          'Bojler renomiranog proizvođača.',
+        ],
+      },
+      {
+        code: 'J',
+        title: 'Grejanje i hlađenje',
+        items: ['Klima uređaj kapaciteta 18.000 BTU, uključen u cenu paketa.'],
+        excluded: ['Podno grejanje nije uključeno u PREMIUM paket.'],
+      },
     ],
-    idealFor: [
-      'Reprezentativne kuće i vile u planini',
-      'Butik smeštaj visoke kategorije',
-      'Velike raspone i staklene fasade',
-      'Klijente koji žele ključ u ruke bez svakodnevnog angažovanja',
+  },
+  {
+    id: 'lux',
+    name: 'Lux',
+    tagline: 'Najviši nivo opremljenosti, unapređena termoizolacija i maksimalan komfor.',
+    description:
+      'LUX paket predstavlja našu najvišu kategoriju izgradnje. Namenjen je kupcima koji žele brvnaru sa dodatno unapređenom termoizolacijom, kvalitetnijom stolarijom, luksuznijim kupatilskim programom, kvalitetnijim završnim materijalima i sistemom podnog grejanja.',
+    pricePerM2: '900 €',
+    priceValue: 900,
+    priceNote: 'po m²',
+    badge: 'Podno grejanje',
+    stats: [
+      { label: 'Zidovi', value: '15+ cm' },
+      { label: 'Krov', value: '20 cm' },
+      { label: 'Pod (XPS)', value: '5–8 cm' },
+    ],
+    features: [
+      'Kamena vuna min. 15 cm u zidovima, 20 cm u krovu',
+      'Osmokomorna PVC ili aluminijum-PVC stolarija',
+      'Ulazna vrata do 1.000 €, unutrašnja do 300 €/kom',
+      'Granitna keramika (Italija / Španija) do 40 €/m²',
+      'Podno grejanje na aluminijumskim trakama',
+      'Klima uređaj 18.000 BTU uključen u cenu',
+    ],
+    specs: [
+      {
+        code: 'A',
+        title: 'Konstrukcija i zidovi',
+        items: [
+          'Izrada brvnare od poluoblice ili ravnog brvna, prema izboru kupca.',
+          'Unapređena termoizolacija zidova – najmanje 5 cm deblja u odnosu na ostale pakete.',
+          'Kamena vuna u zidovima debljine najmanje 15 cm.',
+          'Kvalitetna parna brana ili parna kočnica, prema tehničkom proračunu.',
+          'Unutrašnja završna obrada od kvalitetne lamperije ili druge odabrane obloge.',
+        ],
+      },
+      {
+        code: 'B',
+        title: 'Krov',
+        items: [
+          'Falcovani plastificirani lim u antracit boji, debljine 0,6 mm.',
+          'Kvalitetna krovna membrana.',
+          'Ventilacioni sloj.',
+          'Kvalitetna drvena krovna konstrukcija.',
+          'Kamena vuna ukupne debljine 20 cm.',
+          'Parna brana ili parna kočnica, prema tehničkom rešenju.',
+          'Instalacioni prostor.',
+          'Unutrašnja završna obrada od kvalitetne lamperije ili druge odabrane obloge.',
+        ],
+      },
+      {
+        code: 'C',
+        title: 'Spoljna stolarija',
+        intro: 'Kupac može da izabere jednu od dve opcije:',
+        items: ['PVC stolarija u antracit boji, osmokomorni profil.', 'Aluminijum-PVC stolarija.'],
+      },
+      {
+        code: 'D',
+        title: 'Unutrašnja stolarija',
+        items: [
+          'Unutrašnja vrata višeg kvaliteta.',
+          'Izbor modela i završne obrade prema želji kupca.',
+          'Vrednost do 300 € po komadu.',
+        ],
+      },
+      {
+        code: 'E',
+        title: 'Ulazna vrata',
+        items: ['Sigurnosna ulazna vrata višeg kvaliteta, prema izboru kupca, u vrednosti do 1.000 €.'],
+      },
+      {
+        code: 'F',
+        title: 'Elektroinstalacije',
+        items: [
+          'Kompletna elektroinstalacija.',
+          'Prekidači i utičnice Schneider Electric ili Aling-Conel Experience.',
+          'Dizajnerske maske i mehanizmi.',
+          'Prenaponska zaštita.',
+          'Unapređena zaštita električnih instalacija.',
+          'Dodatne mrežne i TV instalacije.',
+          'Priprema za pametno upravljanje rasvetom i grejanjem.',
+        ],
+      },
+      plumbing,
+      {
+        code: 'H',
+        title: 'Podovi i keramika',
+        items: [
+          'XPS – Stirodur debljine od 5 do 8 cm.',
+          'Granitna keramika italijanskog ili španskog porekla.',
+          'Izbor keramike u vrednosti do 40 €/m².',
+        ],
+      },
+      {
+        code: 'I',
+        title: 'Kupatilo — LUX oprema',
+        items: [
+          'Geberit WC šolja sa konzolom i ugradnim vodokotlićem.',
+          'Sanitarije premium kvaliteta.',
+          'Kvalitetan lavabo i kupatilski ormarić.',
+          'Premium baterije za lavabo i tuš.',
+          'Kvalitetna tuš kabina ili kada, prema izboru kupca.',
+          'Linearni slivnik.',
+          'Bojler renomiranog proizvođača.',
+        ],
+      },
+      {
+        code: 'J',
+        title: 'Sistem podnog grejanja',
+        items: [
+          'Podno grejanje na aluminijumskim trakama.',
+          'Kompletna instalacija podnog grejanja.',
+          'Sav potreban instalacioni materijal.',
+          'Razvodni elementi i pripadajuća oprema prema projektu.',
+        ],
+      },
+      {
+        code: 'K',
+        title: 'Grejanje i hlađenje',
+        items: ['Klima uređaj kapaciteta 18.000 BTU, uključen u cenu paketa.'],
+      },
     ],
   },
 ]
 
-/** Vrednost u tabeli: true = uključeno, false = nije uključeno, string = detalj */
-export type CompareValue = boolean | string
+/**
+ * Tabela za poređenje paketa — tačno kako ju je klijent dostavio.
+ * Treba da bude posebno vidljiva, da kupac na prvi pogled uporedi razlike.
+ */
+export const comparisonRows: { label: string; values: [string, string, string] }[] = [
+  // Cena se uzima iz paketa iznad, da ista cifra ne stoji na dva mesta
+  {
+    label: 'Cena po m²',
+    values: packagePlans.map((p) => p.pricePerM2) as [string, string, string],
+  },
+  { label: 'Zidna izolacija', values: ['10 cm', '10 cm', 'Min. 15 cm'] },
+  { label: 'Krovna izolacija', values: ['10 cm', '20 cm', '20 cm'] },
+  { label: 'Spoljna stolarija', values: ['Drvena', 'PVC 7-komorna', 'PVC 8-komorna ili ALU-PVC'] },
+  { label: 'Boja stolarije', values: ['Drvo', 'Antracit/crna', 'Antracit'] },
+  { label: 'Ulazna vrata', values: ['Do 350 €', 'Do 500 €', 'Do 1.000 €'] },
+  { label: 'Unutrašnja vrata', values: ['Standardna', 'Standardna', 'Do 300 €/kom'] },
+  { label: 'Stirodur', values: ['3 cm', '3–5 cm', '5–8 cm'] },
+  {
+    label: 'Keramika',
+    values: ['Do 20 €/m²', 'Do 30 €/m²', 'Granitna, italijanska ili španska, do 40 €/m²'],
+  },
+  { label: 'WC šolja', values: ['Standardna', 'Geberit ugradna', 'Geberit sa konzolom'] },
+  { label: 'Sanitarije', values: ['Standardne', 'Premium', 'Premium'] },
+  {
+    label: 'Elektrooprema',
+    values: ['Aling-Conel osnovna', 'Schneider / Aling-Conel Experience', 'Schneider / Aling-Conel Experience'],
+  },
+  { label: 'Klima uređaj', values: ['Nije uključena', '18.000 BTU', '18.000 BTU'] },
+  {
+    label: 'Podno grejanje',
+    values: ['Nije uključeno', 'Nije uključeno', 'Uključeno, aluminijumske trake'],
+  },
+]
 
-export interface CompareGroup {
-  group: string
-  rows: { label: string; values: [CompareValue, CompareValue, CompareValue] }[]
+/**
+ * Šta je uključeno u cenu (tekst klijenta).
+ * Cene po m² su po sistemu KLJUČ U RUKE, bez temeljne ploče.
+ */
+export const priceIncluded = {
+  /** VAŽNA NAPOMENA — stoji odmah ispod cene svakog paketa */
+  importantTitle: 'Važna napomena',
+  important: [
+    'Istaknute cene po m² za STANDARD, PREMIUM i LUX paket odnose se na izradu brvnare po sistemu KLJUČ U RUKE, bez izrade temeljne ploče.',
+    'Izrada temeljne ploče nije uključena u cenu nijednog paketa i predstavlja obavezu naručioca objekta. Naručilac je dužan da obezbedi i pripremi temeljnu ploču pre početka montaže i izgradnje brvnare, u skladu sa tehničkim zahtevima projekta.',
+    'Cena po m² obuhvata kompletnu izradu brvnare prema specifikaciji izabranog paketa, kao i sve troškove navedene u nastavku.',
+  ],
+
+  /** ŠTA JE UKLJUČENO U CENU — posebno izdvojena sekcija */
+  title: 'U cenu je uključeno',
+  listTitle: 'U cenu izgradnje brvnare uračunati su:',
+  items: [
+    'Kompletan materijal potreban za izradu kuće prema izabranom paketu.',
+    'Prevoz kompletnog materijala za kuću do lokacije izgradnje.',
+    'Svi troškovi carine i PDV-a.',
+    'Smeštaj radnika tokom izvođenja radova.',
+    'Troškovi organizacije i logistike gradnje.',
+    'Kompletna izrada i montaža brvnare.',
+    'Svi radovi i materijali predviđeni specifikacijom izabranog paketa.',
+    'Završetak objekta po sistemu KLJUČ U RUKE.',
+  ],
+  outro:
+    'Kupac dobija kompletnu brvnaru prema odabranom paketu, bez potrebe da posebno organizuje nabavku materijala, transport i izvođenje radova koji su obuhvaćeni ponudom.',
+  foundationNote: 'Napomena: Temeljna ploča nije uključena u cenu i njenu izradu obezbeđuje naručilac.',
+
+  /** Jedna rečenica za ispod tabela i cena */
+  short:
+    'Cene po m² su po sistemu ključ u ruke i uključuju materijal, prevoz do lokacije, carinu i PDV, smeštaj radnika i montažu. Temeljna ploča nije uključena — obezbeđuje je naručilac.',
 }
 
-export const compareGroups: CompareGroup[] = [
-  {
-    group: 'Konstrukcija i temelji',
-    rows: [
-      {
-        label: 'Nosiva konstrukcija',
-        values: [
-          'Sušena smreka 10 cm',
-          'Sušena smreka/bor 14 cm',
-          'Lepljena lamela 16 cm',
-        ],
-      },
-      {
-        label: 'Podna konstrukcija',
-        values: ['12 cm', '18 cm', '24 cm + podno grejanje'],
-      },
-      { label: 'Projekat temeljne ploče', values: [true, true, true] },
-      { label: 'Statički proračun', values: [false, true, true] },
-      { label: 'Terasa', values: ['Opciono', 'Uključena', 'Uključena, po meri'] },
-    ],
-  },
-  {
-    group: 'Izolacija i krov',
-    rows: [
-      {
-        label: 'Termoizolacija zidova',
-        values: ['10 cm', '16 cm', '20 cm + paropropusna folija'],
-      },
-      { label: 'Zvučna izolacija', values: [false, true, true] },
-      {
-        label: 'Krovni pokrivač',
-        values: ['Limeni pokrivač', 'Lim ili šindra', 'Falcovani lim / šindra po izboru'],
-      },
-      { label: 'Oluci i opšivke', values: [true, true, true] },
-      { label: 'Energetski razred (procena)', values: ['C', 'B', 'A'] },
-    ],
-  },
-  {
-    group: 'Stolarija',
-    rows: [
-      {
-        label: 'Prozori',
-        values: [
-          'PVC, dvostruko staklo',
-          'Drvo-alu, trostruko staklo',
-          'Drvo-alu po meri, trostruko staklo',
-        ],
-      },
-      {
-        label: 'Ulazna vrata',
-        values: ['Sigurnosna', 'Sigurnosna, termo', 'Premium, pametna brava'],
-      },
-      {
-        label: 'Unutrašnja vrata',
-        values: ['Standardna', 'Furnirana', 'Po meri'],
-      },
-      { label: 'Roletne / zastori', values: [false, 'Roletne', 'Motorne roletne'] },
-    ],
-  },
-  {
-    group: 'Instalacije',
-    rows: [
-      { label: 'Elektro instalacije', values: [true, true, 'Sa pametnom kućom'] },
-      {
-        label: 'Vodovod i kanalizacija',
-        values: ['Osnovno', 'Kompletno', 'Kompletno + rekuperacija'],
-      },
-      {
-        label: 'Grejanje',
-        values: ['Priprema', 'Klima ili peć na pelet', 'Podno grejanje + toplotna pumpa'],
-      },
-      { label: 'Rasveta', values: ['Osnovna', 'LED po projektu', 'Scenska, dizajnerska'] },
-      { label: 'Internet i nadzor', values: [false, 'Priprema', 'Kompletno instalirano'] },
-    ],
-  },
-  {
-    group: 'Kupatilo, kuhinja i enterijer',
-    rows: [
-      { label: 'Kupatilo', values: ['1, osnovno', '1–2, opremljeno', '2+, po meri'] },
-      {
-        label: 'Kuhinja',
-        values: ['Priprema instalacija', 'Opremljena, tipska', 'Po meri, sa uređajima'],
-      },
-      { label: 'Sanitarija i pločice', values: ['Standard', 'Srednja klasa', 'Premium'] },
-      {
-        label: 'Obloge zidova i plafona',
-        values: ['Lamperija', 'Lamperija ili gips', 'Kombinacija po projektu'],
-      },
-      { label: 'Nameštaj', values: [false, 'Osnovni set', 'Kompletno po meri'] },
-    ],
-  },
-  {
-    group: 'Projekat i podrška',
-    rows: [
-      { label: 'Idejni 3D projekat', values: [true, true, true] },
-      { label: 'Izmene projekta', values: ['1 krug', '3 kruga', 'Neograničeno'] },
-      { label: '3D projekat enterijera', values: [false, true, true] },
-      { label: 'Podrška oko dozvola', values: [false, 'Savetovanje', 'Kompletna podrška'] },
-      { label: 'Projekt menadžer', values: [false, true, 'Dedicirani'] },
-    ],
-  },
-  {
-    group: 'Isporuka i garancija',
-    rows: [
-      {
-        label: 'Transport',
-        values: ['Do 100 km u ceni', 'Do 300 km u ceni', 'Srbija i region'],
-      },
-      { label: 'Montaža na lokaciji', values: [true, true, true] },
-      { label: 'Rok izrade', values: ['4–6 nedelja', '6–10 nedelja', '10–16 nedelja'] },
-      { label: 'Garancija na konstrukciju', values: ['5 godina', '7 godina', '10 godina'] },
-      { label: 'Servis nakon primopredaje', values: ['12 meseci', '24 meseca', '36 meseci'] },
-    ],
-  },
-]
-
-/** Šta cena po m² ne pokriva — da ne bude iznenađenja */
-export const notIncluded: string[] = [
-  'Zemljani radovi i izrada temeljne ploče (izvodi lokalni izvođač po našem projektu)',
-  'Priključci struje, vode i kanalizacije do parcele',
-  'Građevinska dozvola, takse i naknade',
-  'Transport preko kilometraže uključene u paket',
-  'Dizalica ako je pristup parceli otežan',
-  'Uređenje okućnice, ograda i prilazne staze',
-  'PDV — sve cene su iskazane bez PDV-a',
-]
+/** Rok za izradu i završetak objekta (tekst klijenta) */
+export const buildDeadline = {
+  title: 'Rok za izradu i završetak objekta',
+  days: 90,
+  lead: 'Rok za izradu i završetak brvnare iznosi 90 kalendarskih dana.',
+  conditionsTitle: 'Rok počinje da teče od dana kada su ispunjena oba sledeća uslova:',
+  conditions: [
+    'Potpisan ugovor između naručioca i izvođača.',
+    'Izvršena uplata avansa u iznosu od 50% ukupne ugovorene cene.',
+  ],
+  obligation:
+    'Naručilac je u obavezi da pre početka radova obezbedi odgovarajuću temeljnu ploču i uslove za nesmetan početak i realizaciju izgradnje.',
+  contract:
+    'Detalji o početku radova, dinamici izvođenja i eventualnim okolnostima koje mogu uticati na rok definišu se ugovorom.',
+}
 
 /** Od čega zavisi konačna cena */
 export const priceFactors: { title: string; text: string }[] = [
   {
-    title: 'Kvadratura i oblik',
-    text: 'Veća kuća ima nižu cenu po kvadratu. Složeni oblici, potkrovlje i veliki rasponi je podižu.',
+    title: 'Model i kvadratura',
+    text: 'Cena paketa je po m², pa ukupan iznos zavisi od izabranog modela i njegove površine.',
   },
   {
-    title: 'Nivo završne obrade',
-    text: 'Najveća razlika u ceni nije u konstrukciji nego u onome što se vidi — podovi, pločice, kuhinja, nameštaj.',
+    title: 'Paket opreme',
+    text: 'STANDARD, PREMIUM ili LUX određuju kvalitet materijala, termoizolacije, stolarije, kupatilskog programa i nivo komfora.',
   },
   {
-    title: 'Lokacija i pristup',
-    text: 'Udaljenost od radionice, nagib terena i mogućnost prilaza kamionu utiču na transport i montažu.',
+    title: 'Izbori u okviru paketa',
+    text: 'Vrsta brvna, obloga krova, tuš kabina ili kada, stolarija u LUX paketu — birate vi, u okviru paketa.',
   },
   {
     title: 'Dodaci',
-    text: 'Terasa, sauna, garaža, pergola ili staklena fasada računaju se posebno, uz jasnu cenu u ponudi.',
-  },
-]
-
-/** Kratki koraci do ponude */
-export const offerSteps: { title: string; text: string }[] = [
-  {
-    title: 'Pošaljete upit',
-    text: 'Napišete okvirnu kvadraturu, lokaciju i šta vam je važno. Nije potrebno da imate projekat.',
-  },
-  {
-    title: 'Razgovor i procena',
-    text: 'U roku od 48h javljamo se sa okvirnom cenom i predlogom paketa koji vam odgovara.',
-  },
-  {
-    title: 'Detaljna ponuda',
-    text: 'Nakon usaglašavanja rasporeda dobijate specifikaciju sa fiksnom cenom i rokom.',
+    text: 'Dodaci van specifikacije paketa — poput saune, nadstrešnice ili veće terase — računaju se posebno, uz jasnu cenu u ponudi.',
   },
 ]

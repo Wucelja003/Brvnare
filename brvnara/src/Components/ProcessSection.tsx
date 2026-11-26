@@ -9,6 +9,11 @@ import {
 } from 'motion/react'
 import { useI18n } from '../i18n/LanguageContext'
 import SplitHeading from './fx/SplitHeading'
+import ConsultVisual from './process/ConsultVisual'
+import DesignVisual from './process/DesignVisual'
+import BuildVisual from './process/BuildVisual'
+import InteriorVisual from './process/InteriorVisual'
+import HandoverVisual from './process/HandoverVisual'
 
 const iconBase: SVGProps<SVGSVGElement> = {
   viewBox: '0 0 24 24',
@@ -61,17 +66,17 @@ const ClockIcon = (p: SVGProps<SVGSVGElement>) => (
   </svg>
 )
 
-// Slike koraka (placeholder — menjaju se kada stignu fotografije sa gradilišta)
+// Svaki korak ima svoju interaktivnu mini-animaciju
 const steps: {
   key: string
   Icon: ComponentType<SVGProps<SVGSVGElement>>
-  image: string
+  Visual: ComponentType
 }[] = [
-  { key: 'step1', Icon: ConsultIcon, image: '/brvnara_photo/Ent_8.jpg' },
-  { key: 'step2', Icon: DesignIcon, image: '/3dmodels/3dmodels1.jpg' },
-  { key: 'step3', Icon: BuildIcon, image: '/brvnara_photo/Photo_3.jpg' },
-  { key: 'step4', Icon: InteriorIcon, image: '/brvnara_photo/Ent_1.jpg' },
-  { key: 'step5', Icon: KeyIcon, image: '/brvnara_photo/Photo_7.jpg' },
+  { key: 'step1', Icon: ConsultIcon, Visual: ConsultVisual },
+  { key: 'step2', Icon: DesignIcon, Visual: DesignVisual },
+  { key: 'step3', Icon: BuildIcon, Visual: BuildVisual },
+  { key: 'step4', Icon: InteriorIcon, Visual: InteriorVisual },
+  { key: 'step5', Icon: KeyIcon, Visual: HandoverVisual },
 ]
 
 function StepCard({
@@ -87,7 +92,6 @@ function StepCard({
 }) {
   const { t } = useI18n()
   const reduce = useReducedMotion()
-  const cardRef = useRef<HTMLElement>(null)
   const last = index === total - 1
   const num = String(index + 1).padStart(2, '0')
 
@@ -98,19 +102,11 @@ function StepCard({
     [index / total, Math.min(1, (index + 1) / total)],
     [0, last ? 0 : 0.14],
   )
-  // Fotografija se lagano „smiri" dok kartica ulazi
-  const { scrollYProgress: entering } = useScroll({
-    target: cardRef,
-    offset: ['start end', 'start start'],
-  })
-  const imageScale = useTransform(entering, [0, 1], [1.22, 1])
-
   const points = t(`process.${step.key}.points`).split('|')
 
   return (
     <div className="sticky top-24 flex h-[82svh] items-start sm:top-28">
       <motion.article
-        ref={cardRef}
         style={reduce ? { top: index * 22 } : { top: index * 22, scale }}
         className={`relative grid w-full origin-top overflow-hidden rounded-[34px] border shadow-[0_-26px_60px_-36px_rgba(53,71,51,0.45),0_44px_90px_-52px_rgba(53,71,51,0.7)] lg:h-[min(calc(100svh-190px),540px)] lg:grid-cols-[1fr_1.05fr] ${
           last
@@ -118,37 +114,31 @@ function StepCard({
             : 'border-brand-brown/12 bg-[#faf6ec] text-brand-brown'
         }`}
       >
-        {/* Fotografija (na telefonu gore) */}
-        <div className="relative order-first m-2.5 h-44 overflow-hidden rounded-[26px] sm:h-60 lg:order-none lg:col-start-2 lg:row-start-1 lg:m-3 lg:h-auto">
-          <motion.img
-            src={step.image}
-            alt=""
-            loading="lazy"
-            decoding="async"
-            style={reduce ? undefined : { scale: imageScale }}
-            className="absolute inset-0 h-full w-full object-cover"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent" />
-          <span className="absolute bottom-4 left-4 grid h-11 w-11 place-items-center rounded-2xl bg-brand-cream/90 text-brand-brown shadow-lg backdrop-blur-md">
-            <step.Icon className="h-5 w-5" />
-          </span>
+        {/* Interaktivna mini-animacija (na telefonu gore) */}
+        <div
+          className={`relative order-first m-2 h-[250px] overflow-hidden rounded-[26px] p-2 sm:m-2.5 sm:h-[300px] sm:p-3 lg:order-none lg:col-start-2 lg:row-start-1 lg:m-3 lg:h-auto lg:p-5 ${
+            last
+              ? 'bg-[radial-gradient(120%_90%_at_70%_0%,#7a4a2a_0%,#4a2d19_60%,#3a2313_100%)]'
+              : 'bg-[radial-gradient(rgba(107,66,38,0.13)_1px,transparent_1px),linear-gradient(160deg,#efe2c8,#e2cda8)] bg-[size:14px_14px,100%_100%]'
+          }`}
+        >
+          <step.Visual />
         </div>
 
         {/* Sadržaj */}
-        <div className="relative flex flex-col px-7 pb-8 pt-5 sm:px-10 sm:pb-10 lg:col-start-1 lg:row-start-1 lg:p-12">
-          <div className="flex items-center justify-between gap-4">
+        <div className="relative flex flex-col px-7 pb-7 pt-3 sm:px-10 sm:pb-10 sm:pt-5 lg:col-start-1 lg:row-start-1 lg:p-12">
+          <span className="flex items-center gap-3">
+            <span
+              className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl ${
+                last ? 'bg-brand-cream/15 text-brand-cream' : 'bg-brand-brown text-brand-cream'
+              }`}
+            >
+              <step.Icon className="h-[18px] w-[18px]" />
+            </span>
             <span className="text-[10px] font-bold uppercase tracking-[0.24em] opacity-60">
               {t('process.step')} {num} / {String(total).padStart(2, '0')}
             </span>
-            <span
-              className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.14em] ${
-                last ? 'border-brand-cream/30' : 'border-brand-brown/20'
-              }`}
-            >
-              <ClockIcon className="h-3.5 w-3.5" />
-              {t(`process.${step.key}.time`)}
-            </span>
-          </div>
+          </span>
 
           {/* Veliki broj u pozadini */}
           <span
@@ -162,7 +152,7 @@ function StepCard({
             {num}
           </span>
 
-          <div className="relative mt-6 lg:mt-auto">
+          <div className="relative mt-4 sm:mt-6 lg:mt-auto">
             <h3
               className={`text-3xl leading-tight sm:text-4xl ${
                 last ? 'text-brand-cream' : 'text-brand-green'
@@ -173,7 +163,7 @@ function StepCard({
             <p className="mt-3 max-w-md leading-relaxed opacity-80">
               {t(`process.${step.key}.desc`)}
             </p>
-            <ul className="mt-6 space-y-2.5">
+            <ul className="mt-4 space-y-2.5 sm:mt-6">
               {points.map((point) => (
                 <li key={point} className="flex items-center gap-3 text-sm">
                   <span
@@ -226,6 +216,18 @@ export default function ProcessSection({ viewAllHref }: { viewAllHref?: string }
         <p className="mx-auto mt-5 max-w-xl leading-relaxed text-brand-brown/80">
           {t('process.subtitle')}
         </p>
+        <Link
+          to="/paketi#rok"
+          className="mt-6 inline-flex items-center gap-3 rounded-full border border-brand-brown/15 bg-[#faf6ec]/80 py-2 pl-2 pr-5 text-left backdrop-blur-sm transition-colors hover:border-brand-brown/35"
+        >
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-brand-brown text-brand-cream">
+            <ClockIcon className="h-4 w-4" />
+          </span>
+          <span className="leading-tight">
+            <span className="block text-sm font-bold text-brand-brown">{t('process.deadline')}</span>
+            <span className="block text-xs text-brand-brown/60">{t('process.deadlineNote')}</span>
+          </span>
+        </Link>
       </div>
 
       {/* Kartice koje se slažu jedna preko druge dok se skroluje */}

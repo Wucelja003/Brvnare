@@ -15,9 +15,9 @@ export default function InquiryButton({
 
   return (
     <Link
-      to="/kontakt"
+      to="/konfigurator"
       onClick={onClick}
-      className={`cta-flow group flex h-[52px] items-center justify-center gap-2.5 rounded-full px-6 text-[11px] font-bold uppercase tracking-[0.16em] text-brand-cream ${
+      className={`cta-flow group flex h-12 items-center justify-center gap-2.5 rounded-2xl px-5 text-[11px] font-bold uppercase tracking-[0.16em] text-brand-cream ${
         full ? 'w-full' : ''
       } ${className}`}
     >

@@ -77,13 +77,13 @@ export default function Footer() {
               <motion.div variants={itemVariants} className="text-center">
                 <div className="flex items-center justify-center gap-3">
                   <img
-                    src="/BrvnaraLogo.svg"
+                    src="/logo-mark.svg"
                     alt=""
                     aria-hidden="true"
-                    className="h-10 w-10 brightness-0 invert sm:h-12 sm:w-12"
+                    className="h-10 w-auto brightness-0 invert sm:h-12"
                   />
                   <h2 className="text-4xl font-bold text-brand-cream sm:text-5xl md:text-6xl">
-                    Brvnara
+                    Dream of Home
                   </h2>
                 </div>
                 <p className="mt-2 text-sm uppercase tracking-[0.25em] text-brand-cream/70 sm:text-base">
@@ -101,6 +101,10 @@ export default function Footer() {
                 <span className="text-brand-cream/40">—</span>
                 <Link to="/modeli" className="transition-colors hover:text-brand-cream/70">
                   {t('nav.models')}
+                </Link>
+                <span className="text-brand-cream/40">—</span>
+                <Link to="/konfigurator" className="transition-colors hover:text-brand-cream/70">
+                  {t('nav.configurator')}
                 </Link>
                 <span className="text-brand-cream/40">—</span>
                 <Link to="/kontakt" className="transition-colors hover:text-brand-cream/70">
@@ -162,12 +166,12 @@ export default function Footer() {
               >
                 <div className="text-xs text-brand-cream/70 sm:text-sm">
                   <p>
-                    © {new Date().getFullYear()} Brvnara. {t('footer.rights')}
+                    © {new Date().getFullYear()} Dream of Home. {t('footer.rights')}
                   </p>
                 </div>
 
                 <div className="text-xs uppercase tracking-wide text-brand-cream/70 sm:text-right sm:text-sm">
-                  <p>Jela Komerc × Brvnara</p>
+                  <p>{t('brand.partner')}</p>
                   <p>{t('footer.tagline')}</p>
                 </div>
               </motion.div>

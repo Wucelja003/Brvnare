@@ -39,14 +39,14 @@ export default function LanguageSwitcher({
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-label="Izbor jezika"
-        className={`group flex h-[52px] cursor-pointer items-center gap-2 rounded-full border py-1.5 pl-1.5 pr-2.5 lg:pr-3.5 shadow-[0_12px_34px_-16px_rgba(53,71,51,0.45)] backdrop-blur-xl transition-colors duration-300 ${
+        className={`group flex h-12 cursor-pointer items-center gap-2 rounded-2xl border py-1.5 pl-1.5 pr-2.5 shadow-[0_12px_34px_-18px_rgba(53,71,51,0.5)] backdrop-blur-xl transition-colors duration-300 lg:pr-3 ${
           open
-            ? 'border-brand-brown/35 bg-brand-cream'
-            : 'border-brand-brown/15 bg-brand-cream/85 hover:border-brand-brown/30 hover:bg-brand-cream'
+            ? 'border-brand-brown/35 bg-[#faf6ec]'
+            : 'border-brand-brown/15 bg-[#faf6ec]/75 hover:border-brand-brown/30 hover:bg-[#faf6ec]'
         }`}
       >
         {/* Zastavica u krugu */}
-        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-brand-brown/10 text-[17px] leading-none transition-transform duration-300 group-hover:scale-105">
+        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-brand-brown/10 text-[17px] leading-none transition-transform duration-300 group-hover:scale-105">
           {current.flag}
         </span>
         <span className="hidden text-[13px] font-bold uppercase tracking-[0.14em] text-brand-brown lg:inline">

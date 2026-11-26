@@ -1,21 +1,31 @@
 /**
  * Modeli kuća — PLACEHOLDER sadržaj (nazivi, kvadrature, opisi i slike se menjaju).
- * `packageId` povezuje model sa paketom iz ./packages.ts (odatle se računa okvirna cena).
+ * Svaki model može da se izgradi u bilo kom paketu opreme (STANDARD, PREMIUM, LUX).
  */
-import type { PackagePlan } from './packages'
+
+export type ModelCategory = 'vikendica' | 'porodicna' | 'luksuzna'
+
+/** label = filter (množina), single = oznaka na kartici modela */
+export const modelCategories: { id: ModelCategory; label: string; single: string }[] = [
+  { id: 'vikendica', label: 'Vikendice', single: 'Vikendica' },
+  { id: 'porodicna', label: 'Porodične kuće', single: 'Porodična kuća' },
+  { id: 'luksuzna', label: 'Luksuzne brvnare', single: 'Luksuzna brvnara' },
+]
 
 export interface HouseModel {
   id: string
   name: string
   tagline: string
   description: string
-  packageId: PackagePlan['id']
+  category: ModelCategory
   area: number
   bedrooms: number
   bathrooms: number
   floors: string
   terrace: string
   images: string[]
+  /** Tlocrt / osnova objekta (putanja do slike), ukoliko postoji */
+  floorPlan?: string
   features: string[]
 }
 
@@ -26,7 +36,7 @@ export const houseModels: HouseModel[] = [
     tagline: 'Vikendica sa galerijom za spavanje',
     description:
       'Kompaktna kućica sa visokim plafonom i galerijom iznad dnevnog boravka. Velika staklena površina na zabatu uvodi prirodu unutra, a natkrivena terasa produžava boravak napolje.',
-    packageId: 'vikendica',
+    category: 'vikendica',
     area: 36,
     bedrooms: 1,
     bathrooms: 1,
@@ -53,7 +63,7 @@ export const houseModels: HouseModel[] = [
     tagline: 'Studio za dvoje ili gostinska kućica',
     description:
       'Najmanji model u ponudi — jedan otvoren prostor sa kuhinjom, ležajem i kupatilom. Idealan za glamping, izdavanje ili kao gostinska kućica u dvorištu.',
-    packageId: 'vikendica',
+    category: 'vikendica',
     area: 24,
     bedrooms: 1,
     bathrooms: 1,
@@ -80,7 +90,7 @@ export const houseModels: HouseModel[] = [
     tagline: 'Porodična brvnara sa potkrovljem',
     description:
       'Klasičan oblik sa dvovodnim krovom: dole dnevni boravak, kuhinja i kupatilo, gore dve spavaće sobe u potkrovlju. Najtraženiji raspored za četvoročlanu porodicu.',
-    packageId: 'porodicna',
+    category: 'porodicna',
     area: 68,
     bedrooms: 2,
     bathrooms: 1,
@@ -107,7 +117,7 @@ export const houseModels: HouseModel[] = [
     tagline: 'Spratna kuća za celogodišnji život',
     description:
       'Pun sprat umesto potkrovlja daje prave, visoke sobe i dva kupatila. Dnevna zona je otvorena prema terasi, a spavaća zona je odvojena i tiha.',
-    packageId: 'porodicna',
+    category: 'porodicna',
     area: 92,
     bedrooms: 3,
     bathrooms: 2,
@@ -131,10 +141,10 @@ export const houseModels: HouseModel[] = [
   {
     id: 'jela',
     name: 'Jela',
-    tagline: 'Premium kuća sa staklenom fasadom',
+    tagline: 'Luksuzna kuća sa staklenom fasadom',
     description:
-      'Lepljena lamela omogućava staklena platna od poda do krova i dnevni boravak bez ijednog stuba. Kuća se predaje potpuno opremljena, sa pametnim sistemom i nameštajem po meri.',
-    packageId: 'premium',
+      'Lepljena lamela omogućava staklena platna od poda do krova i dnevni boravak bez ijednog stuba. Idealna za paket LUX — sa pametnim sistemom i nameštajem po meri.',
+    category: 'luksuzna',
     area: 128,
     bedrooms: 3,
     bathrooms: 2,
@@ -161,7 +171,7 @@ export const houseModels: HouseModel[] = [
     tagline: 'Velika planinska kuća sa saunom',
     description:
       'Reprezentativna kuća za veliku porodicu ili butik smeštaj. Četiri spavaće sobe, wellness kutak sa saunom i prostrana terasa sa pogledom — sve u toplom drvetu.',
-    packageId: 'premium',
+    category: 'luksuzna',
     area: 150,
     bedrooms: 4,
     bathrooms: 3,

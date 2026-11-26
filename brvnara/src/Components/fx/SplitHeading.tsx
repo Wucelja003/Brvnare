@@ -21,6 +21,8 @@ interface Props {
   immediate?: boolean
   /** Uz `immediate`: animacija čeka dok ovo ne postane true */
   play?: boolean
+  /** Istaknuti deo počinje u novom redu ('mobile' = samo na telefonu) */
+  stack?: boolean | 'mobile'
 }
 
 /**
@@ -36,6 +38,7 @@ export default function SplitHeading({
   delay = 0,
   immediate = false,
   play = true,
+  stack = false,
 }: Props) {
   const reduce = useReducedMotion()
   const Heading = motionTags[as]
@@ -62,6 +65,9 @@ export default function SplitHeading({
     <Heading aria-label={label} initial="hidden" {...trigger} className={className}>
       {words.map(({ w, hl }, i) => (
         <span key={i} aria-hidden="true">
+          {stack && hl && i > 0 && !words[i - 1].hl && (
+            <br className={stack === 'mobile' ? 'sm:hidden' : undefined} />
+          )}
           <span className="-my-[0.14em] inline-block overflow-hidden py-[0.14em] align-bottom">
             <motion.span
               custom={i}

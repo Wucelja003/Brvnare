@@ -2,12 +2,12 @@ import { lazy, Suspense } from 'react'
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import Header from './Components/Header'
 import Footer from './Components/Footer'
-import IntroOverlay from './Components/IntroOverlay'
 import SmoothScroll from './Components/fx/SmoothScroll'
 import Home from './Pages/Home'
 import ProcessPage from './Pages/ProcessPage'
 import ModelsPage from './Pages/ModelsPage'
 import PackagesPage from './Pages/PackagesPage'
+import ConfiguratorPage from './Pages/ConfiguratorPage'
 import Contact from './Pages/Contact'
 
 // three.js je težak — učitava se kao zaseban chunk
@@ -29,9 +29,6 @@ export default function App() {
   return (
     <BrowserRouter>
       <SmoothScroll>
-        {/* Uvodna animacija (jednom po sesiji) */}
-        <IntroOverlay />
-
         {/* Globalna animirana pozadina u krem tonovima */}
         <Suspense fallback={null}>
           <div className="pointer-events-none fixed inset-0 -z-10 bg-brand-cream">
@@ -57,6 +54,7 @@ export default function App() {
             <Route path="/proces" element={<ProcessPage />} />
             <Route path="/modeli" element={<ModelsPage />} />
             <Route path="/paketi" element={<PackagesPage />} />
+            <Route path="/konfigurator" element={<ConfiguratorPage />} />
             <Route path="/kontakt" element={<Contact />} />
           </Routes>
         </main>

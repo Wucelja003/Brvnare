@@ -243,10 +243,10 @@ export default function Introduce() {
             <div className="absolute -bottom-6 -left-6 hidden items-center gap-3 rounded-2xl border border-brand-brown/12 bg-[#faf6ec] py-3 pl-3 pr-5 shadow-[0_20px_44px_-24px_rgba(53,71,51,0.6)] xl:flex">
               <span
                 aria-hidden="true"
-                className="h-10 w-10 shrink-0 bg-brand-brown"
+                className="h-9 w-[52px] shrink-0 bg-brand-brown"
                 style={{
-                  maskImage: 'url(/BrvnaraLogo.svg)',
-                  WebkitMaskImage: 'url(/BrvnaraLogo.svg)',
+                  maskImage: 'url(/logo-mark.svg)',
+                  WebkitMaskImage: 'url(/logo-mark.svg)',
                   maskSize: 'contain',
                   WebkitMaskSize: 'contain',
                   maskRepeat: 'no-repeat',
@@ -256,7 +256,7 @@ export default function Introduce() {
                 }}
               />
               <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-brand-brown">
-                {t('home.badge')}
+                {t('brand.partner')}
               </span>
             </div>
           </motion.div>

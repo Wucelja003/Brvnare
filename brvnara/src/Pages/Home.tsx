@@ -10,6 +10,7 @@ import InteriorShowcase from '../Components/InteriorShowcase'
 import ModelsSection from '../Components/ModelsSection'
 import Packages from './Packages'
 import FaqSection from '../Components/FaqSection'
+import ClosingCta from '../Components/ClosingCta'
 
 export default function Home() {
   const { t } = useI18n()
@@ -57,6 +58,9 @@ export default function Home() {
 
       {/* Česta pitanja */}
       <FaqSection />
+
+      {/* Završna poruka — „Vi birate. Mi gradimo." */}
+      <ClosingCta />
     </>
   )
 }

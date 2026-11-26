@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { softEase } from '../lib/motion'
 import { packagePlans } from '../data/packages'
-import type { HouseModel } from '../data/houseModels'
+import { modelCategories, type HouseModel } from '../data/houseModels'
 
 const icon = {
   viewBox: '0 0 24 24',
@@ -67,9 +67,12 @@ export default function HouseModelCard({ model, index }: { model: HouseModel; in
   const reduce = useReducedMotion()
   const [current, setCurrent] = useState(0)
   const [dir, setDir] = useState(1)
-  const plan = packagePlans.find((p) => p.id === model.packageId)!
-  const perM2 = parseInt(plan.pricePerM2, 10)
-  const estimate = (perM2 * model.area).toLocaleString('sr-RS')
+  const category = modelCategories.find((c) => c.id === model.category)!
+  // Okvirna cena modela u svakom od tri paketa (kvadratura × cena po m²)
+  const estimates = packagePlans.map((p) => ({
+    plan: p,
+    total: (p.priceValue * model.area).toLocaleString('sr-RS'),
+  }))
   const count = model.images.length
 
   const go = (next: number) => {
@@ -85,14 +88,8 @@ export default function HouseModelCard({ model, index }: { model: HouseModel; in
           <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-brand-brown/50">
             Model {String(index + 1).padStart(2, '0')}
           </span>
-          <span
-            className={`rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] ${
-              plan.highlight
-                ? 'bg-brand-brown text-brand-cream'
-                : 'border border-brand-brown/25 text-brand-brown'
-            }`}
-          >
-            {plan.name}
+          <span className="rounded-full border border-brand-brown/25 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-brand-brown">
+            {category.single}
           </span>
         </div>
         <h2 className="mt-3 text-3xl font-bold tracking-tight text-brand-green">
@@ -223,24 +220,43 @@ export default function HouseModelCard({ model, index }: { model: HouseModel; in
           </dl>
         </div>
 
-        {/* Cena + upit */}
-        <div className="mt-auto flex flex-wrap items-end justify-between gap-4 border-t border-brand-brown/12 pt-5">
-          <div>
+        {/* Okvirna cena u sva tri paketa + upit */}
+        <div className="mt-auto border-t border-brand-brown/12 pt-5">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
             <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-brand-brown/50">
-              Okvirno od
+              Informativno · za {model.area} m²
             </span>
-            <div className="mt-1 text-2xl font-bold leading-none text-brand-brown">
-              {estimate} €
-            </div>
-            <Link to="/paketi" className="mt-1.5 inline-block text-xs text-brand-brown/60 underline-offset-4 hover:underline">
-              paket {plan.name} · od {plan.pricePerM2}/m²
+            <Link
+              to="/paketi#poredjenje"
+              className="text-xs font-semibold text-brand-brown/70 underline-offset-4 hover:text-brand-brown hover:underline"
+            >
+              Uporedite pakete →
             </Link>
           </div>
+          <div className="mt-3 grid grid-cols-3 gap-2">
+            {estimates.map(({ plan, total }) => (
+              <div
+                key={plan.id}
+                className={`rounded-2xl px-3 py-2.5 ${
+                  plan.highlight
+                    ? 'bg-brand-brown text-brand-cream'
+                    : 'bg-brand-brown/[0.06] text-brand-brown'
+                }`}
+              >
+                <div className="text-[9px] font-bold uppercase tracking-[0.16em] opacity-70">
+                  {plan.name}
+                </div>
+                <div className="mt-1 text-[15px] font-bold leading-none tabular-nums sm:text-base">
+                  {total} €
+                </div>
+              </div>
+            ))}
+          </div>
           <Link
-            to="/kontakt"
-            className="group/btn flex h-12 items-center gap-2 rounded-full bg-brand-brown px-6 text-[11px] font-bold uppercase tracking-[0.14em] text-brand-cream transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#7c4e2f] hover:shadow-[0_16px_34px_-14px_rgba(107,66,38,0.9)]"
+            to={`/konfigurator?model=${model.id}`}
+            className="group/btn mt-4 flex h-12 items-center justify-center gap-2 rounded-full bg-brand-brown px-6 text-[11px] font-bold uppercase tracking-[0.14em] text-brand-cream transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#7c4e2f] hover:shadow-[0_16px_34px_-14px_rgba(107,66,38,0.9)]"
           >
-            Upit za model
+            Konfiguriši ovaj model
             <span aria-hidden="true" className="transition-transform duration-300 group-hover/btn:translate-x-1">
               →
             </span>

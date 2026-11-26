@@ -1,0 +1,172 @@
+import { motion, useReducedMotion } from 'motion/react'
+import { houseModels } from '../../data/houseModels'
+import { packagePlans } from '../../data/packages'
+import {
+  formatEur,
+  getModel,
+  getPackage,
+  priceFor,
+  type ConfigState,
+} from '../../lib/configurator'
+import { softEase } from '../../lib/motion'
+import AnimatedPrice from './AnimatedPrice'
+import AreaControl from './AreaControl'
+import PricingNote from '../PricingNote'
+import { FieldLabel, StepHeading, fieldClass } from './ui'
+
+export default function StepPrice({
+  state,
+  update,
+}: {
+  state: ConfigState
+  update: (patch: Partial<ConfigState>) => void
+}) {
+  const reduce = useReducedMotion()
+  const plan = getPackage(state.packageId) ?? packagePlans[0]
+  const model = getModel(state.modelId)
+  const total = priceFor(state.area, plan)
+  const max = Math.max(...packagePlans.map((p) => priceFor(state.area, p)))
+
+  return (
+    <div>
+      <StepHeading
+        step={3}
+        title="Automatski obračun cene"
+        text="Cena se računa prema kvadraturi i izabranom paketu i menja se odmah kada promenite model, kvadraturu ili paket."
+      />
+
+      {/* Glavni obračun */}
+      <div className="relative mt-8 overflow-hidden rounded-[30px] border border-[#4a2d19] bg-brand-brown p-6 text-brand-cream shadow-[0_40px_90px_-44px_rgba(74,45,25,0.9)] sm:p-9">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full bg-[radial-gradient(circle,rgba(240,230,210,0.18),transparent_65%)]"
+        />
+        <span className="text-[10px] font-bold uppercase tracking-[0.22em] text-brand-cream/55">
+          {state.source === 'custom' ? 'Sopstveni projekat' : model ? `Model ${model.name}` : 'Vaša brvnara'} ·
+          paket {plan.name.toUpperCase()}
+        </span>
+        <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 font-serif text-2xl font-bold text-brand-cream/85 sm:text-3xl">
+          <span className="rounded-2xl bg-brand-cream/10 px-4 py-2 tabular-nums">{state.area} m²</span>
+          <span className="text-brand-cream/45">×</span>
+          <span className="rounded-2xl bg-brand-cream/10 px-4 py-2 tabular-nums">{plan.pricePerM2}</span>
+          <span className="text-brand-cream/45">=</span>
+        </div>
+        <div className="mt-4 font-serif text-5xl font-bold leading-none tracking-tight sm:text-7xl">
+          <AnimatedPrice value={total} />
+        </div>
+        <p className="mt-4 max-w-xl text-sm leading-relaxed text-brand-cream/65">
+          Cena po sistemu ključ u ruke za paket {plan.name.toUpperCase()} — sa materijalom, prevozom,
+          carinom, PDV-om i montažom. Temeljna ploča nije uključena.
+        </p>
+        <p className="mt-2 text-sm font-semibold text-brand-cream/80">
+          Rok izrade i završetka: 90 kalendarskih dana od potpisivanja ugovora i uplate avansa od 50%.
+        </p>
+      </div>
+
+      <div className="mt-4">
+        <PricingNote variant="compact" />
+      </div>
+
+      {/* Sva tri paketa za istu kvadraturu */}
+      <div className="mt-6 rounded-[26px] border border-brand-brown/12 bg-[#faf6ec]/80 p-5 sm:p-6">
+        <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-brand-brown/60">
+          Brvnara od {state.area} m² u sva tri paketa
+        </p>
+        <ul className="mt-4 space-y-3">
+          {packagePlans.map((p) => {
+            const value = priceFor(state.area, p)
+            const active = p.id === plan.id
+            return (
+              <li key={p.id}>
+                <button
+                  type="button"
+                  onClick={() => update({ packageId: p.id })}
+                  aria-pressed={active}
+                  className={`w-full cursor-pointer rounded-2xl p-3.5 text-left transition ${
+                    active ? 'bg-brand-brown/[0.08]' : 'hover:bg-brand-brown/[0.04]'
+                  }`}
+                >
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <span className="font-serif text-base font-bold uppercase tracking-[0.06em] text-brand-green">
+                      {p.name}
+                      <span className="ml-2 font-sans text-xs font-semibold normal-case tracking-normal text-brand-brown/55">
+                        {state.area} × {p.pricePerM2}
+                      </span>
+                    </span>
+                    <span className="font-serif text-lg font-bold tabular-nums text-brand-brown">{formatEur(value)}</span>
+                  </div>
+                  <div className="mt-2.5 h-2 overflow-hidden rounded-full bg-brand-brown/10">
+                    <motion.div
+                      className={`h-full rounded-full ${active ? 'bg-brand-brown' : 'bg-brand-brown/35'}`}
+                      initial={false}
+                      animate={{ width: `${(value / max) * 100}%` }}
+                      transition={{ duration: reduce ? 0 : 0.6, ease: softEase }}
+                    />
+                  </div>
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+      </div>
+
+      {/* Promena izbora na licu mesta */}
+      <div className="mt-6 grid gap-5 lg:grid-cols-[1fr_1.2fr]">
+        <div className="rounded-[26px] border border-brand-brown/12 bg-white/40 p-5 sm:p-6">
+          <FieldLabel htmlFor="cfg-model-switch">Model</FieldLabel>
+          <select
+            id="cfg-model-switch"
+            value={state.source === 'custom' ? 'custom' : state.modelId ?? ''}
+            onChange={(e) => {
+              const v = e.target.value
+              if (v === 'custom') update({ source: 'custom' })
+              else {
+                const m = getModel(v)
+                if (m) update({ source: 'catalog', modelId: m.id, area: m.area })
+              }
+            }}
+            className={`${fieldClass} cursor-pointer`}
+          >
+            {!state.modelId && state.source !== 'custom' && <option value="">Izaberite model</option>}
+            {houseModels.map((m) => (
+              <option key={m.id} value={m.id}>
+                {m.name} — {m.area} m²
+              </option>
+            ))}
+            <option value="custom">Sopstveni projekat</option>
+          </select>
+
+          <div className="mt-5">
+            <FieldLabel>Paket</FieldLabel>
+          </div>
+          <div className="grid grid-cols-3 gap-1 rounded-full border border-brand-brown/15 bg-white/50 p-1">
+            {packagePlans.map((p) => (
+              <button
+                key={p.id}
+                type="button"
+                onClick={() => update({ packageId: p.id })}
+                className={`relative h-10 cursor-pointer rounded-full text-xs font-bold uppercase tracking-[0.08em] transition-colors ${
+                  p.id === plan.id ? 'text-brand-cream' : 'text-brand-brown/70 hover:text-brand-brown'
+                }`}
+              >
+                {p.id === plan.id && (
+                  <motion.span
+                    layoutId="cfg-price-pkg"
+                    transition={{ duration: reduce ? 0 : 0.35, ease: softEase }}
+                    className="absolute inset-0 rounded-full bg-brand-brown"
+                  />
+                )}
+                <span className="relative">{p.name}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+        <AreaControl
+          area={state.area}
+          onChange={(v) => update({ area: v })}
+          modelArea={state.source === 'catalog' ? model?.area : undefined}
+        />
+      </div>
+    </div>
+  )
+}
