@@ -29,7 +29,7 @@ export function Window({
           ))}
         </div>
 
-        <div className="pointer-events-none absolute inset-x-12 flex justify-center sm:inset-x-24">
+        <div className="pointer-events-none absolute inset-x-14 flex justify-center sm:inset-x-24">
           <AnimatePresence mode="wait" initial={false}>
             {hint ? (
               <motion.span

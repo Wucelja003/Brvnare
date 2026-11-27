@@ -7,7 +7,9 @@ import {
   useTransform,
   type MotionValue,
 } from 'motion/react'
+import { ArrowUpRight, CalendarClock, Calculator, FileUp, Layers, Wallet, type LucideIcon } from 'lucide-react'
 import { useI18n } from '../i18n/LanguageContext'
+import { useIsDesktop } from '../lib/motion'
 import SplitHeading from './fx/SplitHeading'
 import ConsultVisual from './process/ConsultVisual'
 import DesignVisual from './process/DesignVisual'
@@ -66,17 +68,21 @@ const ClockIcon = (p: SVGProps<SVGSVGElement>) => (
   </svg>
 )
 
-// Svaki korak ima svoju interaktivnu mini-animaciju
+type Phase = 'prep' | 'build' | 'move'
+
+// Svaki korak ima svoju interaktivnu mini-animaciju i „Dobro je da znate" sa linkom
 const steps: {
   key: string
   Icon: ComponentType<SVGProps<SVGSVGElement>>
   Visual: ComponentType
+  phase: Phase
+  note: { Icon: LucideIcon; kind: 'text' | 'chips'; to: string }
 }[] = [
-  { key: 'step1', Icon: ConsultIcon, Visual: ConsultVisual },
-  { key: 'step2', Icon: DesignIcon, Visual: DesignVisual },
-  { key: 'step3', Icon: BuildIcon, Visual: BuildVisual },
-  { key: 'step4', Icon: InteriorIcon, Visual: InteriorVisual },
-  { key: 'step5', Icon: KeyIcon, Visual: HandoverVisual },
+  { key: 'step1', Icon: ConsultIcon, Visual: ConsultVisual, phase: 'prep', note: { Icon: Calculator, kind: 'text', to: '/konfigurator' } },
+  { key: 'step2', Icon: DesignIcon, Visual: DesignVisual, phase: 'prep', note: { Icon: FileUp, kind: 'text', to: '/konfigurator' } },
+  { key: 'step3', Icon: BuildIcon, Visual: BuildVisual, phase: 'build', note: { Icon: CalendarClock, kind: 'chips', to: '/paketi#rok' } },
+  { key: 'step4', Icon: InteriorIcon, Visual: InteriorVisual, phase: 'build', note: { Icon: Layers, kind: 'text', to: '/paketi#specifikacija' } },
+  { key: 'step5', Icon: KeyIcon, Visual: HandoverVisual, phase: 'move', note: { Icon: Wallet, kind: 'chips', to: '/paketi#placanje' } },
 ]
 
 function StepCard({
@@ -84,11 +90,14 @@ function StepCard({
   index,
   total,
   progress,
+  stacked,
 }: {
   step: (typeof steps)[number]
   index: number
   total: number
   progress: MotionValue<number>
+  /** kartice se slažu jedna preko druge (samo na većim ekranima) */
+  stacked: boolean
 }) {
   const { t } = useI18n()
   const reduce = useReducedMotion()
@@ -103,12 +112,43 @@ function StepCard({
     [0, last ? 0 : 0.14],
   )
   const points = t(`process.${step.key}.points`).split('|')
+  const { note } = step
+  const NoteIcon = note.Icon
+
+  const tone = last
+    ? {
+        muted: 'text-brand-cream/55',
+        line: 'border-brand-cream/15',
+        chip: 'bg-brand-cream/12 text-brand-cream',
+        box: 'bg-brand-cream/[0.08] ring-1 ring-brand-cream/10',
+        icon: 'bg-brand-cream text-brand-brown',
+        check: 'bg-brand-cream text-brand-brown',
+        barOn: 'bg-brand-cream',
+        barOff: 'bg-brand-cream/20',
+      }
+    : {
+        muted: 'text-brand-brown/55',
+        line: 'border-brand-brown/12',
+        chip: 'bg-brand-brown/[0.07] text-brand-brown',
+        box: 'bg-white/60 ring-1 ring-brand-brown/10',
+        icon: 'bg-brand-brown text-brand-cream',
+        check: 'bg-brand-brown text-brand-cream',
+        barOn: 'bg-brand-brown',
+        barOff: 'bg-brand-brown/15',
+      }
+
+  const rise = (delay: number) => ({
+    initial: reduce ? false : { opacity: 0, y: 12 },
+    whileInView: { opacity: 1, y: 0 },
+    viewport: { once: true, margin: '-12% 0px' },
+    transition: { duration: 0.6, delay, ease: [0.22, 1, 0.36, 1] as const },
+  })
 
   return (
-    <div className="sticky top-24 flex h-[82svh] items-start sm:top-28">
+    <div className={stacked ? 'sticky top-28 flex h-[82svh] items-start' : 'mb-5 last:mb-0'}>
       <motion.article
-        style={reduce ? { top: index * 22 } : { top: index * 22, scale }}
-        className={`relative grid w-full origin-top overflow-hidden rounded-[34px] border shadow-[0_-26px_60px_-36px_rgba(53,71,51,0.45),0_44px_90px_-52px_rgba(53,71,51,0.7)] lg:h-[min(calc(100svh-190px),540px)] lg:grid-cols-[1fr_1.05fr] ${
+        style={stacked ? (reduce ? { top: index * 22 } : { top: index * 22, scale }) : undefined}
+        className={`relative grid w-full origin-top overflow-hidden rounded-[34px] border shadow-[0_-26px_60px_-36px_rgba(53,71,51,0.45),0_44px_90px_-52px_rgba(53,71,51,0.7)] lg:h-[min(calc(100svh-180px),580px)] lg:grid-cols-[1fr_1.05fr] ${
           last
             ? 'border-[#4a2d19] bg-brand-brown text-brand-cream'
             : 'border-brand-brown/12 bg-[#faf6ec] text-brand-brown'
@@ -126,68 +166,107 @@ function StepCard({
         </div>
 
         {/* Sadržaj */}
-        <div className="relative flex flex-col px-7 pb-7 pt-3 sm:px-10 sm:pb-10 sm:pt-5 lg:col-start-1 lg:row-start-1 lg:p-12">
-          <span className="flex items-center gap-3">
-            <span
-              className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl ${
-                last ? 'bg-brand-cream/15 text-brand-cream' : 'bg-brand-brown text-brand-cream'
-              }`}
-            >
-              <step.Icon className="h-[18px] w-[18px]" />
-            </span>
-            <span className="text-[10px] font-bold uppercase tracking-[0.24em] opacity-60">
-              {t('process.step')} {num} / {String(total).padStart(2, '0')}
-            </span>
-          </span>
-
-          {/* Veliki broj u pozadini */}
-          <span
-            aria-hidden="true"
-            className={`pointer-events-none absolute -bottom-8 right-2 select-none font-serif text-[150px] font-bold leading-none text-transparent lg:text-[210px] ${
-              last
-                ? '[-webkit-text-stroke:1.5px_rgba(240,230,210,0.16)]'
-                : '[-webkit-text-stroke:1.5px_rgba(107,66,38,0.13)]'
-            }`}
-          >
-            {num}
-          </span>
-
-          <div className="relative mt-4 sm:mt-6 lg:mt-auto">
-            <h3
-              className={`text-3xl leading-tight sm:text-4xl ${
-                last ? 'text-brand-cream' : 'text-brand-green'
-              }`}
-            >
-              {t(`process.${step.key}.title`)}
-            </h3>
-            <p className="mt-3 max-w-md leading-relaxed opacity-80">
-              {t(`process.${step.key}.desc`)}
-            </p>
-            <ul className="mt-4 space-y-2.5 sm:mt-6">
-              {points.map((point) => (
-                <li key={point} className="flex items-center gap-3 text-sm">
+        <div className="relative flex min-h-0 flex-col px-6 pb-6 pt-4 sm:px-9 sm:pb-9 sm:pt-6 lg:col-start-1 lg:row-start-1 lg:px-10 lg:py-8 xl:px-12">
+          {/* Broj koraka, faza i napredak */}
+          <div className="flex items-end justify-between gap-4">
+            <div className="flex items-end gap-2">
+              <span className="font-serif text-6xl font-bold leading-[0.78] tracking-tight sm:text-7xl">{num}</span>
+              <span className={`pb-0.5 text-xs font-bold tabular-nums ${tone.muted}`}>
+                / {String(total).padStart(2, '0')}
+              </span>
+            </div>
+            <div className="flex flex-col items-end gap-2">
+              <span className={`inline-flex items-center gap-2 rounded-full py-1 pl-1 pr-3 text-[10px] font-bold uppercase tracking-[0.16em] ${tone.chip}`}>
+                <span className={`grid h-6 w-6 place-items-center rounded-full ${tone.icon}`}>
+                  <step.Icon className="h-3.5 w-3.5" />
+                </span>
+                {t(`process.phase.${step.phase}`)}
+              </span>
+              <span className="flex gap-1" aria-label={`${t('process.step')} ${index + 1} / ${total}`}>
+                {Array.from({ length: total }, (_, i) => (
                   <span
-                    className={`grid h-5 w-5 shrink-0 place-items-center rounded-full ${
-                      last ? 'bg-brand-cream text-brand-brown' : 'bg-brand-brown text-brand-cream'
+                    key={i}
+                    className={`h-1 rounded-full transition-all ${i === index ? 'w-7' : 'w-3.5'} ${
+                      i <= index ? tone.barOn : tone.barOff
                     }`}
-                  >
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.8} strokeLinecap="round" strokeLinejoin="round" className="h-2.5 w-2.5" aria-hidden="true">
-                      <path d="M4 12l5 5L20 6" />
-                    </svg>
-                  </span>
-                  {point}
-                </li>
-              ))}
-            </ul>
+                  />
+                ))}
+              </span>
+            </div>
           </div>
+
+          <h3 className={`mt-5 text-3xl leading-tight sm:text-4xl ${last ? 'text-brand-cream' : 'text-brand-green'}`}>
+            {t(`process.${step.key}.title`)}
+          </h3>
+          <p className="mt-2 max-w-md text-[15px] leading-relaxed opacity-80">{t(`process.${step.key}.desc`)}</p>
+
+          {/* Šta radimo */}
+          <p className={`mt-5 text-[10px] font-bold uppercase tracking-[0.2em] ${tone.muted}`}>
+            {t('process.pointsTitle')}
+          </p>
+          <ol className={`mt-1.5 border-t ${tone.line}`}>
+            {points.map((point, i) => (
+              <motion.li
+                key={point}
+                {...rise(0.1 + i * 0.08)}
+                className={`group/pt flex items-center gap-4 border-b py-2.5 text-[15px] font-semibold ${tone.line}`}
+              >
+                <span className={`w-5 shrink-0 font-serif text-sm tabular-nums ${tone.muted}`}>
+                  {String(i + 1).padStart(2, '0')}
+                </span>
+                <span className="flex-1 leading-snug transition-transform duration-300 group-hover/pt:translate-x-1">
+                  {point}
+                </span>
+                <span className={`grid h-5 w-5 shrink-0 place-items-center rounded-full ${tone.check}`}>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.8} strokeLinecap="round" strokeLinejoin="round" className="h-2.5 w-2.5" aria-hidden="true">
+                    <path d="M4 12l5 5L20 6" />
+                  </svg>
+                </span>
+              </motion.li>
+            ))}
+          </ol>
+
+          {/* Dobro je da znate */}
+          <motion.div {...rise(0.35)} className="mt-auto pt-5">
+            <div className={`flex items-start gap-3 rounded-2xl p-3.5 ${tone.box}`}>
+              <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl ${tone.icon}`}>
+                <NoteIcon className="h-[18px] w-[18px]" strokeWidth={1.9} />
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className={`text-[10px] font-bold uppercase tracking-[0.18em] ${tone.muted}`}>{t('process.noteTitle')}</p>
+                {note.kind === 'text' ? (
+                  <p className="mt-1 text-sm font-medium leading-snug">{t(`process.${step.key}.note`)}</p>
+                ) : (
+                  <ul className="mt-1.5 flex flex-wrap gap-1.5">
+                    {t(`process.${step.key}.chips`)
+                      .split('|')
+                      .map((chip) => (
+                        <li key={chip} className={`rounded-full px-2.5 py-1 text-[12px] font-semibold leading-tight ${tone.chip}`}>
+                          {chip}
+                        </li>
+                      ))}
+                  </ul>
+                )}
+                <Link
+                  to={note.to}
+                  className="group/nl mt-2 inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] underline-offset-4 hover:underline"
+                >
+                  {t(`process.${step.key}.link`)}
+                  <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover/nl:-translate-y-0.5 group-hover/nl:translate-x-0.5" />
+                </Link>
+              </div>
+            </div>
+          </motion.div>
         </div>
 
         {/* Zatamnjenje kada je kartica prekrivena */}
-        <motion.div
-          aria-hidden="true"
-          style={{ opacity: shade }}
-          className="pointer-events-none absolute inset-0 bg-[#2a1a0f]"
-        />
+        {stacked && (
+          <motion.div
+            aria-hidden="true"
+            style={{ opacity: shade }}
+            className="pointer-events-none absolute inset-0 bg-[#2a1a0f]"
+          />
+        )}
       </motion.article>
     </div>
   )
@@ -200,6 +279,8 @@ export default function ProcessSection({ viewAllHref }: { viewAllHref?: string }
     target: stackRef,
     offset: ['start start', 'end end'],
   })
+  // Slaganje kartica samo kada je ekran dovoljno velik da cela kartica stane
+  const stacked = useIsDesktop('(min-width: 1024px) and (min-height: 700px)')
 
   return (
     <section className="relative px-5 py-20 sm:px-8 sm:py-28">
@@ -239,6 +320,7 @@ export default function ProcessSection({ viewAllHref }: { viewAllHref?: string }
             index={i}
             total={steps.length}
             progress={scrollYProgress}
+            stacked={stacked}
           />
         ))}
       </div>
