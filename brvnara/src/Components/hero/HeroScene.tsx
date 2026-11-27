@@ -30,11 +30,34 @@ const GLOW: [number, number] = [3.6, 4.6]
 /** Faze za indikator (prati srednju kuću): granice u sekundama */
 const PHASE_BOUNDS = [0.55, 1.2, 2.0, 2.7, 3.6]
 
+/**
+ * Raspored kuća. Na uskom (uspravnom) ekranu bočne kuće se primiču i povlače
+ * iza glavne — da sve tri stanu u kadar.
+ */
 const HOUSES = [
-  { url: '/3dmodels/a_frame_kuca_kompletna.glb', x: 0, z: 0, rotY: -0.08, start: 0 },
-  { url: '/3dmodels/alpska_kuca.glb', x: -23, z: -3, rotY: 0.32, start: 0.8 },
-  { url: '/3dmodels/a_frame_kuca.glb', x: 22, z: -2, rotY: -0.36, start: 1.6 },
+  {
+    url: '/3dmodels/a_frame_kuca_kompletna.glb',
+    start: 0,
+    wide: { x: 0, z: 0, rotY: -0.08 },
+    narrow: { x: 0, z: 2, rotY: -0.08 },
+  },
+  {
+    url: '/3dmodels/alpska_kuca.glb',
+    start: 0.8,
+    wide: { x: -23, z: -3, rotY: 0.32 },
+    narrow: { x: -8.5, z: -17, rotY: 0.5 },
+  },
+  {
+    url: '/3dmodels/a_frame_kuca.glb',
+    start: 1.6,
+    wide: { x: 22, z: -2, rotY: -0.36 },
+    narrow: { x: 8.5, z: -18, rotY: -0.5 },
+  },
 ]
+/** Uspravan ekran (telefon, tablet uspravno) */
+const NARROW_ASPECT = 0.85
+/** Širina kadra (u jedinicama scene) na uspravnom ekranu */
+const NARROW_FIT = 32
 HOUSES.forEach((h) => useGLTF.preload(h.url, false))
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v))
@@ -382,7 +405,7 @@ function Rig() {
   useFrame(() => {
     const cam = camera as THREE.PerspectiveCamera
     const aspect = size.width / size.height
-    const fit = aspect > 1.25 ? 65 : aspect > 0.85 ? 46 : 25
+    const fit = aspect > 1.25 ? 65 : aspect > NARROW_ASPECT ? 46 : NARROW_FIT
     const vfov = THREE.MathUtils.degToRad(cam.fov)
     const hfov = 2 * Math.atan(Math.tan(vfov / 2) * aspect)
     const dist = fit / 2 / Math.tan(hfov / 2)
@@ -391,7 +414,7 @@ function Rig() {
     cam.position.set(0, focusY + Math.sin(el) * dist, Math.cos(el) * dist)
     cam.lookAt(0, focusY, 0)
     // Pomeri kadar nadole da natpis iznad ostane na čistom nebu
-    const shift = size.height * (aspect > 0.85 ? 0.24 : 0.27)
+    const shift = size.height * (aspect > NARROW_ASPECT ? 0.24 : 0.2)
     cam.setViewOffset(size.width, size.height, 0, -shift, size.width, size.height)
   })
   return null
@@ -427,6 +450,29 @@ function BuildClock({
     }
   })
   return null
+}
+
+/** Tri kuće — raspored zavisi od oblika ekrana */
+function Houses({ timeRef }: { timeRef: MutableRefObject<number> }) {
+  const { size } = useThree()
+  const narrow = size.width / size.height <= NARROW_ASPECT
+  return (
+    <>
+      {HOUSES.map((h) => {
+        const p = narrow ? h.narrow : h.wide
+        return (
+          <House
+            key={h.url}
+            url={h.url}
+            position={[p.x, 0, p.z]}
+            rotY={p.rotY}
+            startAt={h.start}
+            timeRef={timeRef}
+          />
+        )
+      })}
+    </>
+  )
 }
 
 function Ready({ onReady }: { onReady: () => void }) {
@@ -494,16 +540,7 @@ export default function HeroScene({
       <Trees />
 
       <Suspense fallback={null}>
-        {HOUSES.map((h) => (
-          <House
-            key={h.url}
-            url={h.url}
-            position={[h.x, 0, h.z]}
-            rotY={h.rotY}
-            startAt={h.start}
-            timeRef={timeRef}
-          />
-        ))}
+        <Houses timeRef={timeRef} />
         <Ready onReady={onReady} />
       </Suspense>
     </Canvas>

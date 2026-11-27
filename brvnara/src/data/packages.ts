@@ -409,6 +409,12 @@ export const comparisonRows: { label: string; values: [string, string, string] }
     label: 'Podno grejanje',
     values: ['Nije uključeno', 'Nije uključeno', 'Uključeno, aluminijumske trake'],
   },
+  { label: 'Temeljna ploča', values: ['Nije uključena', 'Nije uključena', 'Nije uključena'] },
+  { label: 'Način izgradnje', values: ['Ključ u ruke', 'Ključ u ruke', 'Ključ u ruke'] },
+  { label: 'Rok izrade', values: ['90 dana', '90 dana', '90 dana'] },
+  { label: 'Avans', values: ['50%', '50%', '50%'] },
+  { label: 'Plaćanje po stavljanju pod krov', values: ['20%', '20%', '20%'] },
+  { label: 'Završna uplata', values: ['30%', '30%', '30%'] },
 ]
 
 /**
@@ -421,7 +427,7 @@ export const priceIncluded = {
   important: [
     'Istaknute cene po m² za STANDARD, PREMIUM i LUX paket odnose se na izradu brvnare po sistemu KLJUČ U RUKE, bez izrade temeljne ploče.',
     'Izrada temeljne ploče nije uključena u cenu nijednog paketa i predstavlja obavezu naručioca objekta. Naručilac je dužan da obezbedi i pripremi temeljnu ploču pre početka montaže i izgradnje brvnare, u skladu sa tehničkim zahtevima projekta.',
-    'Cena po m² obuhvata kompletnu izradu brvnare prema specifikaciji izabranog paketa, kao i sve troškove navedene u nastavku.',
+    'Cena po m² obuhvata kompletnu izradu brvnare prema specifikaciji izabranog paketa, kao i sve troškove navedene u nastavku ponude.',
   ],
 
   /** ŠTA JE UKLJUČENO U CENU — posebno izdvojena sekcija */
@@ -460,6 +466,48 @@ export const buildDeadline = {
     'Naručilac je u obavezi da pre početka radova obezbedi odgovarajuću temeljnu ploču i uslove za nesmetan početak i realizaciju izgradnje.',
   contract:
     'Detalji o početku radova, dinamici izvođenja i eventualnim okolnostima koje mogu uticati na rok definišu se ugovorom.',
+}
+
+/** Uslovi i dinamika plaćanja (tekst klijenta) — tri faze, ukupno 100% */
+export const paymentSchedule = {
+  title: 'Uslovi i dinamika plaćanja',
+  lead: 'Plaćanje ukupne ugovorene cene vrši se u tri faze:',
+  steps: [
+    {
+      percent: 50,
+      title: 'Prva uplata – avans',
+      when: 'Prilikom potpisivanja ugovora. Uplata avansa predstavlja početak ugovorenog roka izrade.',
+      detail:
+        '50% od ukupne ugovorene vrednosti – prilikom potpisivanja ugovora, kao avansna uplata za početak realizacije projekta.',
+    },
+    {
+      percent: 20,
+      title: 'Druga uplata – objekat pod krovom',
+      when: 'Kada je kuća montirana i stavljena pod krov.',
+      detail:
+        '20% od ukupne ugovorene vrednosti – nakon završetka montaže konstrukcije i stavljanja kuće pod krov.',
+    },
+    {
+      percent: 30,
+      title: 'Treća uplata – završetak radova',
+      when: 'Po završetku objekta i primopredaji kuće po sistemu KLJUČ U RUKE.',
+      detail:
+        '30% od ukupne ugovorene vrednosti – po završetku svih ugovorenih radova i primopredaji kuće po sistemu KLJUČ U RUKE.',
+    },
+  ],
+  totalLabel: 'Ukupno',
+  note: 'Sve uplate vrše se u skladu sa ugovorom i dogovorenom dinamikom izvođenja radova.',
+}
+
+/** Konfigurator, korak 3 — primer obračuna i napomene ispod obračuna (tekst klijenta) */
+export const configuratorPricing = {
+  exampleArea: 70,
+  notes: [
+    'Cena uključuje prevoz, carinu, PDV, smeštaj radnika, organizaciju gradnje i izradu kuće ključ u ruke.',
+    'Temeljna ploča nije uračunata u cenu i obaveza je naručioca.',
+    'Rok izrade: 90 dana od potpisivanja ugovora i uplate avansa od 50%.',
+    'Plaćanje: 50% + 20% + 30%.',
+  ],
 }
 
 /** Od čega zavisi konačna cena */

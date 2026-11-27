@@ -44,7 +44,7 @@ const faqs = [
     tag: 'Cena',
     question: 'Kako se plaća izgradnja?',
     answer:
-      'Uz potpisan ugovor uplaćuje se avans od 50% ukupne ugovorene cene — od tog dana teče rok izrade od 90 kalendarskih dana. Ostali detalji definišu se ugovorom.',
+      'Plaćanje ukupne ugovorene cene vrši se u tri faze: 50% prilikom potpisivanja ugovora (avans — od tada teče rok izrade od 90 kalendarskih dana), 20% nakon završetka montaže konstrukcije i stavljanja kuće pod krov i 30% po završetku svih ugovorenih radova i primopredaji kuće po sistemu ključ u ruke. Sve uplate vrše se u skladu sa ugovorom.',
   },
   {
     tag: 'Gradnja',

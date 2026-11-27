@@ -9,6 +9,7 @@ import PackageSpecList from '../Components/PackageSpecList'
 import PricingNote, { ImportantNote } from '../Components/PricingNote'
 import ClosingCta from '../Components/ClosingCta'
 import BuildDeadline from '../Components/BuildDeadline'
+import PaymentSchedule from '../Components/PaymentSchedule'
 import {
   packagePlans,
   priceFactors,
@@ -507,10 +508,26 @@ export default function PackagesPage() {
         <PricingNote />
       </motion.section>
 
-      {/* Rok izrade */}
-      <motion.section {...reveal} id="rok" className="mx-auto mt-6 max-w-6xl scroll-mt-28">
-        <BuildDeadline />
-      </motion.section>
+      {/* Rokovi i način plaćanja — posebna sekcija */}
+      <section id="rok" className="mx-auto mt-24 max-w-6xl scroll-mt-28 sm:mt-28">
+        <motion.div {...reveal} className="mx-auto max-w-2xl text-center">
+          <span className="text-[11px] font-semibold uppercase tracking-[0.28em] text-brand-brown">
+            Rok izrade · Plaćanje
+          </span>
+          <h2 className="mt-4 text-3xl font-bold tracking-tight text-brand-green sm:text-4xl">
+            Rokovi i način plaćanja
+          </h2>
+          <p className="mt-4 leading-relaxed text-brand-brown/80">
+            Rok izrade je 90 kalendarskih dana, a plaćanje se vrši u tri faze: 50% + 20% + 30%.
+          </p>
+        </motion.div>
+        <motion.div {...reveal} className="mt-10">
+          <BuildDeadline />
+        </motion.div>
+        <motion.div {...reveal} id="placanje" className="mt-5 scroll-mt-28">
+          <PaymentSchedule />
+        </motion.div>
+      </section>
 
       {/* Tabela za poređenje — posebno istaknuta */}
       <section id="poredjenje" className="mx-auto mt-24 max-w-6xl scroll-mt-28 sm:mt-28">
