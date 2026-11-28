@@ -1,0 +1,180 @@
+import { useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import { ArrowUpRight, ChevronDown, Languages, Wallet } from 'lucide-react'
+import { countries } from '../data/countries'
+import { useI18n } from '../i18n/LanguageContext'
+import { useCountry } from '../i18n/country'
+import Flag from './Flag'
+
+const ease = [0.22, 1, 0.36, 1] as const
+
+/**
+ * Izbor zemlje u zaglavlju (umesto izbora jezika).
+ * Klik na zemlju odmah menja jezik sajta; ispod liste piše na kom je jeziku
+ * sajt i kakve su cene za tu zemlju.
+ */
+export default function CountryPicker() {
+  const { t, lang } = useI18n()
+  const { country, setCountry } = useCountry()
+  const reduce = useReducedMotion()
+  const [open, setOpen] = useState(false)
+  const rootRef = useRef<HTMLDivElement>(null)
+  const triggerRef = useRef<HTMLButtonElement>(null)
+
+  useEffect(() => {
+    if (!open) return
+    const onDown = (e: PointerEvent) => {
+      if (!rootRef.current?.contains(e.target as Node)) setOpen(false)
+    }
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      setOpen(false)
+      triggerRef.current?.focus()
+    }
+    document.addEventListener('pointerdown', onDown)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('pointerdown', onDown)
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [open])
+
+  const name = country.names[lang]
+
+  return (
+    <div ref={rootRef} className="relative">
+      <button
+        ref={triggerRef}
+        type="button"
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        aria-label={t('country.aria').replace('{name}', name)}
+        onClick={() => setOpen((o) => !o)}
+        className={`group flex h-12 cursor-pointer items-center gap-2 rounded-2xl border py-1.5 pl-3 pr-2.5 shadow-[0_12px_34px_-18px_rgba(53,71,51,0.5)] backdrop-blur-xl transition-all duration-300 ${
+          open
+            ? 'border-brand-brown/40 bg-[#faf6ec] ring-4 ring-brand-brown/10'
+            : 'border-brand-brown/15 bg-[#faf6ec]/75 hover:border-brand-brown/30 hover:bg-[#faf6ec]'
+        }`}
+      >
+        <Flag code={country.code} className="h-[18px] w-[26px]" />
+        <span className="hidden max-w-[120px] truncate text-[13px] font-bold text-brand-brown xl:inline">{name}</span>
+        <motion.span
+          animate={{ rotate: open ? 180 : 0 }}
+          transition={reduce ? { duration: 0 } : { duration: 0.3, ease }}
+          className="text-brand-brown/55"
+        >
+          <ChevronDown className="h-4 w-4" />
+        </motion.span>
+      </button>
+
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            role="dialog"
+            aria-label={t('country.title')}
+            data-lenis-prevent
+            initial={reduce ? { opacity: 0 } : { opacity: 0, y: 10, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={reduce ? { opacity: 0 } : { opacity: 0, y: 6, scale: 0.98 }}
+            transition={{ duration: 0.3, ease }}
+            className="fixed inset-x-3 top-[78px] z-50 origin-top-right rounded-[26px] bg-[#3d2513] p-4 text-brand-cream shadow-[inset_0_0_0_1px_rgba(240,230,210,0.12),0_34px_80px_-24px_rgba(20,10,4,0.85)] sm:absolute sm:inset-x-auto sm:right-0 sm:top-[calc(100%+10px)] sm:w-[460px] sm:p-5"
+          >
+            <p className="text-[15px] font-bold">{t('country.title')}</p>
+            <p className="mt-1 text-xs leading-relaxed text-brand-cream/60">{t('country.text')}</p>
+
+            {/* Zemlje */}
+            <div role="radiogroup" aria-label={t('country.title')} className="mt-4 grid gap-1 sm:grid-cols-2">
+              {countries.map((c) => {
+                const selected = c.code === country.code
+                return (
+                  <label
+                    key={c.code}
+                    className={`relative flex min-h-[54px] cursor-pointer items-center gap-3 rounded-2xl px-3 py-2 transition-colors duration-200 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-brand-cream ${
+                      c.sub ? 'sm:col-span-2' : ''
+                    } ${selected ? 'text-brand-brown' : 'text-brand-cream/85 hover:bg-brand-cream/[0.07]'}`}
+                  >
+                    <input
+                      type="radio"
+                      name="dh-country"
+                      className="sr-only"
+                      checked={selected}
+                      onChange={() => setCountry(c.code)}
+                    />
+                    {selected && (
+                      <motion.span
+                        layoutId="country-thumb"
+                        transition={{ type: 'spring', stiffness: 420, damping: 36 }}
+                        className="absolute inset-0 rounded-2xl bg-brand-cream shadow-[0_10px_24px_-14px_rgba(0,0,0,0.6)]"
+                      />
+                    )}
+                    <Flag code={c.code} className="relative h-5 w-7" />
+                    <span className="relative min-w-0 flex-1 leading-tight">
+                      <span className={`block text-sm ${selected ? 'font-bold' : 'font-semibold'}`}>{c.names[lang]}</span>
+                      <span className={`block truncate text-[11px] ${selected ? 'text-brand-brown/65' : 'text-brand-cream/50'}`}>
+                        {c.sub ?? c.language}
+                      </span>
+                    </span>
+                  </label>
+                )
+              })}
+            </div>
+
+            {/* Šta znači izbor zemlje */}
+            <div className="mt-4 overflow-hidden border-t border-brand-cream/12 pt-4" aria-live="polite">
+              <AnimatePresence mode="popLayout" initial={false}>
+                <motion.div
+                  key={country.code}
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -12 }}
+                  transition={{ duration: 0.26, ease }}
+                  className="space-y-2.5"
+                >
+                  <div className="flex items-start gap-3">
+                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-brand-cream/10">
+                      <Languages className="h-4 w-4" />
+                    </span>
+                    <div className="min-w-0 text-sm leading-snug">
+                      <span className="block text-[11px] text-brand-cream/55">{t('country.language')}</span>
+                      <span className="font-semibold">
+                        {country.translated ? country.language.split(' / ')[0] : 'English'}
+                      </span>
+                      {!country.translated && (
+                        <span className="text-brand-cream/60">
+                          {' '}
+                          · {country.language} — {t('country.pending')}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-brand-cream/10">
+                      <Wallet className="h-4 w-4" />
+                    </span>
+                    <div className="min-w-0 flex-1 text-sm leading-snug">
+                      <span className="block text-[11px] text-brand-cream/55">{t('country.prices')}</span>
+                      <span className="font-semibold">
+                        {country.basePrices ? t('country.pricesBase') : t('country.pricesSoon')}
+                      </span>
+                    </div>
+                    {!country.basePrices && (
+                      <Link
+                        to="/konfigurator"
+                        onClick={() => setOpen(false)}
+                        className="group/go flex h-10 shrink-0 items-center gap-1.5 rounded-xl bg-brand-cream px-3 text-[11px] font-bold uppercase tracking-[0.12em] text-brand-brown transition-transform duration-300 hover:-translate-y-0.5"
+                      >
+                        {t('nav.inquiry')}
+                        <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover/go:-translate-y-0.5 group-hover/go:translate-x-0.5" />
+                      </Link>
+                    )}
+                  </div>
+                </motion.div>
+              </AnimatePresence>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  )
+}

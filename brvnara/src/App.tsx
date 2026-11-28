@@ -9,6 +9,7 @@ import ModelsPage from './Pages/ModelsPage'
 import PackagesPage from './Pages/PackagesPage'
 import ConfiguratorPage from './Pages/ConfiguratorPage'
 import Contact from './Pages/Contact'
+import AboutPage from './Pages/AboutPage'
 import { refreshCatalog } from './lib/catalog'
 
 // three.js je težak — učitava se kao zaseban chunk
@@ -71,6 +72,7 @@ function Site() {
           <Route path="/paketi" element={<PackagesPage />} />
           <Route path="/konfigurator" element={<ConfiguratorPage />} />
           <Route path="/kontakt" element={<Contact />} />
+          <Route path="/o-nama" element={<AboutPage />} />
         </Routes>
       </main>
       <Footer />

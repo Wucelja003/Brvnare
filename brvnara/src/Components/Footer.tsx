@@ -103,8 +103,8 @@ export default function Footer() {
                   {t('nav.models')}
                 </Link>
                 <span className="text-brand-cream/40">—</span>
-                <Link to="/konfigurator" className="transition-colors hover:text-brand-cream/70">
-                  {t('nav.configurator')}
+                <Link to="/o-nama" className="transition-colors hover:text-brand-cream/70">
+                  {t('nav.about')}
                 </Link>
                 <span className="text-brand-cream/40">—</span>
                 <Link to="/kontakt" className="transition-colors hover:text-brand-cream/70">

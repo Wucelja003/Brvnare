@@ -14,7 +14,7 @@ import { useLenis } from 'lenis/react'
 import { useI18n } from '../i18n/LanguageContext'
 import { packagePlans } from '../data/packages'
 import { softEase } from '../lib/motion'
-import LanguageSwitcher from './LanguageSwitcher'
+import CountryPicker from './CountryPicker'
 import InquiryButton from './nav/InquiryButton'
 import PackagesMenu from './nav/PackagesMenu'
 
@@ -25,7 +25,7 @@ const NAV_LINKS = [
   { key: 'nav.process', to: '/proces' },
   { key: 'nav.models', to: '/modeli' },
   { key: 'nav.packagesShort', to: PACKAGES_HREF },
-  { key: 'nav.configurator', to: '/konfigurator' },
+  { key: 'nav.about', to: '/o-nama' },
 ]
 
 const EASE_OUT: Transition = { duration: 0.45, ease: softEase }
@@ -502,7 +502,7 @@ export default function Header() {
           </motion.button>
         </motion.div>
 
-        {/* Desno: jezik i upit */}
+        {/* Desno: zemlja (jezik sajta) i upit */}
         <motion.div
           variants={introGroup(0.3)}
           initial={reduce ? false : 'hidden'}
@@ -510,7 +510,7 @@ export default function Header() {
           className="pointer-events-auto flex h-12 items-center gap-2"
         >
           <motion.div variants={introItem}>
-            <LanguageSwitcher />
+            <CountryPicker />
           </motion.div>
           <motion.div variants={introItem} className="hidden sm:block">
             <InquiryButton />
