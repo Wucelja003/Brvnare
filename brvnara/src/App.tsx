@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import Header from './Components/Header'
 import Footer from './Components/Footer'
@@ -9,9 +9,12 @@ import ModelsPage from './Pages/ModelsPage'
 import PackagesPage from './Pages/PackagesPage'
 import ConfiguratorPage from './Pages/ConfiguratorPage'
 import Contact from './Pages/Contact'
+import { refreshCatalog } from './lib/catalog'
 
 // three.js je težak — učitava se kao zaseban chunk
 const SilkWaves = lazy(() => import('./Components/SilkWaves'))
+// Admin panel je poseban deo — posetioci sajta ga ne preuzimaju
+const AdminApp = lazy(() => import('./admin/AdminApp'))
 
 // Krem paleta (tamniji tan → svetli krem)
 const creamSilk = [
@@ -25,41 +28,70 @@ const creamSilk = [
   '#f6ecda',
 ]
 
+/** Javni sajt: pozadina, zaglavlje, stranice i podnožje */
+function Site() {
+  // Cene i modeli iz baze — kada stignu, sajt se ponovo iscrta sa novim podacima
+  const [, setCatalogVersion] = useState(0)
+  useEffect(() => {
+    let alive = true
+    refreshCatalog()
+      .then((changed) => alive && changed && setCatalogVersion((v) => v + 1))
+      .catch(() => {})
+    return () => {
+      alive = false
+    }
+  }, [])
+
+  return (
+    <SmoothScroll>
+      {/* Globalna animirana pozadina u krem tonovima */}
+      <Suspense fallback={null}>
+        <div className="pointer-events-none fixed inset-0 -z-10 bg-brand-cream">
+          <SilkWaves
+            colors={creamSilk}
+            speed={0.6}
+            scale={2}
+            distortion={1}
+            curve={1}
+            contrast={1}
+            brightness={1}
+            opacity={0.5}
+            frequency={1}
+            complexity={1}
+          />
+        </div>
+      </Suspense>
+
+      <Header />
+      <main className="flex-1">
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/proces" element={<ProcessPage />} />
+          <Route path="/modeli" element={<ModelsPage />} />
+          <Route path="/paketi" element={<PackagesPage />} />
+          <Route path="/konfigurator" element={<ConfiguratorPage />} />
+          <Route path="/kontakt" element={<Contact />} />
+        </Routes>
+      </main>
+      <Footer />
+    </SmoothScroll>
+  )
+}
+
 export default function App() {
   return (
     <BrowserRouter>
-      <SmoothScroll>
-        {/* Globalna animirana pozadina u krem tonovima */}
-        <Suspense fallback={null}>
-          <div className="pointer-events-none fixed inset-0 -z-10 bg-brand-cream">
-            <SilkWaves
-              colors={creamSilk}
-              speed={0.6}
-              scale={2}
-              distortion={1}
-              curve={1}
-              contrast={1}
-              brightness={1}
-              opacity={0.5}
-              frequency={1}
-              complexity={1}
-            />
-          </div>
-        </Suspense>
-
-        <Header />
-        <main className="flex-1">
-          <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/proces" element={<ProcessPage />} />
-            <Route path="/modeli" element={<ModelsPage />} />
-            <Route path="/paketi" element={<PackagesPage />} />
-            <Route path="/konfigurator" element={<ConfiguratorPage />} />
-            <Route path="/kontakt" element={<Contact />} />
-          </Routes>
-        </main>
-        <Footer />
-      </SmoothScroll>
+      <Routes>
+        <Route
+          path="/admin/*"
+          element={
+            <Suspense fallback={<div className="min-h-screen bg-[#f6f1e7]" />}>
+              <AdminApp />
+            </Suspense>
+          }
+        />
+        <Route path="*" element={<Site />} />
+      </Routes>
     </BrowserRouter>
   )
 }

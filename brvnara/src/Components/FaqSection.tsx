@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ChevronDown, Search, X } from 'lucide-react'
 import {
@@ -8,6 +8,7 @@ import {
   type Variants,
 } from 'motion/react'
 import { useI18n } from '../i18n/LanguageContext'
+import { packagePlans } from '../data/packages'
 import SplitHeading from './fx/SplitHeading'
 
 const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1]
@@ -15,12 +16,16 @@ const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1]
 // "Sve" = svi tagovi. Placeholder sadržaj (tekst menjamo kasnije).
 const tags = ['Sve', 'Cena', 'Gradnja', 'Materijali', 'Rokovi']
 
-const faqs = [
+// Funkcija (a ne konstanta) — cene se uzimaju iz paketa u trenutku prikaza (mogu doći iz baze)
+const buildFaqs = () => [
   {
     tag: 'Cena',
     question: 'Koliko košta izgradnja brvnare?',
     answer:
-      'Cena zavisi od izabranog modela, kvadrature i paketa opreme: STANDARD 500 €/m², PREMIUM 700 €/m² i LUX 900 €/m². Nakon konsultacija dobijate tačnu ponudu.',
+      `Cena zavisi od izabranog modela, kvadrature i paketa opreme: ${packagePlans
+        .map((p) => `${p.name.toUpperCase()} ${p.pricePerM2}/m²`)
+        .join(', ')
+        .replace(/, ([^,]*)$/, ' i $1')}. Nakon konsultacija dobijate tačnu ponudu.`,
   },
   {
     tag: 'Cena',
@@ -89,17 +94,15 @@ export default function FaqSection() {
   const reduce = useReducedMotion()
   const [query, setQuery] = useState('')
   const [activeTag, setActiveTag] = useState('Sve')
+  const faqs = buildFaqs()
   const [openQuestion, setOpenQuestion] = useState(faqs[0].question)
 
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase()
-    return faqs.filter((faq) => {
-      const matchesTag = activeTag === 'Sve' || faq.tag === activeTag
-      const matchesQuery =
-        !q || `${faq.question} ${faq.answer}`.toLowerCase().includes(q)
-      return matchesTag && matchesQuery
-    })
-  }, [query, activeTag])
+  const q = query.trim().toLowerCase()
+  const filtered = faqs.filter((faq) => {
+    const matchesTag = activeTag === 'Sve' || faq.tag === activeTag
+    const matchesQuery = !q || `${faq.question} ${faq.answer}`.toLowerCase().includes(q)
+    return matchesTag && matchesQuery
+  })
 
   const clearFilters = () => {
     setQuery('')

@@ -1,0 +1,225 @@
+-- =====================================================================
+--  Dream of Home — šema baze (Supabase / PostgreSQL)
+--
+--  Pokreće se JEDNOM: Supabase → SQL Editor → New query → nalepite
+--  ceo fajl → Run. Bezbedno je pokrenuti ponovo (koristi IF NOT EXISTS).
+--
+--  Tabele:
+--    admins        — ko sme u admin panel
+--    inquiries     — upiti iz konfiguratora
+--    house_models  — modeli kuća
+--    packages      — paketi STANDARD / PREMIUM / LUX
+--  Skladišta (storage):
+--    inquiry-files — prilozi uz upite (privatno, vidi samo admin)
+--    model-images  — slike modela (javno)
+-- =====================================================================
+
+-- ---------- Administratori ----------
+create table if not exists public.admins (
+  user_id uuid primary key references auth.users (id) on delete cascade,
+  created_at timestamptz not null default now()
+);
+alter table public.admins enable row level security;
+
+-- true ako je prijavljeni korisnik administrator
+create or replace function public.is_admin()
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select exists (select 1 from public.admins where user_id = auth.uid());
+$$;
+grant execute on function public.is_admin() to anon, authenticated;
+
+drop policy if exists "admins: admin čita" on public.admins;
+create policy "admins: admin čita" on public.admins
+  for select to authenticated using (public.is_admin());
+
+-- ---------- Upiti ----------
+create table if not exists public.inquiries (
+  id uuid primary key default gen_random_uuid(),
+  created_at timestamptz not null default now(),
+  status text not null default 'new'
+    check (status in ('new', 'in_progress', 'done', 'archived')),
+  name text not null check (char_length(name) between 2 and 200),
+  phone text not null check (char_length(phone) <= 60),
+  email text not null check (char_length(email) <= 200),
+  location text check (char_length(location) <= 300),
+  source text not null default 'catalog' check (source in ('catalog', 'custom')),
+  model_id text,
+  model_name text,
+  area integer check (area between 1 and 2000),
+  package_id text,
+  package_name text,
+  price_per_m2 integer,
+  estimated_price integer,
+  project_note text check (char_length(project_note) <= 5000),
+  modify_model boolean not null default false,
+  modification text check (char_length(modification) <= 5000),
+  wishes text check (char_length(wishes) <= 5000),
+  attachments jsonb not null default '[]'::jsonb,
+  admin_note text,
+  updated_at timestamptz not null default now()
+);
+create index if not exists inquiries_created_at_idx on public.inquiries (created_at desc);
+create index if not exists inquiries_status_idx on public.inquiries (status);
+alter table public.inquiries enable row level security;
+
+-- Posetilac sajta sme samo da POŠALJE upit (ne može da čita tuđe upite)
+drop policy if exists "inquiries: svako šalje" on public.inquiries;
+create policy "inquiries: svako šalje" on public.inquiries
+  for insert to anon, authenticated
+  with check (status = 'new' and admin_note is null);
+
+drop policy if exists "inquiries: admin čita" on public.inquiries;
+create policy "inquiries: admin čita" on public.inquiries
+  for select to authenticated using (public.is_admin());
+
+drop policy if exists "inquiries: admin menja" on public.inquiries;
+create policy "inquiries: admin menja" on public.inquiries
+  for update to authenticated using (public.is_admin()) with check (public.is_admin());
+
+drop policy if exists "inquiries: admin briše" on public.inquiries;
+create policy "inquiries: admin briše" on public.inquiries
+  for delete to authenticated using (public.is_admin());
+
+-- ---------- Modeli kuća ----------
+create table if not exists public.house_models (
+  id text primary key check (id ~ '^[a-z0-9-]+$'),
+  name text not null,
+  tagline text not null default '',
+  description text not null default '',
+  category text not null default 'vikendica'
+    check (category in ('vikendica', 'porodicna', 'luksuzna')),
+  area integer not null default 0,
+  bedrooms integer not null default 0,
+  bathrooms integer not null default 0,
+  floors text not null default '',
+  terrace text not null default '',
+  images text[] not null default '{}',
+  floor_plan text,
+  features text[] not null default '{}',
+  published boolean not null default true,
+  sort_order integer not null default 0,
+  updated_at timestamptz not null default now()
+);
+alter table public.house_models enable row level security;
+
+drop policy if exists "models: svi vide objavljene" on public.house_models;
+create policy "models: svi vide objavljene" on public.house_models
+  for select to anon, authenticated using (published or public.is_admin());
+
+drop policy if exists "models: admin upisuje" on public.house_models;
+create policy "models: admin upisuje" on public.house_models
+  for all to authenticated using (public.is_admin()) with check (public.is_admin());
+
+-- ---------- Paketi ----------
+create table if not exists public.packages (
+  id text primary key check (id in ('standard', 'premium', 'lux')),
+  name text not null,
+  tagline text not null default '',
+  description text not null default '',
+  price_per_m2 integer not null check (price_per_m2 > 0),
+  price_note text not null default 'po m²',
+  badge text,
+  highlight boolean not null default false,
+  stats jsonb not null default '[]'::jsonb,
+  features text[] not null default '{}',
+  specs jsonb not null default '[]'::jsonb,
+  sort_order integer not null default 0,
+  updated_at timestamptz not null default now()
+);
+alter table public.packages enable row level security;
+
+drop policy if exists "packages: svi vide" on public.packages;
+create policy "packages: svi vide" on public.packages
+  for select to anon, authenticated using (true);
+
+drop policy if exists "packages: admin upisuje" on public.packages;
+create policy "packages: admin upisuje" on public.packages
+  for all to authenticated using (public.is_admin()) with check (public.is_admin());
+
+-- ---------- updated_at se ažurira sam ----------
+create or replace function public.touch_updated_at()
+returns trigger language plpgsql as $$
+begin
+  new.updated_at = now();
+  return new;
+end;
+$$;
+
+drop trigger if exists inquiries_touch on public.inquiries;
+create trigger inquiries_touch before update on public.inquiries
+  for each row execute function public.touch_updated_at();
+drop trigger if exists house_models_touch on public.house_models;
+create trigger house_models_touch before update on public.house_models
+  for each row execute function public.touch_updated_at();
+drop trigger if exists packages_touch on public.packages;
+create trigger packages_touch before update on public.packages
+  for each row execute function public.touch_updated_at();
+
+-- ---------- Novi upiti uživo u admin panelu (Realtime) ----------
+do $$
+begin
+  alter publication supabase_realtime add table public.inquiries;
+exception
+  when duplicate_object then null;
+  when undefined_object then null;
+end $$;
+
+-- ---------- Skladišta ----------
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values
+  ('inquiry-files', 'inquiry-files', false, 10485760,
+   array['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif', 'application/pdf',
+         'application/acad', 'image/vnd.dwg', 'application/dwg', 'application/octet-stream']),
+  ('model-images', 'model-images', true, 10485760,
+   array['image/jpeg', 'image/png', 'image/webp', 'image/avif'])
+on conflict (id) do update
+  set public = excluded.public,
+      file_size_limit = excluded.file_size_limit,
+      allowed_mime_types = excluded.allowed_mime_types;
+
+-- Prilozi uz upit: posetilac sme samo da otpremi, samo admin čita/briše
+drop policy if exists "inquiry-files: svako otprema" on storage.objects;
+create policy "inquiry-files: svako otprema" on storage.objects
+  for insert to anon, authenticated
+  with check (bucket_id = 'inquiry-files');
+
+drop policy if exists "inquiry-files: admin čita" on storage.objects;
+create policy "inquiry-files: admin čita" on storage.objects
+  for select to authenticated
+  using (bucket_id = 'inquiry-files' and public.is_admin());
+
+drop policy if exists "inquiry-files: admin briše" on storage.objects;
+create policy "inquiry-files: admin briše" on storage.objects
+  for delete to authenticated
+  using (bucket_id = 'inquiry-files' and public.is_admin());
+
+-- Slike modela: javno se prikazuju, samo admin otprema/briše
+drop policy if exists "model-images: admin otprema" on storage.objects;
+create policy "model-images: admin otprema" on storage.objects
+  for insert to authenticated
+  with check (bucket_id = 'model-images' and public.is_admin());
+
+drop policy if exists "model-images: admin menja" on storage.objects;
+create policy "model-images: admin menja" on storage.objects
+  for update to authenticated
+  using (bucket_id = 'model-images' and public.is_admin());
+
+drop policy if exists "model-images: admin briše" on storage.objects;
+create policy "model-images: admin briše" on storage.objects
+  for delete to authenticated
+  using (bucket_id = 'model-images' and public.is_admin());
+
+-- =====================================================================
+--  POSLE pokretanja:
+--  1) Authentication → Users → Add user → unesite e-mail i lozinku admina
+--  2) Pokrenite (sa svojim e-mailom):
+--       insert into public.admins (user_id)
+--       select id from auth.users where email = 'admin@primer.rs';
+--  3) Authentication → Sign In / Providers → Email:
+--       isključite „Allow new users to sign up"
+-- =====================================================================

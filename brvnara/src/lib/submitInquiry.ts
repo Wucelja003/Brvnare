@@ -5,14 +5,16 @@ import {
   priceFor,
   type ConfigState,
 } from './configurator'
+import { BUCKET_INQUIRIES, supabase } from './supabase'
 
 /**
  * Slanje upita iz konfiguratora.
  *
- * Sajt nema sopstveni server, pa se upit šalje na servis za forme
- * (npr. Formspree, Web3Forms ili sopstveni API) čija se adresa zadaje u
- * `.env` fajlu:  VITE_INQUIRY_ENDPOINT=https://...
- * Šalje se multipart/form-data — sva polja + priloženi fajlovi.
+ * 1) Kada je Supabase podešen: prilozi idu u skladište `inquiry-files`, a upit
+ *    u tabelu `inquiries` — vidi se u admin panelu (/admin).
+ * 2) Inače, ako postoji VITE_INQUIRY_ENDPOINT: upit ide na servis za forme
+ *    (multipart/form-data — sva polja + priloženi fajlovi).
+ * 3) U lokalnom razvoju bez ičega: demo slanje.
  */
 const ENDPOINT = import.meta.env.VITE_INQUIRY_ENDPOINT as string | undefined
 
@@ -42,7 +44,65 @@ export function inquirySummary(s: ConfigState): string {
   return lines.join('\n')
 }
 
+/** Bezbedno ime fajla za skladište (bez razmaka i posebnih znakova) */
+function safeFileName(name: string) {
+  const dot = name.lastIndexOf('.')
+  const base = (dot > 0 ? name.slice(0, dot) : name)
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-zA-Z0-9_-]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 60)
+  const ext = dot > 0 ? name.slice(dot + 1).toLowerCase().replace(/[^a-z0-9]/g, '') : ''
+  return `${base || 'fajl'}${ext ? `.${ext}` : ''}`
+}
+
+/** Upit + prilozi u Supabase */
+async function submitToSupabase(s: ConfigState, files: File[]) {
+  if (!supabase) throw new InquiryNotConfiguredError('Supabase nije podešen.')
+  const model = getModel(s.modelId)
+  const plan = getPackage(s.packageId)
+  const id = crypto.randomUUID()
+
+  const attachments: { path: string; name: string; size: number; type: string }[] = []
+  for (const [i, f] of files.entries()) {
+    const path = `${id}/${i + 1}-${safeFileName(f.name)}`
+    const { error } = await supabase.storage
+      .from(BUCKET_INQUIRIES)
+      .upload(path, f, { contentType: f.type || 'application/octet-stream', upsert: false })
+    if (error) throw new Error(`Prilog „${f.name}" nije otpremljen: ${error.message}`)
+    attachments.push({ path, name: f.name, size: f.size, type: f.type })
+  }
+
+  const { error } = await supabase.from('inquiries').insert({
+    id,
+    name: s.name.trim(),
+    phone: s.phone.trim(),
+    email: s.email.trim(),
+    location: s.location.trim() || null,
+    source: s.source,
+    model_id: s.source === 'catalog' ? s.modelId : null,
+    model_name: s.source === 'custom' ? 'Sopstveni projekat' : model?.name ?? null,
+    area: s.area,
+    package_id: plan?.id ?? null,
+    package_name: plan?.name.toUpperCase() ?? null,
+    price_per_m2: plan?.priceValue ?? null,
+    estimated_price: plan ? priceFor(s.area, plan) : null,
+    project_note: s.source === 'custom' ? s.projectNote.trim() || null : null,
+    modify_model: s.modifyModel,
+    modification: s.modifyModel ? s.modification.trim() || null : null,
+    wishes: s.wishes.trim() || null,
+    attachments,
+  })
+  if (error) throw new Error(`Upit nije sačuvan: ${error.message}`)
+}
+
 export async function submitInquiry(s: ConfigState, files: File[]): Promise<SubmitResult> {
+  if (supabase) {
+    await submitToSupabase(s, files)
+    return { demo: false }
+  }
+
   const model = getModel(s.modelId)
   const plan = getPackage(s.packageId)
 
