@@ -28,7 +28,7 @@ export default function Hero() {
       <ErrorBoundary
         fallback={
           <img
-            src="/3dmodels/3dmodels1.jpg"
+            src="/brvnara_photo/Photo_7.jpg"
             alt=""
             className="absolute inset-x-0 bottom-0 h-[58%] w-full object-cover opacity-90"
           />

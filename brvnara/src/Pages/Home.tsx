@@ -7,7 +7,7 @@ import Introduce from '../Components/Introduce'
 import Marquee from '../Components/fx/Marquee'
 import ProcessSection from '../Components/ProcessSection'
 import InteriorShowcase from '../Components/InteriorShowcase'
-import ModelsSection from '../Components/ModelsSection'
+import HomesShowcase from '../Components/HomesShowcase'
 import Packages from './Packages'
 import FaqSection from '../Components/FaqSection'
 import ClosingCta from '../Components/ClosingCta'
@@ -50,8 +50,8 @@ export default function Home() {
       {/* Enterijer — šta sređujemo unutra */}
       <InteriorShowcase />
 
-      {/* 3D modeli i realizovane kuće (three.js) → /modeli */}
-      <ModelsSection viewAllHref="/modeli" />
+      {/* Naše kuće — realizovani projekti i enterijeri → /modeli */}
+      <HomesShowcase viewAllHref="/modeli" />
 
       {/* Paketi — sekcija na početnoj */}
       <Packages />
