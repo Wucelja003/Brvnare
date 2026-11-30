@@ -1,232 +1,224 @@
-import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { AnimatePresence, motion, useReducedMotion, type Variants } from 'motion/react'
+import { motion, useReducedMotion } from 'motion/react'
+import { ArrowRight, ArrowUpRight, Check, Sparkles } from 'lucide-react'
 import { useI18n } from '../i18n/LanguageContext'
-import { packagePlans } from '../data/packages'
+import { packagePlans, type PackagePlan } from '../data/packages'
 import SplitHeading from '../Components/fx/SplitHeading'
 import Eyebrow from '../Components/fx/Eyebrow'
 import PricingNote, { ImportantNote } from '../Components/PricingNote'
 
-const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1]
+const ease = [0.22, 1, 0.36, 1] as const
 
-interface Plan {
-  id: string
-  name: string
-  pricePerM2: string
-  tagline: string
-  lead: string
-  cta: string
-  features: string[]
-}
+/** Jedna kartica paketa; istaknuti paket (PREMIUM) je taman, sa svetlećom ivicom */
+function PlanCard({ plan, index }: { plan: PackagePlan; index: number }) {
+  const { t } = useI18n()
+  const reduce = useReducedMotion()
+  const featured = !!plan.highlight
 
-// Isti izvor podataka kao i strana „Naši paketi" (src/data/packages.ts)
-const plans: Plan[] = packagePlans.map((p) => ({
-  id: p.id,
-  name: p.name,
-  pricePerM2: `${p.pricePerM2}/m²`,
-  tagline: p.tagline,
-  lead: 'Šta donosi paket:',
-  cta: `Izaberi ${p.name}`,
-  features: p.features,
-}))
-
-function Check({ className = '' }: { className?: string }) {
   return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2.6}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={className}
-      aria-hidden="true"
+    <motion.article
+      initial={reduce ? false : { opacity: 0, y: 48 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: '-8% 0px' }}
+      transition={{ duration: 0.85, delay: index * 0.12, ease }}
+      whileHover={reduce ? undefined : { y: -10, transition: { duration: 0.4, ease } }}
+      className={`group relative w-[86%] shrink-0 snap-center sm:w-[62%] lg:w-auto ${featured ? 'z-10 lg:-my-7' : ''}`}
     >
-      <path d="M4 12l5 5L20 6" />
-    </svg>
+      {/* Topli sjaj iza istaknutog paketa */}
+      {featured && (
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute -inset-6 -z-10 rounded-[48px] bg-[radial-gradient(closest-side,rgba(214,150,86,0.45),transparent)] blur-2xl transition-opacity duration-500 group-hover:opacity-100 lg:opacity-80"
+        />
+      )}
+
+      <div
+        className={`relative flex h-full flex-col overflow-hidden rounded-[30px] p-6 transition-shadow duration-500 sm:p-7 ${
+          featured
+            ? 'bg-[linear-gradient(160deg,#7a4b2b_0%,#4f301b_48%,#2e1b0e_100%)] text-brand-cream shadow-[0_60px_110px_-44px_rgba(60,34,16,0.95)] lg:py-10'
+            : 'border border-brand-brown/12 bg-[#fbf7ee]/90 text-brand-brown shadow-[0_30px_70px_-42px_rgba(53,40,25,0.55)] backdrop-blur-sm group-hover:shadow-[0_50px_100px_-44px_rgba(53,40,25,0.75)]'
+        }`}
+      >
+        {featured ? (
+          <>
+            <span aria-hidden="true" className="beam-border absolute inset-0" style={{ padding: '1.5px' }} />
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-[radial-gradient(circle,rgba(255,214,160,0.22),transparent_65%)]"
+            />
+          </>
+        ) : (
+          <span
+            aria-hidden="true"
+            className="absolute inset-x-7 top-0 h-[3px] rounded-b-full bg-gradient-to-r from-brand-brown via-[#c8915a] to-brand-brown opacity-70 transition-opacity duration-500 group-hover:opacity-100"
+          />
+        )}
+
+        {/* Naziv + oznaka */}
+        <div className="relative flex items-start justify-between gap-3">
+          <div>
+            <h3 className={`font-serif text-[1.7rem] font-bold uppercase tracking-[0.08em] ${featured ? 'text-brand-cream' : 'text-brand-green'}`}>
+              {plan.name}
+            </h3>
+            <p className={`mt-1 text-sm leading-snug ${featured ? 'text-brand-cream/70' : 'text-brand-brown/65'}`}>{plan.tagline}</p>
+          </div>
+          {featured ? (
+            <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-brand-cream px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-brand-brown shadow-[0_10px_24px_-10px_rgba(0,0,0,0.5)]">
+              <Sparkles className="h-3.5 w-3.5" />
+              {t('packages.recommended')}
+            </span>
+          ) : (
+            plan.badge && (
+              <span className="shrink-0 rounded-full bg-brand-brown/[0.08] px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-brand-brown">
+                {plan.badge}
+              </span>
+            )
+          )}
+        </div>
+
+        {/* Cena */}
+        <div className="relative mt-7 flex items-end gap-2">
+          <span className="font-serif text-[3.4rem] font-bold leading-[0.9] tracking-tight">{plan.pricePerM2}</span>
+          <span className={`pb-1.5 text-sm font-semibold ${featured ? 'text-brand-cream/60' : 'text-brand-brown/55'}`}>/ m²</span>
+        </div>
+
+        {/* Važna napomena — odmah ispod cene (zahtev klijenta) */}
+        <div className="relative mt-4">
+          <ImportantNote dark={featured} brief />
+        </div>
+
+        {/* Izolacija */}
+        <p className={`relative mt-6 text-[10px] font-bold uppercase tracking-[0.18em] ${featured ? 'text-brand-cream/55' : 'text-brand-brown/50'}`}>
+          {t('packages.insulation')}
+        </p>
+        <div className="relative mt-2 grid grid-cols-3 gap-1.5">
+          {plan.stats.map((s) => (
+            <div
+              key={s.label}
+              className={`rounded-xl px-2 py-2 text-center ${featured ? 'bg-brand-cream/10 ring-1 ring-brand-cream/10' : 'bg-brand-brown/[0.06]'}`}
+            >
+              <span className="block font-serif text-base font-bold leading-tight">{s.value}</span>
+              <span className={`block text-[10px] ${featured ? 'text-brand-cream/60' : 'text-brand-brown/55'}`}>{s.label}</span>
+            </div>
+          ))}
+        </div>
+
+        {/* Najvažnije stavke */}
+        <ul className="relative mt-6 space-y-2.5">
+          {plan.features.map((f) => (
+            <li key={f} className={`flex items-start gap-3 text-sm leading-snug ${featured ? 'text-brand-cream/90' : 'text-brand-brown/85'}`}>
+              <span
+                className={`mt-px grid h-5 w-5 shrink-0 place-items-center rounded-full ${
+                  featured ? 'bg-brand-cream text-brand-brown' : 'bg-brand-brown text-brand-cream'
+                }`}
+              >
+                <Check className="h-3 w-3" strokeWidth={3} />
+              </span>
+              {f}
+            </li>
+          ))}
+        </ul>
+
+        {/* Akcije */}
+        <div className="relative mt-auto pt-8">
+          <Link
+            to={`/konfigurator?paket=${plan.id}`}
+            className={`group/cta flex h-[52px] items-center justify-between rounded-full pl-6 pr-2 text-[11px] font-bold uppercase tracking-[0.16em] transition-all duration-300 hover:-translate-y-0.5 ${
+              featured
+                ? 'bg-brand-cream text-brand-brown shadow-[0_18px_40px_-16px_rgba(0,0,0,0.6)]'
+                : 'bg-brand-brown text-brand-cream shadow-[0_18px_40px_-18px_rgba(107,66,38,0.9)] hover:bg-[#7c4e2f]'
+            }`}
+          >
+            {t('packages.choose').replace('{name}', plan.name.toUpperCase())}
+            <span
+              className={`grid h-9 w-9 place-items-center rounded-full transition-transform duration-300 group-hover/cta:translate-x-0.5 ${
+                featured ? 'bg-brand-brown text-brand-cream' : 'bg-brand-cream text-brand-brown'
+              }`}
+            >
+              <ArrowRight className="h-4 w-4" />
+            </span>
+          </Link>
+          <Link
+            to={`/paketi#paket-${plan.id}`}
+            className={`mt-3 flex items-center justify-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] underline-offset-4 hover:underline ${
+              featured ? 'text-brand-cream/75' : 'text-brand-brown/70'
+            }`}
+          >
+            {t('packages.fullSpec')}
+            <ArrowUpRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
+      </div>
+    </motion.article>
   )
 }
 
+/** Paketi na početnoj strani — tri kartice, PREMIUM istaknut u sredini */
 export default function Packages() {
   const { t } = useI18n()
-  const [active, setActive] = useState(1)
-  const reduceMotion = useReducedMotion()
-  const plan = plans[active]
-  const shift = reduceMotion ? 0 : 18
-
-  const container: Variants = {
-    hidden: {},
-    visible: { transition: { staggerChildren: 0.08 } },
-  }
-  const item: Variants = {
-    hidden: { opacity: 0, y: shift },
-    visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: EASE } },
-  }
+  const reduce = useReducedMotion()
 
   return (
-    <section
-      id="paketi"
-      className="relative scroll-mt-24 px-5 py-20 sm:px-8 sm:py-28"
-    >
-      <motion.div
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, margin: '-80px' }}
-        variants={container}
-        className="mx-auto w-full max-w-6xl"
-      >
+    <section id="paketi" className="relative scroll-mt-24 overflow-x-clip px-5 py-20 sm:px-8 sm:py-28">
+      {/* Topla svetlost iza kartica */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute left-1/2 top-[58%] -z-10 h-[560px] w-[min(1100px,130vw)] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(200,145,90,0.22),transparent)] blur-2xl"
+      />
+
+      <div className="mx-auto max-w-6xl">
         {/* Zaglavlje */}
-        <motion.div variants={item} className="max-w-3xl">
-          <Eyebrow text={t('packages.eyebrow')} />
-          <SplitHeading
-            pre={t('packages.titlePre')}
-            highlight={t('packages.titleHighlight')}
-            image="/brvnara_photo/Ent_8.jpg"
-            imagePosition="40% 50%"
-            className="mt-6 text-[2.6rem] leading-[1] tracking-[-0.02em] text-brand-green sm:text-6xl lg:text-[4.4rem]"
-          />
-          <p className="mt-4 max-w-xl leading-relaxed text-brand-brown/80">
-            {t('packages.subtitle')}
-          </p>
-        </motion.div>
-
-        <div className="mt-12 grid grid-cols-1 items-start gap-8 lg:grid-cols-[1fr_1.05fr] lg:gap-12">
-          {/* Levo — izbor paketa */}
-          <div className="space-y-3" role="group" aria-label="Izbor paketa">
-            {plans.map((option, index) => {
-              const selected = active === index
-              return (
-                <motion.button
-                  key={option.name}
-                  variants={item}
-                  type="button"
-                  aria-pressed={selected}
-                  onClick={() => setActive(index)}
-                  className={`relative w-full cursor-pointer rounded-2xl border p-5 text-left transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-brown ${
-                    selected
-                      ? 'border-transparent'
-                      : 'border-brand-green/15 hover:border-brand-brown/40'
-                  }`}
-                >
-                  {selected && (
-                    <motion.span
-                      layoutId="pkg-selected"
-                      transition={{ duration: reduceMotion ? 0 : 0.35, ease: EASE }}
-                      className="absolute -inset-px rounded-2xl bg-brand-brown/[0.07] ring-2 ring-inset ring-brand-brown"
-                    />
-                  )}
-                  <span className="relative z-10 flex items-start gap-4">
-                    <span
-                      className={`mt-1 grid h-5 w-5 shrink-0 place-items-center rounded-full border-2 transition-colors duration-200 ${
-                        selected ? 'border-brand-brown' : 'border-brand-green/30'
-                      }`}
-                    >
-                      <motion.span
-                        initial={false}
-                        animate={{ scale: selected ? 1 : 0 }}
-                        transition={{ duration: reduceMotion ? 0 : 0.2, ease: EASE }}
-                        className="h-2.5 w-2.5 rounded-full bg-brand-brown"
-                      />
-                    </span>
-                    <span className="flex-1">
-                      <span className="flex flex-wrap items-baseline justify-between gap-2">
-                        <span className="font-serif text-lg font-bold uppercase tracking-[0.06em] text-brand-green">
-                          {option.name}
-                        </span>
-                        <span className="text-sm font-bold text-brand-brown">
-                          {option.pricePerM2}
-                        </span>
-                      </span>
-                      <span className="mt-1 block text-sm leading-relaxed text-brand-brown/60">
-                        {option.tagline}
-                      </span>
-                    </span>
-                  </span>
-                </motion.button>
-              )
-            })}
+        <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+          <div className="max-w-3xl">
+            <Eyebrow text={t('packages.eyebrow')} />
+            <SplitHeading
+              pre={t('packages.titlePre')}
+              highlight={t('packages.titleHighlight')}
+              image="/brvnara_photo/Ent_8.jpg"
+              imagePosition="40% 50%"
+              className="mt-6 text-[2.6rem] leading-[1] tracking-[-0.02em] text-brand-green sm:text-6xl lg:text-[4.4rem]"
+            />
+            <motion.p
+              initial={reduce ? false : { opacity: 0, y: 18 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: '-10% 0px' }}
+              transition={{ duration: 0.8, delay: 0.15, ease }}
+              className="mt-5 max-w-xl leading-relaxed text-brand-brown/80"
+            >
+              {t('packages.subtitle')}
+            </motion.p>
           </div>
-
-          {/* Desno — detalji izabranog (braon kartica) */}
-          <motion.div
-            variants={item}
-            className="rounded-3xl border border-[#4a2d19] bg-brand-brown p-6 shadow-[0_30px_70px_-25px_rgba(74,45,25,0.55)] sm:p-8 lg:p-10"
-          >
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.div
-                key={plan.name}
-                initial={{ opacity: 0, y: reduceMotion ? 0 : 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: reduceMotion ? 0 : -10 }}
-                transition={{ duration: reduceMotion ? 0 : 0.25, ease: EASE }}
-              >
-                <h3 className="text-2xl font-bold tracking-tight text-brand-cream sm:text-3xl">
-                  {plan.name}
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-brand-cream/70">
-                  {plan.tagline}
-                </p>
-
-                {/* Cena po kvadratu */}
-                <div className="mt-6 flex items-baseline gap-2">
-                  <span className="text-3xl font-bold text-brand-cream sm:text-4xl">
-                    {plan.pricePerM2}
-                  </span>
-                  <span className="text-xs uppercase tracking-[0.18em] text-brand-cream/50">
-                    {t('packages.priceLabel')}
-                  </span>
-                </div>
-                <div className="mt-4">
-                  <ImportantNote dark brief />
-                </div>
-
-                <p className="mt-8 text-sm font-semibold text-brand-cream">
-                  {plan.lead}
-                </p>
-                <ul className="mt-4 space-y-3">
-                  {plan.features.map((feature) => (
-                    <li
-                      key={feature}
-                      className="flex items-start gap-3 text-sm leading-relaxed text-brand-cream/80"
-                    >
-                      <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-brand-cream/15">
-                        <Check className="h-3 w-3 text-brand-cream" />
-                      </span>
-                      {feature}
-                    </li>
-                  ))}
-                </ul>
-
-                <Link
-                  to={`/konfigurator?paket=${plan.id}`}
-                  className="mt-8 block w-full rounded-full bg-brand-cream px-8 py-3.5 text-center text-sm font-bold uppercase tracking-[0.08em] text-brand-brown transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_34px_-8px_rgba(0,0,0,0.4)]"
-                >
-                  {plan.cta}
-                </Link>
-              </motion.div>
-            </AnimatePresence>
-          </motion.div>
-        </div>
-
-        <motion.div variants={item} className="mx-auto mt-8 max-w-3xl">
-          <PricingNote variant="footnote" />
-        </motion.div>
-
-        <motion.div variants={item} className="mt-10 text-center">
           <Link
             to="/paketi#poredjenje"
-            className="group inline-flex items-center gap-2 rounded-full border border-brand-brown/25 bg-[#faf6ec]/70 px-7 py-3.5 text-sm font-semibold text-brand-brown backdrop-blur-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-brand-brown/50 hover:bg-[#f8f1e0]"
+            className="group hidden h-[52px] w-fit shrink-0 items-center gap-4 rounded-full border border-brand-brown/25 bg-[#faf6ec]/70 pl-6 pr-2 text-[11px] font-bold uppercase tracking-[0.16em] text-brand-brown backdrop-blur-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-brand-brown/50 lg:flex"
           >
-            Uporedite sva tri paketa
-            <span
-              aria-hidden="true"
-              className="transition-transform duration-300 group-hover:translate-x-1"
-            >
-              →
+            {t('packages.compare')}
+            <span className="grid h-9 w-9 place-items-center rounded-full bg-brand-brown text-brand-cream transition-transform duration-300 group-hover:translate-x-0.5">
+              <ArrowRight className="h-4 w-4" />
             </span>
           </Link>
-        </motion.div>
-      </motion.div>
+        </div>
+
+        {/* Kartice — na telefonu se prevlače */}
+        <div className="-mx-5 mt-12 flex snap-x snap-mandatory scroll-px-5 items-stretch gap-4 overflow-x-auto px-5 pb-8 pt-8 [scrollbar-width:none] sm:-mx-8 sm:scroll-px-8 sm:px-8 lg:mx-0 lg:mt-14 lg:grid lg:grid-cols-3 lg:items-center lg:gap-6 lg:overflow-visible lg:px-0 lg:pb-0 [&::-webkit-scrollbar]:hidden">
+          {packagePlans.map((plan, i) => (
+            <PlanCard key={plan.id} plan={plan} index={i} />
+          ))}
+        </div>
+
+        <div className="mx-auto mt-6 max-w-3xl lg:mt-14">
+          <PricingNote variant="footnote" />
+        </div>
+        <div className="mt-8 text-center lg:hidden">
+          <Link
+            to="/paketi#poredjenje"
+            className="inline-flex items-center gap-2 rounded-full border border-brand-brown/25 bg-[#faf6ec]/70 px-6 py-3.5 text-[11px] font-bold uppercase tracking-[0.16em] text-brand-brown backdrop-blur-sm"
+          >
+            {t('packages.compare')}
+            <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
+      </div>
     </section>
   )
 }

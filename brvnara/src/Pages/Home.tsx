@@ -47,14 +47,14 @@ export default function Home() {
       {/* Proces (teaser) → /proces */}
       <ProcessSection viewAllHref="/proces" />
 
+      {/* Paketi — odmah posle procesa */}
+      <Packages />
+
       {/* Enterijer — šta sređujemo unutra */}
       <InteriorShowcase />
 
       {/* Naše kuće — realizovani projekti i enterijeri → /modeli */}
       <HomesShowcase viewAllHref="/modeli" />
-
-      {/* Paketi — sekcija na početnoj */}
-      <Packages />
 
       {/* Česta pitanja */}
       <FaqSection />
