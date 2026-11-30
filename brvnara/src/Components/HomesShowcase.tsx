@@ -6,6 +6,7 @@ import { useI18n } from '../i18n/LanguageContext'
 import { softEase } from '../lib/motion'
 import { realizations } from '../data/realizations'
 import SplitHeading from './fx/SplitHeading'
+import Eyebrow from './fx/Eyebrow'
 import Lightbox, { type LightboxImage } from './Lightbox'
 
 /** Koliko dugo jedna fotografija ostaje pre prelaska na sledeću */
@@ -99,15 +100,14 @@ export default function HomesShowcase({ viewAllHref }: { viewAllHref?: string })
     <section className="relative py-20 sm:py-28">
       {/* Zaglavlje */}
       <div className="mx-auto flex max-w-7xl flex-col gap-8 px-5 sm:px-8 lg:flex-row lg:items-end lg:justify-between">
-        <div className="max-w-2xl">
-          <motion.div {...reveal()} className="flex items-center gap-4">
-            <span className="h-px w-12 bg-brand-brown/40" />
-            <span className="text-[11px] font-semibold uppercase tracking-[0.28em] text-brand-brown">{t('homes.eyebrow')}</span>
-          </motion.div>
+        <div className="max-w-3xl">
+          <Eyebrow text={t('homes.eyebrow')} />
           <SplitHeading
             pre={t('homes.titlePre')}
             highlight={t('homes.titleHighlight')}
-            className="mt-6 text-4xl leading-[1.05] tracking-tight text-brand-green sm:text-5xl"
+            image="/brvnara_photo/Photo_7.jpg"
+            imagePosition="50% 60%"
+            className="mt-6 text-[2.6rem] leading-[1] tracking-[-0.02em] text-brand-green sm:text-6xl lg:text-[4.4rem]"
           />
           <motion.p {...reveal(0.15)} className="mt-5 max-w-xl leading-relaxed text-brand-brown/80">
             {t('homes.body')}

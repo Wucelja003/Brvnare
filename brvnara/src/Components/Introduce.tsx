@@ -14,6 +14,7 @@ import { useI18n } from '../i18n/LanguageContext'
 import { packagePlans } from '../data/packages'
 import { softEase } from '../lib/motion'
 import CountUp from './fx/CountUp'
+import Eyebrow from './fx/Eyebrow'
 
 /* ---------- Naslov koji se „pali" reč po reč dok se skroluje ---------- */
 
@@ -246,12 +247,7 @@ export default function Introduce() {
     <section className="relative px-5 py-20 sm:px-8 sm:py-28">
       <div className="mx-auto max-w-7xl">
         {/* Zaglavlje */}
-        <motion.div {...fadeUp()} className="flex items-center gap-4">
-          <span className="h-px w-12 bg-brand-brown/40" />
-          <span className="text-[11px] font-semibold uppercase tracking-[0.28em] text-brand-brown">
-            {t('intro.eyebrow')}
-          </span>
-        </motion.div>
+        <Eyebrow text={t('intro.eyebrow')} />
 
         <div className="mt-7">
           <RevealHeadline text={t('intro.headline')} />

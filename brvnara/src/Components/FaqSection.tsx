@@ -10,6 +10,7 @@ import {
 import { useI18n } from '../i18n/LanguageContext'
 import { packagePlans } from '../data/packages'
 import SplitHeading from './fx/SplitHeading'
+import Eyebrow from './fx/Eyebrow'
 
 const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1]
 
@@ -129,12 +130,13 @@ export default function FaqSection() {
           className="mx-auto w-full max-w-3xl"
         >
           <motion.div variants={item} className="text-center">
-            <span className="text-[11px] font-semibold uppercase tracking-[0.28em] text-brand-brown">
-              {t('faq.eyebrow')}
-            </span>
+            <Eyebrow text={t('faq.eyebrow')} />
             <SplitHeading
-              pre={t('faq.title')}
-              className="mt-4 text-4xl leading-[1.05] tracking-tight text-brand-green sm:text-5xl"
+              pre={t('faq.titlePre')}
+              highlight={t('faq.titleHighlight')}
+              image="/brvnara_photo/Photo_1.jpg"
+              imagePosition="50% 45%"
+              className="mt-6 text-[2.6rem] leading-[1] tracking-[-0.02em] text-brand-green sm:text-6xl lg:text-[4.4rem]"
             />
           </motion.div>
 

@@ -76,8 +76,8 @@ export const translations: Record<Lang, Record<string, string>> = {
     'intro.cardCaption': 'Od eksterijera do najsitnijeg detalja enterijera',
 
     'process.eyebrow': '(02) — Kako radimo',
-    'process.titlePre': 'Proces',
-    'process.titleHighlight': 'izgradnje',
+    'process.titlePre': 'Od ideje',
+    'process.titleHighlight': 'do ključa',
     'process.subtitle':
       'Od prvog dogovora do primopredaje ključeva — svaki korak je jasan i pod kontrolom.',
     'process.viewAll': 'Pogledaj ceo proces',
@@ -152,7 +152,7 @@ export const translations: Record<Lang, Record<string, string>> = {
     'process.v5.hint': 'Kliknite na ključ',
     'process.v5.welcome': 'Dobrodošli kući!',
 
-    'interior.eyebrow': 'Iznutra',
+    'interior.eyebrow': '(03) — Iznutra',
     'interior.titlePre': 'Toplina koja se',
     'interior.titleHighlight': 'oseća iznutra',
     'interior.body': 'Drvo, svetlo i mir — ovako izgledaju unutrašnji prostori kuća koje smo izgradili. Završni materijali zavise od izabranog paketa.',
@@ -175,7 +175,7 @@ export const translations: Record<Lang, Record<string, string>> = {
     'interior.r4.text': 'Detalji koji povezuju prostor u celinu — od sigurnosnih ulaznih vrata do potkrovlja.',
     'interior.r4.chips': 'Sigurnosna ulazna vrata|Unutrašnja stolarija|Priprema za pametnu rasvetu — PREMIUM i LUX',
 
-    'homes.eyebrow': '(03) — Naše kuće',
+    'homes.eyebrow': '(04) — Naše kuće',
     'homes.titlePre': 'Kuće koje smo',
     'homes.titleHighlight': 'izgradili',
     'homes.body': 'Neke od brvnara koje smo do sada izgradili — spolja i iznutra. Kliknite na fotografiju za prikaz preko celog ekrana.',
@@ -202,14 +202,18 @@ export const translations: Record<Lang, Record<string, string>> = {
       'Pogledajte kuće koje smo izgradili — svaka je priča za sebe.',
     'showcase.cta': 'Pogledaj modele',
 
-    'packages.eyebrow': '(04) — Ponuda',
+    'packages.eyebrow': '(05) — Ponuda',
     'packages.title': 'Paketi',
+    'packages.titlePre': 'Tri paketa,',
+    'packages.titleHighlight': 'ključ u ruke',
     'packages.subtitle':
       'Tri paketa izgradnje — STANDARD, PREMIUM i LUX — za bilo koji model i kvadraturu. Izaberite nivo opreme koji odgovara vašim željama.',
     'packages.priceLabel': 'Cena',
 
-    'faq.eyebrow': '(05) — Česta pitanja',
+    'faq.eyebrow': '(06) — Česta pitanja',
     'faq.title': 'Kako možemo da pomognemo?',
+    'faq.titlePre': 'Sve što vas',
+    'faq.titleHighlight': 'zanima',
     'faq.search': 'Pretraži pitanja…',
     'faq.empty': 'Nema rezultata za',
     'faq.clear': 'Očisti filtere',
@@ -315,8 +319,8 @@ export const translations: Record<Lang, Record<string, string>> = {
     'intro.cardCaption': 'From the exterior to the smallest interior detail',
 
     'process.eyebrow': '(02) — How we work',
-    'process.titlePre': 'The build',
-    'process.titleHighlight': 'process',
+    'process.titlePre': 'From idea',
+    'process.titleHighlight': 'to keys',
     'process.subtitle':
       'From the first meeting to the handover of keys — every step is clear and under control.',
     'process.viewAll': 'See the full process',
@@ -391,7 +395,7 @@ export const translations: Record<Lang, Record<string, string>> = {
     'process.v5.hint': 'Tap the key',
     'process.v5.welcome': 'Welcome home!',
 
-    'interior.eyebrow': 'Inside',
+    'interior.eyebrow': '(03) — Inside',
     'interior.titlePre': 'Warmth you can',
     'interior.titleHighlight': 'feel inside',
     'interior.body': 'Wood, light and calm — this is what the interiors of the homes we have built look like. Finishing materials depend on the chosen package.',
@@ -414,7 +418,7 @@ export const translations: Record<Lang, Record<string, string>> = {
     'interior.r4.text': 'Details that tie the space together — from the security front door up to the attic.',
     'interior.r4.chips': 'Security front door|Interior joinery|Smart lighting ready — PREMIUM & LUX',
 
-    'homes.eyebrow': '(03) — Our homes',
+    'homes.eyebrow': '(04) — Our homes',
     'homes.titlePre': 'Homes we have',
     'homes.titleHighlight': 'built',
     'homes.body': 'Some of the log homes we have built so far — outside and in. Click a photo to view it full screen.',
@@ -441,14 +445,18 @@ export const translations: Record<Lang, Record<string, string>> = {
       "See the homes we've built — each one a story of its own.",
     'showcase.cta': 'View models',
 
-    'packages.eyebrow': '(04) — Offer',
+    'packages.eyebrow': '(05) — Offer',
     'packages.title': 'Packages',
+    'packages.titlePre': 'Three packages,',
+    'packages.titleHighlight': 'turnkey',
     'packages.subtitle':
       'Three build packages — STANDARD, PREMIUM and LUX — for any model and size. Choose the level of equipment that suits you.',
     'packages.priceLabel': 'Price',
 
-    'faq.eyebrow': '(05) — FAQ',
+    'faq.eyebrow': '(06) — FAQ',
     'faq.title': 'How can we help?',
+    'faq.titlePre': 'Everything you',
+    'faq.titleHighlight': 'want to know',
     'faq.search': 'Search questions…',
     'faq.empty': 'No results for',
     'faq.clear': 'Clear filters',
@@ -554,8 +562,8 @@ export const translations: Record<Lang, Record<string, string>> = {
     'intro.cardCaption': 'Vom Exterieur bis ins kleinste Detail des Interieurs',
 
     'process.eyebrow': '(02) — Wie wir arbeiten',
-    'process.titlePre': 'Der Bau-',
-    'process.titleHighlight': 'prozess',
+    'process.titlePre': 'Von der Idee',
+    'process.titleHighlight': 'zum Schlüssel',
     'process.subtitle':
       'Vom ersten Gespräch bis zur Schlüsselübergabe — jeder Schritt ist klar und unter Kontrolle.',
     'process.viewAll': 'Ganzer Ablauf',
@@ -630,7 +638,7 @@ export const translations: Record<Lang, Record<string, string>> = {
     'process.v5.hint': 'Auf den Schlüssel tippen',
     'process.v5.welcome': 'Willkommen zu Hause!',
 
-    'interior.eyebrow': 'Innen',
+    'interior.eyebrow': '(03) — Innen',
     'interior.titlePre': 'Wärme, die man',
     'interior.titleHighlight': 'innen spürt',
     'interior.body': 'Holz, Licht und Ruhe — so sehen die Innenräume der Häuser aus, die wir gebaut haben. Die Ausbaumaterialien hängen vom gewählten Paket ab.',
@@ -653,7 +661,7 @@ export const translations: Record<Lang, Record<string, string>> = {
     'interior.r4.text': 'Details, die den Raum verbinden — von der Sicherheitseingangstür bis zum Dachgeschoss.',
     'interior.r4.chips': 'Sicherheitseingangstür|Innentüren & Zargen|Vorbereitung für smarte Beleuchtung — PREMIUM & LUX',
 
-    'homes.eyebrow': '(03) — Unsere Häuser',
+    'homes.eyebrow': '(04) — Unsere Häuser',
     'homes.titlePre': 'Häuser, die wir',
     'homes.titleHighlight': 'gebaut haben',
     'homes.body': 'Einige der Blockhäuser, die wir bisher gebaut haben — außen und innen. Klicken Sie auf ein Foto für die Vollbildansicht.',
@@ -680,14 +688,18 @@ export const translations: Record<Lang, Record<string, string>> = {
       'Sehen Sie die Häuser, die wir gebaut haben — jedes eine eigene Geschichte.',
     'showcase.cta': 'Modelle ansehen',
 
-    'packages.eyebrow': '(04) — Angebot',
+    'packages.eyebrow': '(05) — Angebot',
     'packages.title': 'Pakete',
+    'packages.titlePre': 'Drei Pakete,',
+    'packages.titleHighlight': 'schlüsselfertig',
     'packages.subtitle':
       'Drei Baupakete — STANDARD, PREMIUM und LUX — für jedes Modell und jede Größe. Wählen Sie die passende Ausstattung.',
     'packages.priceLabel': 'Preis',
 
-    'faq.eyebrow': '(05) — FAQ',
+    'faq.eyebrow': '(06) — FAQ',
     'faq.title': 'Wie können wir helfen?',
+    'faq.titlePre': 'Alles, was Sie',
+    'faq.titleHighlight': 'wissen möchten',
     'faq.search': 'Fragen durchsuchen…',
     'faq.empty': 'Keine Ergebnisse für',
     'faq.clear': 'Filter zurücksetzen',

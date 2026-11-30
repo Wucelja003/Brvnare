@@ -6,6 +6,7 @@ import { ArrowUpRight, Check } from 'lucide-react'
 import { useI18n } from '../i18n/LanguageContext'
 import { softEase } from '../lib/motion'
 import SplitHeading from './fx/SplitHeading'
+import Eyebrow from './fx/Eyebrow'
 
 /**
  * Enterijer — prostorije kuća koje smo izgradili.
@@ -174,16 +175,15 @@ export default function InteriorShowcase() {
     <section className="relative px-5 py-20 sm:px-8 sm:py-28">
       <div className="mx-auto max-w-7xl">
         {/* Zaglavlje */}
-        <div className="grid gap-6 lg:grid-cols-[1fr_1fr] lg:items-end">
+        <div className="grid gap-6 lg:grid-cols-[1.6fr_1fr] lg:items-end">
           <div>
-            <motion.div {...reveal()} className="flex items-center gap-4">
-              <span className="h-px w-12 bg-brand-brown/40" />
-              <span className="text-[11px] font-semibold uppercase tracking-[0.28em] text-brand-brown">{t('interior.eyebrow')}</span>
-            </motion.div>
+            <Eyebrow text={t('interior.eyebrow')} />
             <SplitHeading
               pre={t('interior.titlePre')}
               highlight={t('interior.titleHighlight')}
-              className="mt-6 text-4xl leading-[1.05] tracking-tight text-brand-green sm:text-5xl lg:text-6xl"
+              image="/brvnara_photo/Ent_5.jpg"
+              imagePosition="60% 70%"
+              className="mt-6 text-[2.6rem] leading-[1] tracking-[-0.02em] text-brand-green sm:text-6xl lg:text-[4.4rem]"
             />
           </div>
           <motion.p {...reveal(0.15)} className="max-w-md leading-relaxed text-brand-brown/80 lg:justify-self-end lg:pb-2">

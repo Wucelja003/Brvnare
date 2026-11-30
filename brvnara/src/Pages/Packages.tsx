@@ -4,6 +4,7 @@ import { AnimatePresence, motion, useReducedMotion, type Variants } from 'motion
 import { useI18n } from '../i18n/LanguageContext'
 import { packagePlans } from '../data/packages'
 import SplitHeading from '../Components/fx/SplitHeading'
+import Eyebrow from '../Components/fx/Eyebrow'
 import PricingNote, { ImportantNote } from '../Components/PricingNote'
 
 const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1]
@@ -75,13 +76,14 @@ export default function Packages() {
         className="mx-auto w-full max-w-6xl"
       >
         {/* Zaglavlje */}
-        <motion.div variants={item} className="max-w-2xl">
-          <span className="mb-3 inline-block text-[11px] font-semibold uppercase tracking-[0.28em] text-brand-brown">
-            {t('packages.eyebrow')}
-          </span>
+        <motion.div variants={item} className="max-w-3xl">
+          <Eyebrow text={t('packages.eyebrow')} />
           <SplitHeading
-            pre={t('packages.title')}
-            className="text-4xl leading-[1.05] tracking-tight text-brand-green sm:text-5xl"
+            pre={t('packages.titlePre')}
+            highlight={t('packages.titleHighlight')}
+            image="/brvnara_photo/Ent_8.jpg"
+            imagePosition="40% 50%"
+            className="mt-6 text-[2.6rem] leading-[1] tracking-[-0.02em] text-brand-green sm:text-6xl lg:text-[4.4rem]"
           />
           <p className="mt-4 max-w-xl leading-relaxed text-brand-brown/80">
             {t('packages.subtitle')}

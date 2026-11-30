@@ -11,6 +11,7 @@ import { ArrowUpRight, CalendarClock, Calculator, FileUp, Layers, Wallet, type L
 import { useI18n } from '../i18n/LanguageContext'
 import { useIsDesktop } from '../lib/motion'
 import SplitHeading from './fx/SplitHeading'
+import Eyebrow from './fx/Eyebrow'
 import ConsultVisual from './process/ConsultVisual'
 import DesignVisual from './process/DesignVisual'
 import BuildVisual from './process/BuildVisual'
@@ -285,14 +286,14 @@ export default function ProcessSection({ viewAllHref }: { viewAllHref?: string }
   return (
     <section className="relative px-5 py-20 sm:px-8 sm:py-28">
       {/* Zaglavlje */}
-      <div className="mx-auto mb-10 max-w-2xl text-center sm:mb-14">
-        <span className="text-[11px] font-semibold uppercase tracking-[0.28em] text-brand-brown">
-          {t('process.eyebrow')}
-        </span>
+      <div className="mx-auto mb-10 max-w-3xl text-center sm:mb-14">
+        <Eyebrow text={t('process.eyebrow')} />
         <SplitHeading
           pre={t('process.titlePre')}
           highlight={t('process.titleHighlight')}
-          className="mt-5 text-4xl leading-[1.05] tracking-tight text-brand-green sm:text-5xl"
+          image="/brvnara_photo/Photo_4.jpg"
+          imagePosition="50% 35%"
+          className="mt-6 text-[2.6rem] leading-[1] tracking-[-0.02em] text-brand-green sm:text-6xl lg:text-[4.4rem]"
         />
         <p className="mx-auto mt-5 max-w-xl leading-relaxed text-brand-brown/80">
           {t('process.subtitle')}
