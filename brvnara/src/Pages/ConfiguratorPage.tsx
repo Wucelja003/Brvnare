@@ -49,6 +49,9 @@ function initialState(params: URLSearchParams): ConfigState {
   if (pkg && getPackage(pkg)) s = { ...s, packageId: pkg }
   const m2 = Number(params.get('m2'))
   if (m2) s = { ...s, area: clampArea(m2) }
+  // Iz mape dostave (?lokacija=Beč, Austrija)
+  const loc = params.get('lokacija')?.trim()
+  if (loc) s = { ...s, location: loc.slice(0, 200) }
   return s
 }
 

@@ -1,46 +1,48 @@
-import { Globe2 } from 'lucide-react'
 import type { CountryCode } from '../data/countries'
+import rs from 'flag-icons/flags/4x3/rs.svg'
+import ba from 'flag-icons/flags/4x3/ba.svg'
+import hr from 'flag-icons/flags/4x3/hr.svg'
+import si from 'flag-icons/flags/4x3/si.svg'
+import at from 'flag-icons/flags/4x3/at.svg'
+import ch from 'flag-icons/flags/4x3/ch.svg'
+import de from 'flag-icons/flags/4x3/de.svg'
+import lu from 'flag-icons/flags/4x3/lu.svg'
+import gr from 'flag-icons/flags/4x3/gr.svg'
+import bg from 'flag-icons/flags/4x3/bg.svg'
+import ro from 'flag-icons/flags/4x3/ro.svg'
+import tr from 'flag-icons/flags/4x3/tr.svg'
+import hu from 'flag-icons/flags/4x3/hu.svg'
+import sk from 'flag-icons/flags/4x3/sk.svg'
+import cz from 'flag-icons/flags/4x3/cz.svg'
+import it from 'flag-icons/flags/4x3/it.svg'
+import pl from 'flag-icons/flags/4x3/pl.svg'
+import ee from 'flag-icons/flags/4x3/ee.svg'
+import lv from 'flag-icons/flags/4x3/lv.svg'
+import lt from 'flag-icons/flags/4x3/lt.svg'
+import dk from 'flag-icons/flags/4x3/dk.svg'
+import nl from 'flag-icons/flags/4x3/nl.svg'
+import be from 'flag-icons/flags/4x3/be.svg'
+import fr from 'flag-icons/flags/4x3/fr.svg'
+import es from 'flag-icons/flags/4x3/es.svg'
+import no from 'flag-icons/flags/4x3/no.svg'
+import fi from 'flag-icons/flags/4x3/fi.svg'
+import se from 'flag-icons/flags/4x3/se.svg'
 
-/** Zastavice kao SVG (emoji zastave se ne prikazuju na Windows-u) */
+/** Prave zastave (flag-icons, MIT licenca), format 4:3 */
+const FLAGS: Record<CountryCode, string> = {
+  rs, ba, hr, si, at, ch, de, lu, gr, bg, ro, tr, hu, sk,
+  cz, it, pl, ee, lv, lt, dk, nl, be, fr, es, no, fi, se,
+}
+
 export default function Flag({ code, className = '' }: { code: CountryCode; className?: string }) {
-  const base = `block shrink-0 overflow-hidden rounded-[5px] shadow-[0_0_0_1px_rgba(0,0,0,0.12)] ${className}`
-
-  if (code === 'yu')
-    return (
-      <span className={`grid place-items-center bg-[#8d5f3b] text-brand-cream ${base}`} aria-hidden="true">
-        <Globe2 className="h-[70%] w-[70%]" strokeWidth={2} />
-      </span>
-    )
-
   return (
-    <svg viewBox="0 0 30 20" className={base} aria-hidden="true" preserveAspectRatio="none">
-      {code === 'rs' && (
-        <>
-          <rect width="30" height="6.67" fill="#C6363C" />
-          <rect y="6.67" width="30" height="6.67" fill="#0C4076" />
-          <rect y="13.33" width="30" height="6.67" fill="#FFFFFF" />
-        </>
-      )}
-      {code === 'de' && (
-        <>
-          <rect width="30" height="6.67" fill="#000000" />
-          <rect y="6.67" width="30" height="6.67" fill="#DD0000" />
-          <rect y="13.33" width="30" height="6.67" fill="#FFCE00" />
-        </>
-      )}
-      {code === 'cz' && (
-        <>
-          <rect width="30" height="10" fill="#FFFFFF" />
-          <rect y="10" width="30" height="10" fill="#D7141A" />
-          <path d="M0 0 L15 10 L0 20 Z" fill="#11457E" />
-        </>
-      )}
-      {code === 'es' && (
-        <>
-          <rect width="30" height="20" fill="#AA151B" />
-          <rect y="5" width="30" height="10" fill="#F1BF00" />
-        </>
-      )}
-    </svg>
+    <img
+      src={FLAGS[code]}
+      alt=""
+      aria-hidden="true"
+      decoding="async"
+      draggable={false}
+      className={`block shrink-0 rounded-[4px] object-cover shadow-[0_0_0_1px_rgba(0,0,0,0.12)] ${className}`}
+    />
   )
 }

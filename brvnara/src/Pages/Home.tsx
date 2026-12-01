@@ -6,6 +6,7 @@ import Hero from '../Components/Hero'
 import Introduce from '../Components/Introduce'
 import Marquee from '../Components/fx/Marquee'
 import ProcessSection from '../Components/ProcessSection'
+import DeliveryMap from '../Components/delivery/DeliveryMap'
 import InteriorShowcase from '../Components/InteriorShowcase'
 import HomesShowcase from '../Components/HomesShowcase'
 import Packages from './Packages'
@@ -46,6 +47,9 @@ export default function Home() {
 
       {/* Proces (teaser) → /proces */}
       <ProcessSection viewAllHref="/proces" />
+
+      {/* Dostava — mapa ruta iz Srbije po Evropi */}
+      <DeliveryMap />
 
       {/* Paketi — odmah posle procesa */}
       <Packages />

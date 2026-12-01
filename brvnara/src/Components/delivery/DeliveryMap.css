@@ -1,0 +1,163 @@
+/* Mapa „Dostava" — boje brenda: tamnozeleno more, toplo braon kopno, krem rute */
+.dm-map {
+  --dm-route: #ecd3ad;
+  --dm-accent: #e2a35c;
+  --dm-ink: #1a2419;
+  background: radial-gradient(120% 90% at 50% 40%, #253624 0%, #172116 72%);
+}
+
+.dm-land {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.8s;
+}
+.dm-land.is-ready {
+  opacity: 1;
+}
+
+.dm-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: pan-y;
+  overflow: hidden;
+}
+.dm-svg:active {
+  cursor: grabbing;
+}
+
+.dm-arcs {
+  pointer-events: none;
+}
+.dm-arc {
+  fill: none;
+  stroke: var(--dm-route);
+  stroke-width: 0.8;
+  stroke-opacity: 0.2;
+  vector-effect: non-scaling-stroke;
+  transition: stroke-opacity 0.25s;
+}
+.dm-arc.is-active {
+  stroke-opacity: 0.55;
+  stroke-dasharray: 3 4;
+}
+
+/* Linija koja se iscrtava iza kamiona */
+.dm-trail {
+  fill: none;
+  stroke: var(--dm-accent);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  filter: drop-shadow(0 0 4px rgba(226, 163, 92, 0.85));
+  pointer-events: none;
+}
+
+.dm-marker {
+  cursor: pointer;
+}
+.dm-hit {
+  fill: transparent;
+}
+.dm-dot {
+  fill: #f0e6d2;
+  stroke: var(--dm-ink);
+  stroke-width: 1;
+  transition: r 0.2s, fill 0.2s;
+}
+.dm-marker.is-active .dm-dot {
+  fill: var(--dm-accent);
+}
+
+/* Kada kamion stigne: talas oko odredišta */
+.dm-ring {
+  fill: none;
+  stroke: var(--dm-accent);
+  stroke-width: 1.6;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.dm-marker.is-arrived .dm-ring {
+  animation: dm-arrive 1.3s ease-out;
+}
+@keyframes dm-arrive {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.95;
+  }
+  100% {
+    transform: scale(3.2);
+    opacity: 0;
+  }
+}
+
+.dm-label,
+.dm-origin-label {
+  fill: #f6ecda;
+  font-size: 12px;
+  font-weight: 600;
+  paint-order: stroke;
+  stroke: var(--dm-ink);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+.dm-label {
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.dm-svg.show-labels .dm-label,
+.dm-marker.is-active .dm-label,
+.dm-marker:hover .dm-label {
+  opacity: 1;
+}
+.dm-marker.is-active .dm-label {
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.dm-origin {
+  pointer-events: none;
+}
+.dm-origin-dot {
+  fill: #fffaf1;
+  stroke: var(--dm-accent);
+  stroke-width: 2.5;
+}
+.dm-origin-pulse {
+  fill: var(--dm-accent);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: dm-pulse 2.4s ease-out infinite;
+}
+@keyframes dm-pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  100% {
+    transform: scale(3.4);
+    opacity: 0;
+  }
+}
+
+.dm-truck {
+  pointer-events: none;
+  filter: drop-shadow(0 0 5px rgba(226, 163, 92, 0.9));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dm-origin-pulse {
+    animation: none;
+    opacity: 0.3;
+  }
+  .dm-marker.is-arrived .dm-ring {
+    animation: none;
+  }
+}

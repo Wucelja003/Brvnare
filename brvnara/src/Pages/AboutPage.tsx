@@ -6,7 +6,7 @@ import { useI18n } from '../i18n/LanguageContext'
 import { useCountry } from '../i18n/country'
 import { softEase } from '../lib/motion'
 import { packagePlans, priceIncluded } from '../data/packages'
-import { countries } from '../data/countries'
+import { sortedCountries } from '../data/countries'
 import Flag from '../Components/Flag'
 import CountUp from '../Components/fx/CountUp'
 import ClosingCta from '../Components/ClosingCta'
@@ -239,35 +239,24 @@ export default function AboutPage() {
               </span>
             </Link>
           </motion.div>
-          <ul className="grid gap-3 sm:grid-cols-2">
-            {countries.map((c, i) => {
+          <motion.ul {...reveal(0.1)} className="flex flex-wrap gap-2">
+            {sortedCountries(lang).map((c) => {
               const on = c.code === country.code
               return (
-                <motion.li
+                <li
                   key={c.code}
-                  {...reveal(i * 0.06)}
-                  className={`flex items-center gap-4 rounded-[22px] p-4 ${c.sub ? 'sm:col-span-2' : ''} ${
+                  className={`flex items-center gap-2.5 rounded-full py-1.5 pl-1.5 pr-3.5 text-sm font-semibold ${
                     on
-                      ? 'bg-brand-brown text-brand-cream shadow-[0_18px_40px_-20px_rgba(74,45,25,0.85)]'
+                      ? 'bg-brand-brown text-brand-cream shadow-[0_14px_30px_-16px_rgba(74,45,25,0.85)]'
                       : 'border border-brand-brown/12 bg-[#faf6ec]/85 text-brand-brown backdrop-blur-sm'
                   }`}
                 >
-                  <Flag code={c.code} className="h-8 w-11" />
-                  <span className="min-w-0">
-                    <span className="block font-semibold">{c.names[lang]}</span>
-                    <span className={`block truncate text-xs ${on ? 'text-brand-cream/65' : 'text-brand-brown/55'}`}>
-                      {c.sub ?? c.language}
-                    </span>
-                  </span>
-                  {on && (
-                    <span className="ml-auto rounded-full bg-brand-cream/15 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em]">
-                      Vaša zemlja
-                    </span>
-                  )}
-                </motion.li>
+                  <Flag code={c.code} className="h-[18px] w-6" />
+                  {c.names[lang]}
+                </li>
               )
             })}
-          </ul>
+          </motion.ul>
         </div>
       </section>
 
