@@ -5,6 +5,7 @@ import { packagePlans } from '../../data/packages'
 import { estimateLabel, type PackageId } from '../../lib/configurator'
 import { softEase } from '../../lib/motion'
 import { IconCheck, IconPlan } from './ui'
+import { useI18n } from '../../i18n/LanguageContext'
 
 /** Sadržaj modala sa detaljima modela: galerija, podaci, tlocrt, cene */
 export default function ModelDetails({
@@ -14,13 +15,14 @@ export default function ModelDetails({
   model: HouseModel
   packageId: PackageId | null
 }) {
+  const { t } = useI18n()
   const [img, setImg] = useState(0)
   const facts = [
-    { k: 'Kvadratura', v: `${model.area} m²` },
-    { k: 'Spavaće sobe', v: String(model.bedrooms) },
-    { k: 'Kupatila', v: String(model.bathrooms) },
-    { k: 'Raspored', v: model.floors },
-    { k: 'Terasa', v: model.terrace },
+    { k: t('summary.area'), v: `${model.area} m²` },
+    { k: t('details.bedrooms'), v: String(model.bedrooms) },
+    { k: t('model.bathrooms'), v: String(model.bathrooms) },
+    { k: t('details.layout'), v: model.floors },
+    { k: t('details.terrace'), v: model.terrace },
   ]
 
   return (
@@ -32,7 +34,7 @@ export default function ModelDetails({
             <motion.img
               key={model.images[img]}
               src={model.images[img]}
-              alt={`${model.name} — slika ${img + 1}`}
+              alt={t('model.imageAlt', { name: model.name, n: img + 1 })}
               initial={{ opacity: 0, scale: 1.04 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0 }}
@@ -50,7 +52,7 @@ export default function ModelDetails({
               key={src}
               type="button"
               onClick={() => setImg(i)}
-              aria-label={`Slika ${i + 1}`}
+              aria-label={t('model.image', { n: i + 1 })}
               className={`aspect-[4/3] cursor-pointer overflow-hidden rounded-xl ring-2 ring-offset-2 ring-offset-[#f5eddc] transition ${
                 i === img ? 'ring-brand-brown' : 'opacity-60 ring-transparent hover:opacity-100'
               }`}
@@ -63,12 +65,12 @@ export default function ModelDetails({
         {/* Tlocrt / osnova */}
         <div className="mt-6">
           <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-brand-brown/60">
-            Tlocrt / osnova objekta
+            {t('details.floorPlan')}
           </p>
           {model.floorPlan ? (
             <img
               src={model.floorPlan}
-              alt={`Tlocrt modela ${model.name}`}
+              alt={t('details.floorPlanAlt', { name: model.name })}
               className="mt-3 w-full rounded-[20px] border border-brand-brown/12 bg-white/60 p-3"
             />
           ) : (
@@ -77,8 +79,7 @@ export default function ModelDetails({
                 <IconPlan />
               </span>
               <p className="text-sm leading-relaxed text-brand-brown/70">
-                Tlocrt ovog modela šaljemo uz ponudu — možete ga zatražiti u
-                poslednjem koraku.
+                {t('details.floorPlanLater')}
               </p>
             </div>
           )}
@@ -99,7 +100,7 @@ export default function ModelDetails({
           ))}
         </dl>
 
-        <p className="mt-6 text-[11px] font-bold uppercase tracking-[0.18em] text-brand-brown/60">Šta sve ima</p>
+        <p className="mt-6 text-[11px] font-bold uppercase tracking-[0.18em] text-brand-brown/60">{t('model.features')}</p>
         <ul className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2">
           {model.features.map((f) => (
             <li key={f} className="flex items-center gap-2 text-sm text-brand-brown/85">
@@ -112,7 +113,7 @@ export default function ModelDetails({
         </ul>
 
         <p className="mt-6 text-[11px] font-bold uppercase tracking-[0.18em] text-brand-brown/60">
-          Informativna cena · {model.area} m²
+          {t('details.estimate', { area: model.area })}
         </p>
         <div className="mt-3 grid grid-cols-3 gap-2">
           {packagePlans.map((p) => {

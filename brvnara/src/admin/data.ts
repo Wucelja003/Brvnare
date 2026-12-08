@@ -8,6 +8,7 @@ import {
   type PackageRow,
 } from '../lib/catalog'
 import type { CountryPriceRow } from '../lib/pricing'
+import type { ContentTranslationRow } from '../lib/content'
 
 /** Rad sa bazom za admin panel (modeli, paketi, slike, početni podaci) */
 
@@ -134,6 +135,34 @@ export async function saveCountryPrices(rows: CountryPriceRow[], removed: string
     const { error } = await db.from('country_prices').delete().in('country_code', removed)
     if (error) throw error
   }
+}
+
+/* ---------- Prevodi sadržaja ---------- */
+
+/** Tabela još nije napravljena (SQL iz supabase/prevodi.sql nije pokrenut) */
+export const isMissingTranslationsTable = (e: unknown) =>
+  /content_translations/.test(String((e as { message?: string })?.message ?? '')) &&
+  /does not exist|schema cache|not find/i.test(String((e as { message?: string })?.message ?? ''))
+
+export async function fetchContentTranslations(): Promise<ContentTranslationRow[]> {
+  const { data, error } = await client().from('content_translations').select('source, de, en, fr, updated_at')
+  if (error) throw error
+  return (data ?? []) as ContentTranslationRow[]
+}
+
+/** Čuva izmenjene prevode; tekst bez ijednog prevoda se briše (važi ugrađeni prevod) */
+export async function saveContentTranslations(rows: ContentTranslationRow[], removed: string[]) {
+  const db = client()
+  if (rows.length) {
+    const { error } = await db
+      .from('content_translations')
+      .upsert(rows.map(({ source, de, en, fr }) => ({ source, de, en, fr })))
+    if (error) throw error
+  }
+  // Jedan po jedan: tekst može da sadrži zareze i zagrade
+  const results = await Promise.all(removed.map((s) => db.from('content_translations').delete().eq('source', s)))
+  const failed = results.find((r) => r.error)
+  if (failed?.error) throw failed.error
 }
 
 /* ---------- Početni podaci ---------- */

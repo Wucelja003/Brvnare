@@ -1,11 +1,13 @@
 import { CalendarClock, FileSignature, TriangleAlert, Wallet } from 'lucide-react'
 import { buildDeadline } from '../data/packages'
 import CountUp from './fx/CountUp'
+import { useI18n } from '../i18n/LanguageContext'
 
 const CONDITION_ICONS = [FileSignature, Wallet]
 
 /** Rok za izradu i završetak objekta — 90 kalendarskih dana */
 export default function BuildDeadline() {
+  const { t } = useI18n()
   return (
     <div className="grid items-stretch gap-5 lg:grid-cols-[0.9fr_1.4fr]">
       {/* Broj dana */}
@@ -16,14 +18,14 @@ export default function BuildDeadline() {
         />
         <span className="inline-flex w-fit items-center gap-2 rounded-full bg-brand-cream/10 px-3.5 py-1.5 text-[10px] font-bold uppercase tracking-[0.2em] text-brand-cream/80">
           <CalendarClock className="h-3.5 w-3.5" strokeWidth={2} />
-          Rok izrade
+          {t('deadline.label')}
         </span>
         <div className="relative mt-8">
           <div className="font-serif text-[7rem] font-bold leading-[0.85] sm:text-[9rem]">
             <CountUp to={buildDeadline.days} />
           </div>
           <div className="mt-3 text-sm font-bold uppercase tracking-[0.24em] text-brand-cream/70">
-            kalendarskih dana
+            {t('intro.days.unit')}
           </div>
         </div>
         <p className="relative mt-8 font-serif text-xl leading-snug text-brand-cream">{buildDeadline.lead}</p>

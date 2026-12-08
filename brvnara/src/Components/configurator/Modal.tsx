@@ -4,6 +4,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { useLenis } from 'lenis/react'
 import { softEase } from '../../lib/motion'
 import { IconClose } from './ui'
+import { useI18n } from '../../i18n/LanguageContext'
 
 /** Modal preko cele strane (na telefonu izlazi odozdo) */
 export default function Modal({
@@ -21,6 +22,7 @@ export default function Modal({
   children: ReactNode
   footer?: ReactNode
 }) {
+  const { t } = useI18n()
   const reduce = useReducedMotion()
   const lenis = useLenis()
 
@@ -51,7 +53,7 @@ export default function Modal({
         >
           <button
             type="button"
-            aria-label="Zatvori"
+            aria-label={t('nav.close')}
             onClick={onClose}
             className="absolute inset-0 cursor-default bg-[#1c120a]/55 backdrop-blur-sm"
           />
@@ -77,7 +79,7 @@ export default function Modal({
               <button
                 type="button"
                 onClick={onClose}
-                aria-label="Zatvori"
+                aria-label={t('nav.close')}
                 className="grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-full border border-brand-brown/20 text-brand-brown transition hover:bg-brand-brown hover:text-brand-cream"
               >
                 <IconClose />

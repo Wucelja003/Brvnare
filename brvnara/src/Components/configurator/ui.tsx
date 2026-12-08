@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { useI18n } from '../../i18n/LanguageContext'
 
 /** Zajednički stil polja forme */
 export const fieldClass =
@@ -15,10 +16,11 @@ export function StepHeading({
   title: string
   text?: ReactNode
 }) {
+  const { t } = useI18n()
   return (
     <div>
       <span className="text-[11px] font-semibold uppercase tracking-[0.28em] text-brand-brown">
-        Korak {step} od 5
+        {t('config.stepOf', { n: step, total: 5 })}
       </span>
       <h2 className="mt-3 text-3xl leading-tight tracking-tight text-brand-green sm:text-4xl">
         {title}
@@ -37,6 +39,7 @@ export function FieldLabel({
   children: ReactNode
   optional?: boolean
 }) {
+  const { t } = useI18n()
   return (
     <label
       htmlFor={htmlFor}
@@ -45,7 +48,7 @@ export function FieldLabel({
       {children}
       {optional && (
         <span className="text-[10px] font-semibold normal-case tracking-normal text-brand-brown/45">
-          nije obavezno
+          {t('config.optional')}
         </span>
       )}
     </label>

@@ -15,101 +15,54 @@ import Eyebrow from './fx/Eyebrow'
 
 const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1]
 
-// "Sve" = svi tagovi. Placeholder sadržaj (tekst menjamo kasnije).
-const tags = ['Sve', 'Cena', 'Gradnja', 'Materijali', 'Rokovi']
+// Tagovi i pitanja — tekst je u prevodima (faq.q.*, faq.a.*)
+const tags = ['all', 'price', 'build', 'materials', 'deadlines'] as const
+type Tag = (typeof tags)[number]
+
+const questions: { id: string; tag: Exclude<Tag, 'all'> }[] = [
+  { id: 'cost', tag: 'price' },
+  { id: 'included', tag: 'price' },
+  { id: 'difference', tag: 'price' },
+  { id: 'ownProject', tag: 'build' },
+  { id: 'payment', tag: 'price' },
+  { id: 'duration', tag: 'build' },
+  { id: 'site', tag: 'build' },
+  { id: 'wood', tag: 'materials' },
+  { id: 'climate', tag: 'materials' },
+  { id: 'insulation', tag: 'materials' },
+  { id: 'warranty', tag: 'deadlines' },
+]
 
 // Funkcija (a ne konstanta) — cene se uzimaju iz paketa u trenutku prikaza (mogu doći iz baze)
-const buildFaqs = () => [
-  {
-    tag: 'Cena',
-    question: 'Koliko košta izgradnja brvnare?',
-    answer: showsPrices()
-      ? `Cena zavisi od izabranog modela, kvadrature i paketa opreme: ${packagePlans
-          .map((p) => `${p.name.toUpperCase()} ${p.pricePerM2}/m²`)
-          .join(', ')
-          .replace(/, ([^,]*)$/, ' i $1')}. Nakon konsultacija dobijate tačnu ponudu.`
-      : 'Cena zavisi od izabranog modela, kvadrature i paketa opreme. Za vašu zemlju cenu šaljemo na upit — nakon konsultacija dobijate tačnu ponudu.',
-  },
-  {
-    tag: 'Cena',
-    question: 'Šta je uključeno u cenu po m²?',
-    answer:
-      'Cene po m² su po sistemu ključ u ruke: kompletan materijal prema paketu, prevoz do lokacije, svi troškovi carine i PDV-a, smeštaj radnika, organizacija i logistika gradnje, kompletna izrada i montaža. Temeljna ploča nije uključena — njenu izradu obezbeđuje naručilac pre početka montaže.',
-  },
-  {
-    tag: 'Cena',
-    question: 'Koja je razlika između paketa STANDARD, PREMIUM i LUX?',
-    answer:
-      'Svaki paket donosi različit nivo kvaliteta materijala, termoizolacije, stolarije, kupatilskog programa i komfora. Paket možete kombinovati sa bilo kojim modelom i kvadraturom — detaljno poređenje je na stranici Paketi.',
-  },
-  {
-    tag: 'Gradnja',
-    question: 'Mogu li da pošaljem svoj projekat?',
-    answer:
-      'Da. Možete izabrati model iz našeg kataloga ili nam dostaviti sopstveni projekat, skicu, fotografiju ili idejno rešenje brvnare koju želite da izgradimo.',
-  },
-  {
-    tag: 'Cena',
-    question: 'Kako se plaća izgradnja?',
-    answer:
-      'Plaćanje ukupne ugovorene cene vrši se u tri faze: 50% prilikom potpisivanja ugovora (avans — od tada teče rok izrade od 90 kalendarskih dana), 20% nakon završetka montaže konstrukcije i stavljanja kuće pod krov i 30% po završetku svih ugovorenih radova i primopredaji kuće po sistemu ključ u ruke. Sve uplate vrše se u skladu sa ugovorom.',
-  },
-  {
-    tag: 'Gradnja',
-    question: 'Koliko traje izgradnja kućice?',
-    answer:
-      'Rok za izradu i završetak brvnare iznosi 90 kalendarskih dana. Rok počinje da teče kada je potpisan ugovor i uplaćen avans od 50% ukupne ugovorene cene. Pre početka radova naručilac obezbeđuje temeljnu ploču i uslove za nesmetan početak izgradnje.',
-  },
-  {
-    tag: 'Gradnja',
-    question: 'Da li gradite na mojoj parceli?',
-    answer:
-      'Da. Materijal dovozimo do vaše lokacije i brvnaru gradimo na licu mesta — prevoz, smeštaj radnika i montaža su uključeni u cenu. Pre početka montaže potrebno je da naručilac obezbedi temeljnu ploču, u skladu sa tehničkim zahtevima projekta.',
-  },
-  {
-    tag: 'Materijali',
-    question: 'Od kog drveta gradite?',
-    answer:
-      'Brvnaru izrađujemo od poluoblice ili ravnog brvna — prema vašem izboru, u svim paketima. Unutrašnja obloga je od prvoklasne austrijske lamperije (STANDARD i PREMIUM) ili kvalitetne lamperije i drugih obloga po izboru (LUX).',
-  },
-  {
-    tag: 'Materijali',
-    question: 'Da li su klima i podno grejanje uključeni?',
-    answer:
-      'Klima uređaj od 18.000 BTU uključen je u PREMIUM i LUX paket. Podno grejanje na aluminijumskim trakama dobija se u LUX paketu. U STANDARD paketu nisu uključeni ni klima ni podno grejanje.',
-  },
-  {
-    tag: 'Materijali',
-    question: 'Kakva je izolacija?',
-    answer:
-      'Koristimo kamenu vunu sa parnom branom ili parnom kočnicom. U zidovima je 10 cm (STANDARD i PREMIUM), odnosno najmanje 15 cm u LUX paketu; u krovu 10 cm (STANDARD) ili 20 cm (PREMIUM i LUX).',
-  },
-  {
-    tag: 'Rokovi',
-    question: 'Da li dobijam garanciju?',
-    answer:
-      'Da, na izvedene radove dajemo garanciju — tačni uslovi navode se u ugovoru. (Placeholder tekst.)',
-  },
-]
+const buildFaqs = (t: (key: string, values?: Record<string, string>) => string) =>
+  questions.map(({ id, tag }) => {
+    let answer = t(`faq.a.${id}`)
+    if (id === 'cost' && showsPrices()) {
+      const list = packagePlans.map((p) => `${p.name.toUpperCase()} ${p.pricePerM2}/m²`)
+      const joined = `${list.slice(0, -1).join(', ')} ${t('common.and')} ${list[list.length - 1]}`
+      answer = t('faq.a.costPriced', { list: joined })
+    }
+    return { id, tag, question: t(`faq.q.${id}`), answer }
+  })
 
 export default function FaqSection() {
   const { t } = useI18n()
   const reduce = useReducedMotion()
   const [query, setQuery] = useState('')
-  const [activeTag, setActiveTag] = useState('Sve')
-  const faqs = buildFaqs()
-  const [openQuestion, setOpenQuestion] = useState(faqs[0].question)
+  const [activeTag, setActiveTag] = useState<Tag>('all')
+  const faqs = buildFaqs(t)
+  const [openQuestion, setOpenQuestion] = useState(faqs[0].id)
 
   const q = query.trim().toLowerCase()
   const filtered = faqs.filter((faq) => {
-    const matchesTag = activeTag === 'Sve' || faq.tag === activeTag
+    const matchesTag = activeTag === 'all' || faq.tag === activeTag
     const matchesQuery = !q || `${faq.question} ${faq.answer}`.toLowerCase().includes(q)
     return matchesTag && matchesQuery
   })
 
   const clearFilters = () => {
     setQuery('')
-    setActiveTag('Sve')
+    setActiveTag('all')
   }
 
   const container: Variants = {
@@ -157,7 +110,7 @@ export default function FaqSection() {
                 <button
                   type="button"
                   onClick={() => setQuery('')}
-                  aria-label="X"
+                  aria-label={t('faq.clearSearch')}
                   className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full text-brand-brown/50 transition-colors duration-200 hover:text-brand-brown"
                 >
                   <X className="h-4 w-4" />
@@ -185,7 +138,7 @@ export default function FaqSection() {
                       : 'border border-brand-brown/25 text-brand-brown/70 hover:border-brand-brown/50 hover:text-brand-brown'
                   }`}
                 >
-                  {tag}
+                  {t(`faq.tag.${tag}`)}
                 </button>
               )
             })}
@@ -196,11 +149,11 @@ export default function FaqSection() {
             {filtered.length > 0 ? (
               <div className="flex flex-col gap-3">
                 {filtered.map((faq) => {
-                  const isOpen = openQuestion === faq.question
-                  const panelId = `faq-${faq.question.replace(/\W+/g, '-').toLowerCase()}`
+                  const isOpen = openQuestion === faq.id
+                  const panelId = `faq-${faq.id}`
                   return (
                     <div
-                      key={faq.question}
+                      key={faq.id}
                       className={`rounded-2xl border transition-colors duration-200 ${
                         isOpen
                           ? 'border-brand-brown/30 bg-[#faf6ec]'
@@ -212,7 +165,7 @@ export default function FaqSection() {
                         aria-expanded={isOpen}
                         aria-controls={panelId}
                         onClick={() =>
-                          setOpenQuestion(isOpen ? '' : faq.question)
+                          setOpenQuestion(isOpen ? '' : faq.id)
                         }
                         className="group flex w-full cursor-pointer items-center gap-4 rounded-2xl px-5 py-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-brown sm:px-6 sm:py-5"
                       >
@@ -220,7 +173,7 @@ export default function FaqSection() {
                           {faq.question}
                         </span>
                         <span className="hidden shrink-0 text-xs font-medium uppercase tracking-wider text-brand-brown/50 sm:block">
-                          {faq.tag}
+                          {t(`faq.tag.${faq.tag}`)}
                         </span>
                         <motion.span
                           animate={{ rotate: isOpen ? 180 : 0 }}

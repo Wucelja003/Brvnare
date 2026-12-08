@@ -1,3 +1,4 @@
+import { numberLocale } from '../i18n/translations'
 import { onRequestLabel, showsPrices } from './pricing'
 import { packagePlans, type PackagePlan } from '../data/packages'
 import { houseModels, type HouseModel } from '../data/houseModels'
@@ -44,13 +45,8 @@ export const initialConfig: ConfigState = {
   consent: false,
 }
 
-export const STEPS = [
-  { id: 1, label: 'Model', title: 'Izbor modela brvnare' },
-  { id: 2, label: 'Paket', title: 'Izbor paketa' },
-  { id: 3, label: 'Cena', title: 'Obračun cene' },
-  { id: 4, label: 'Želje', title: 'Dodatne opcije i želje' },
-  { id: 5, label: 'Upit', title: 'Slanje upita' },
-] as const
+/** Koraci konfiguratora — naziv i naslov su u prevodima (config.step1.label, config.step1.title…) */
+export const STEPS = [{ id: 1 }, { id: 2 }, { id: 3 }, { id: 4 }, { id: 5 }] as const
 
 export const getModel = (id: string | null): HouseModel | undefined =>
   houseModels.find((m) => m.id === id)
@@ -64,7 +60,7 @@ export const clampArea = (v: number) =>
 /** Informativna cena: kvadratura × cena paketa po m² */
 export const priceFor = (area: number, plan: PackagePlan) => area * plan.priceValue
 
-export const formatEur = (n: number) => `${Math.round(n).toLocaleString('sr-RS')} €`
+export const formatEur = (n: number) => `${Math.round(n).toLocaleString(numberLocale())} €`
 
 /** Informativna cena kao tekst — ili „Na upit" ako za zemlju nema cena */
 export const estimateLabel = (area: number, plan: PackagePlan) =>

@@ -3,6 +3,7 @@ import { getModel, type ConfigState } from '../../lib/configurator'
 import { softEase } from '../../lib/motion'
 import FileDrop from './FileDrop'
 import { FieldLabel, IconCheck, IconPin, StepHeading, fieldClass } from './ui'
+import { useI18n } from '../../i18n/LanguageContext'
 
 export default function StepWishes({
   state,
@@ -15,6 +16,7 @@ export default function StepWishes({
   files: File[]
   setFiles: (f: File[]) => void
 }) {
+  const { t } = useI18n()
   const model = getModel(state.modelId)
   const canModify = state.source === 'catalog' && !!model
 
@@ -22,14 +24,14 @@ export default function StepWishes({
     <div>
       <StepHeading
         step={4}
-        title="Dodatne opcije i želje"
-        text="Recite nam sve što je važno za vašu brvnaru — gde gradite, šta biste promenili i šta želite da dodamo. Sve je opciono."
+        title={t('config.step4.title')}
+        text={t('wishes.text')}
       />
 
       <div className="mt-8 space-y-6">
         {/* Lokacija */}
         <div>
-          <FieldLabel htmlFor="cfg-location-4">Željena lokacija izgradnje</FieldLabel>
+          <FieldLabel htmlFor="cfg-location-4">{t('wishes.location')}</FieldLabel>
           <div className="relative">
             <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-brand-brown/50">
               <IconPin />
@@ -38,7 +40,7 @@ export default function StepWishes({
               id="cfg-location-4"
               value={state.location}
               onChange={(e) => update({ location: e.target.value })}
-              placeholder="Mesto, opština ili okvirna lokacija parcele"
+              placeholder={t('wishes.locationPlaceholder')}
               className={`${fieldClass} pl-12`}
             />
           </div>
@@ -64,10 +66,10 @@ export default function StepWishes({
               </span>
               <span>
                 <span className="block font-serif text-lg font-bold text-brand-green">
-                  Želim izmenu modela {model!.name}
+                  {t('wishes.modify', { name: model!.name })}
                 </span>
                 <span className="block text-sm text-brand-brown/60">
-                  Raspored, broj soba, veličina terase, položaj prozora…
+                  {t('wishes.modifyHint')}
                 </span>
               </span>
             </button>
@@ -84,8 +86,8 @@ export default function StepWishes({
                     rows={3}
                     value={state.modification}
                     onChange={(e) => update({ modification: e.target.value })}
-                    placeholder="Opišite šta biste promenili na modelu…"
-                    aria-label="Opis izmene modela"
+                    placeholder={t('wishes.modifyPlaceholder')}
+                    aria-label={t('wishes.modifyAria')}
                     className={`${fieldClass} mt-4 resize-y`}
                   />
                 </motion.div>
@@ -97,21 +99,21 @@ export default function StepWishes({
         {/* Želje */}
         <div>
           <FieldLabel htmlFor="cfg-wishes" optional>
-            Dodatne želje i zahtevi
+            {t('wishes.wishes')}
           </FieldLabel>
           <textarea
             id="cfg-wishes"
             rows={5}
             value={state.wishes}
             onChange={(e) => update({ wishes: e.target.value })}
-            placeholder="Npr. sauna, nadstrešnica za auto, kamin, veća terasa, rok useljenja…"
+            placeholder={t('wishes.wishesPlaceholder')}
             className={`${fieldClass} resize-y`}
           />
         </div>
 
         {/* Prilozi */}
         <div>
-          <FieldLabel optional>Fotografije, skice ili projektna dokumentacija</FieldLabel>
+          <FieldLabel optional>{t('wishes.files')}</FieldLabel>
           <FileDrop files={files} onChange={setFiles} />
         </div>
       </div>

@@ -1,20 +1,24 @@
 import { createContext, useContext, useEffect, type ReactNode } from 'react'
-import { translations, type Lang } from './translations'
+import { fill, translate, type Lang } from './translations'
 
 type I18nContextValue = {
   lang: Lang
-  t: (key: string) => string
+  /** Tekst po ključu; {ime} u tekstu se zamenjuje vrednostima iz drugog argumenta */
+  t: (key: string, values?: Record<string, string | number>) => string
 }
 
 const I18nContext = createContext<I18nContextValue | null>(null)
 
-/** Jezik sajta — određuje ga izabrana zemlja (vidi CountryProvider) */
-export function LanguageProvider({ lang, children }: { lang: Lang; children: ReactNode }) {
+/** Jezik sajta — određuju ga zemlja i izbor jezika (vidi CountryProvider) */
+export function LanguageProvider({ lang, region, children }: { lang: Lang; region: string; children: ReactNode }) {
   useEffect(() => {
-    document.documentElement.lang = lang
-  }, [lang])
+    document.documentElement.lang = lang === 'sr' ? 'sr' : `${lang}-${region.toUpperCase()}`
+  }, [lang, region])
 
-  const t = (key: string) => translations[lang][key] ?? translations.sr[key] ?? key
+  const t = (key: string, values?: Record<string, string | number>) => {
+    const text = translate(key, lang)
+    return values ? fill(text, values) : text
+  }
 
   return <I18nContext.Provider value={{ lang, t }}>{children}</I18nContext.Provider>
 }

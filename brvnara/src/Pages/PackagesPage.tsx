@@ -16,6 +16,7 @@ import {
   priceFactors,
   type PackagePlan,
 } from '../data/packages'
+import { useI18n } from '../i18n/LanguageContext'
 
 function Check({ className = '' }: { className?: string }) {
   return (
@@ -88,10 +89,10 @@ const BulbIcon = ({ className = '' }) => (
 )
 
 const ownProject = [
-  { label: 'Projekat', Icon: DocIcon },
-  { label: 'Skica', Icon: PencilIcon },
-  { label: 'Fotografija', Icon: CameraIcon },
-  { label: 'Idejno rešenje', Icon: BulbIcon },
+  { label: 'packages.own.project', Icon: DocIcon },
+  { label: 'packages.own.sketch', Icon: PencilIcon },
+  { label: 'packages.own.photo', Icon: CameraIcon },
+  { label: 'packages.own.concept', Icon: BulbIcon },
 ]
 
 /** Naziv paketa istaknut u tekstu */
@@ -99,36 +100,24 @@ const Pkg = ({ children }: { children: ReactNode }) => (
   <span className="font-semibold tracking-[0.06em] text-brand-brown">{children}</span>
 )
 
+/** Nazivi paketa (STANDARD, PREMIUM, LUX) istaknuti u prevedenom tekstu */
+const withPackages = (text: string) =>
+  text.split(/(STANDARD|PREMIUM|LUX)/).map((part, i) => (i % 2 ? <Pkg key={i}>{part}</Pkg> : part))
+
 const fadeUp: Variants = {
   hidden: { opacity: 0, y: 24 },
   show: { opacity: 1, y: 0, transition: { duration: 0.6, ease: softEase } },
 }
 
+// Tekst koraka je u prevodima: packages.step.{id}.title / .text / .chips (odvojeno sa |) / .link
 const configSteps = [
-  {
-    title: 'Model',
-    Icon: HouseIcon,
-    text: 'Izaberite jedan od modela iz našeg kataloga — ili nam dostavite sopstveni projekat.',
-    chips: ['Katalog', 'Vaš projekat'],
-    link: { to: '/modeli', label: 'Pogledajte modele →' },
-  },
-  {
-    title: 'Kvadratura',
-    Icon: AreaIcon,
-    text: 'Površinu prilagođavamo vašim potrebama — od manje vikendice do velike porodične kuće.',
-    chips: ['Vikendica', 'Porodična kuća', 'Luksuzna brvnara'],
-    link: { to: '/konfigurator', label: 'Konfigurator →' },
-  },
-  {
-    title: 'Paket opreme',
-    Icon: LayersIcon,
-    text: 'Tri nivoa opremljenosti — različit kvalitet materijala, izolacije, stolarije i kupatila.',
-    chips: ['STANDARD', 'PREMIUM', 'LUX'],
-    link: { to: '#poredjenje', label: 'Uporedite pakete ↓' },
-  },
+  { id: 'model', Icon: HouseIcon, to: '/modeli' },
+  { id: 'area', Icon: AreaIcon, to: '/konfigurator' },
+  { id: 'package', Icon: LayersIcon, to: '#poredjenje' },
 ]
 
 export default function PackagesPage() {
+  const { t } = useI18n()
   const reduce = useReducedMotion()
   const lenis = useLenis()
   const [specTab, setSpecTab] = useState<PackagePlan['id']>('standard')
@@ -173,31 +162,26 @@ export default function PackagesPage() {
           {...reveal}
           className="text-[11px] font-semibold uppercase tracking-[0.28em] text-brand-brown"
         >
-          (04) — Ponuda brvnara
+          {t('packagesPage.eyebrow')}
         </motion.span>
         <SplitHeading
           as="h1"
           immediate
-          pre="Vaša brvnara —"
-          highlight="po vašoj meri, izboru i željama"
+          pre={t('packagesPage.titlePre')}
+          highlight={t('packagesPage.titleHighlight')}
           className="mt-5 text-4xl leading-[1.06] tracking-tight text-brand-green sm:text-[3.4rem] lg:text-6xl"
         />
         <motion.p
           {...reveal}
           className="mx-auto mt-7 max-w-3xl text-lg leading-relaxed text-brand-brown/85"
         >
-          Bilo da želite manju vikendicu za odmor, porodičnu kuću za svakodnevni
-          život ili luksuznu brvnaru za uživanje tokom cele godine, nudimo vam
-          mogućnost da sami izaberete model, kvadraturu i nivo opremljenosti.
+          {t('packages.lead')}
         </motion.p>
         <motion.p
           {...reveal}
           className="mx-auto mt-4 max-w-3xl leading-relaxed text-brand-brown/75"
         >
-          U ponudi imamo tri paketa izgradnje: <Pkg>STANDARD</Pkg>,{' '}
-          <Pkg>PREMIUM</Pkg> i <Pkg>LUX</Pkg>. Svaki paket donosi različit nivo
-          kvaliteta materijala, termoizolacije, stolarije, kupatilskog programa
-          i komfora.
+          {withPackages(t('packages.lead2'))}
         </motion.p>
       </header>
 
@@ -205,10 +189,10 @@ export default function PackagesPage() {
       <section className="mx-auto mt-16 max-w-6xl sm:mt-20">
         <motion.div {...reveal} className="text-center">
           <span className="text-[11px] font-semibold uppercase tracking-[0.28em] text-brand-brown">
-            U tri koraka
+            {t('packages.stepsEyebrow')}
           </span>
           <h2 className="mt-3 text-3xl tracking-tight text-brand-green sm:text-4xl">
-            Izaberite model, kvadraturu i paket opreme
+            {t('packages.stepsTitle')}
           </h2>
         </motion.div>
 
@@ -220,7 +204,7 @@ export default function PackagesPage() {
           />
           {configSteps.map((step, i) => (
             <motion.div
-              key={step.title}
+              key={step.id}
               {...(reduce
                 ? {}
                 : {
@@ -238,12 +222,12 @@ export default function PackagesPage() {
                   {i + 1}
                 </span>
               </span>
-              <h3 className="mt-5 text-2xl text-brand-green">{step.title}</h3>
+              <h3 className="mt-5 text-2xl text-brand-green">{t(`packages.step.${step.id}.title`)}</h3>
               <p className="mt-2 max-w-xs text-sm leading-relaxed text-brand-brown/75">
-                {step.text}
+                {t(`packages.step.${step.id}.text`)}
               </p>
               <div className="mt-5 flex flex-wrap justify-center gap-1.5">
-                {step.chips.map((c) => (
+                {t(`packages.step.${step.id}.chips`).split('|').map((c) => (
                   <span
                     key={c}
                     className="rounded-full border border-brand-brown/20 px-3 py-1 text-[11px] font-semibold tracking-wide text-brand-brown/80"
@@ -252,20 +236,20 @@ export default function PackagesPage() {
                   </span>
                 ))}
               </div>
-              {step.link.to.startsWith('#') ? (
+              {step.to.startsWith('#') ? (
                 <button
                   type="button"
-                  onClick={() => goTo(step.link.to)}
+                  onClick={() => goTo(step.to)}
                   className="mt-5 cursor-pointer text-xs font-bold uppercase tracking-[0.16em] text-brand-brown underline-offset-4 hover:underline"
                 >
-                  {step.link.label}
+                  {t(`packages.step.${step.id}.link`)}
                 </button>
               ) : (
                 <Link
-                  to={step.link.to}
+                  to={step.to}
                   className="mt-5 text-xs font-bold uppercase tracking-[0.16em] text-brand-brown underline-offset-4 hover:underline"
                 >
-                  {step.link.label}
+                  {t(`packages.step.${step.id}.link`)}
                 </Link>
               )}
             </motion.div>
@@ -277,7 +261,7 @@ export default function PackagesPage() {
             to="/konfigurator"
             className="group flex h-[56px] items-center gap-4 rounded-full bg-brand-brown pl-8 pr-2 text-[12px] font-bold uppercase tracking-[0.16em] text-brand-cream shadow-[0_20px_44px_-18px_rgba(107,66,38,0.9)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#7c4e2f]"
           >
-            Pokrenite konfigurator
+            {t('packages.startConfigurator')}
             <span className="grid h-10 w-10 place-items-center rounded-full bg-brand-cream text-brand-brown transition-transform duration-300 group-hover:translate-x-0.5">
               →
             </span>
@@ -291,29 +275,27 @@ export default function PackagesPage() {
         >
           <div>
             <span className="text-[10px] font-bold uppercase tracking-[0.22em] text-brand-cream/55">
-              Model iz kataloga ili vaš projekat
+              {t('packages.own.eyebrow')}
             </span>
             <h2 className="mt-3 text-2xl text-brand-cream sm:text-3xl">
-              Imate svoju ideju? Izgradićemo je.
+              {t('packages.own.title')}
             </h2>
             <p className="mt-3 max-w-xl leading-relaxed text-brand-cream/75">
-              Možete da izaberete jedan od ponuđenih modela iz našeg kataloga
-              ili da nam dostavite sopstveni projekat, skicu, fotografiju ili
-              idejno rešenje brvnare koju želite da izgradimo.
+              {t('packages.own.text')}
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Link
                 to="/konfigurator?izvor=projekat"
                 className="group flex h-12 items-center gap-2.5 rounded-full bg-brand-cream px-6 text-[11px] font-bold uppercase tracking-[0.16em] text-brand-brown transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_16px_36px_-12px_rgba(0,0,0,0.45)]"
               >
-                Pošaljite svoj projekat
+                {t('models.sendProject')}
                 <span aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-1">→</span>
               </Link>
               <Link
                 to="/modeli"
                 className="flex h-12 items-center rounded-full border border-brand-cream/30 px-6 text-[11px] font-bold uppercase tracking-[0.16em] text-brand-cream transition-colors duration-300 hover:bg-brand-cream/10"
               >
-                Katalog modela
+                {t('packages.own.catalog')}
               </Link>
             </div>
           </div>
@@ -326,7 +308,7 @@ export default function PackagesPage() {
                 <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-brand-cream/15">
                   <Icon className="h-[18px] w-[18px]" />
                 </span>
-                {label}
+                {t(label)}
               </li>
             ))}
           </ul>
@@ -340,14 +322,13 @@ export default function PackagesPage() {
         className="mx-auto mt-24 max-w-2xl scroll-mt-28 text-center sm:mt-32"
       >
         <span className="text-[11px] font-semibold uppercase tracking-[0.28em] text-brand-brown">
-          Paketi izgradnje
+          {t('packages.listEyebrow')}
         </span>
         <h2 className="mt-4 text-3xl font-bold tracking-tight text-brand-green sm:text-4xl">
-          Standard, Premium i Lux
+          {t('packages.listTitle')}
         </h2>
         <p className="mt-4 leading-relaxed text-brand-brown/80">
-          Svaki paket se kombinuje sa bilo kojim modelom i kvadraturom. Cene po
-          m² su po sistemu ključ u ruke, bez temeljne ploče.
+          {t('packages.listText')}
         </p>
       </motion.div>
 
@@ -432,7 +413,7 @@ export default function PackagesPage() {
                   plan.highlight ? 'text-brand-cream/45' : 'text-brand-brown/40'
                 }`}
               >
-                Termoizolacija
+                {t('packagesPage.insulation')}
               </div>
               <div className="mt-2 grid grid-cols-3 gap-2 text-center">
               {plan.stats.map(({ label: k, value: v }) => (
@@ -491,7 +472,7 @@ export default function PackagesPage() {
                   : 'bg-brand-brown text-brand-cream hover:bg-[#7c4e2f]'
               }`}
             >
-              Kompletna specifikacija
+              {t('packages.fullSpec')}
               <span aria-hidden="true">↓</span>
             </button>
             <Link
@@ -500,7 +481,7 @@ export default function PackagesPage() {
                 plan.highlight ? 'text-brand-cream/80' : 'text-brand-brown/75'
               }`}
             >
-              Izaberi u konfiguratoru →
+              {t('packages.chooseInConfigurator')}
             </Link>
           </motion.article>
         ))}
@@ -515,13 +496,13 @@ export default function PackagesPage() {
       <section id="rok" className="mx-auto mt-24 max-w-6xl scroll-mt-28 sm:mt-28">
         <motion.div {...reveal} className="mx-auto max-w-2xl text-center">
           <span className="text-[11px] font-semibold uppercase tracking-[0.28em] text-brand-brown">
-            Rok izrade · Plaćanje
+            {t('packages.deadlineEyebrow')}
           </span>
           <h2 className="mt-4 text-3xl font-bold tracking-tight text-brand-green sm:text-4xl">
-            Rokovi i način plaćanja
+            {t('packages.deadlineTitle')}
           </h2>
           <p className="mt-4 leading-relaxed text-brand-brown/80">
-            Rok izrade je 90 kalendarskih dana, a plaćanje se vrši u tri faze: 50% + 20% + 30%.
+            {t('packages.deadlineText')}
           </p>
         </motion.div>
         <motion.div {...reveal} className="mt-10">
@@ -536,21 +517,20 @@ export default function PackagesPage() {
       <section id="poredjenje" className="mx-auto mt-24 max-w-6xl scroll-mt-28 sm:mt-28">
         <motion.div {...reveal} className="mx-auto max-w-2xl text-center">
           <span className="text-[11px] font-semibold uppercase tracking-[0.28em] text-brand-brown">
-            Tabela za poređenje
+            {t('packages.compareEyebrow')}
           </span>
           <h2 className="mt-4 text-3xl font-bold tracking-tight text-brand-green sm:text-4xl">
-            Uporedite pakete na prvi pogled
+            {t('packages.compareTitle')}
           </h2>
           <p className="mt-4 leading-relaxed text-brand-brown/80">
-            Najvažnije razlike između paketa <Pkg>STANDARD</Pkg>,{' '}
-            <Pkg>PREMIUM</Pkg> i <Pkg>LUX</Pkg> na jednom mestu.
+            {withPackages(t('packages.compareText'))}
           </p>
         </motion.div>
         <div className="mt-10">
           <PackageComparison />
         </div>
         <p className="mt-5 text-center text-sm text-brand-brown/60">
-          Kompletan sadržaj svakog paketa, stavku po stavku, nalazi se ispod.
+          {t('packages.compareBelow')}
         </p>
       </section>
 
@@ -558,10 +538,10 @@ export default function PackagesPage() {
       <section id="specifikacija" className="mx-auto mt-24 max-w-6xl scroll-mt-28 sm:mt-32">
         <motion.div {...reveal} className="text-center">
           <span className="text-[11px] font-semibold uppercase tracking-[0.28em] text-brand-brown">
-            Kompletna specifikacija
+            {t('packages.fullSpec')}
           </span>
           <h2 className="mt-4 text-3xl font-bold tracking-tight text-brand-green sm:text-4xl">
-            Šta sve sadrži koji paket
+            {t('packages.specTitle')}
           </h2>
         </motion.div>
 
@@ -569,7 +549,7 @@ export default function PackagesPage() {
         <div className="mt-8 flex justify-center">
           <div
             role="tablist"
-            aria-label="Paketi"
+            aria-label={t('packages.tabsAria')}
             className="grid w-full max-w-md grid-cols-3 gap-1 rounded-full border border-brand-brown/15 bg-[#faf6ec]/85 p-1.5 shadow-[0_14px_34px_-20px_rgba(53,71,51,0.55)] backdrop-blur-xl"
           >
             {packagePlans.map((plan) => {
@@ -635,7 +615,7 @@ export default function PackagesPage() {
                 to={`/konfigurator?paket=${activeSpec.id}`}
                 className="group flex h-12 shrink-0 items-center gap-2.5 self-start rounded-full bg-brand-cream px-6 text-[11px] font-bold uppercase tracking-[0.16em] text-brand-brown transition-all duration-300 hover:-translate-y-0.5 lg:self-auto"
               >
-                Ponuda za {activeSpec.name}
+                {t('packages.offerFor', { name: activeSpec.name })}
                 <span aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-1">→</span>
               </Link>
             </div>
@@ -650,10 +630,10 @@ export default function PackagesPage() {
       <section className="mx-auto mt-24 max-w-6xl sm:mt-32">
         <motion.div {...reveal}>
           <span className="text-[11px] font-semibold uppercase tracking-[0.28em] text-brand-brown">
-            Transparentno
+            {t('packages.factorsEyebrow')}
           </span>
           <h2 className="mt-4 text-3xl font-bold tracking-tight text-brand-green sm:text-4xl">
-            Od čega zavisi cena
+            {t('packages.factorsTitle')}
           </h2>
           <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {priceFactors.map((f) => (

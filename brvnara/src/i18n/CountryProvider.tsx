@@ -1,41 +1,71 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { getCountry, type CountryCode } from '../data/countries'
-import { setPricingCountry } from '../lib/pricing'
+import { activateLocale, prepareLocale } from './activate'
 import { LanguageProvider } from './LanguageContext'
 import { CountryContext } from './country'
-import { basenameFor, countryFromPath, pathForCountry, saveCountry } from './locale'
+import {
+  basenameFor,
+  localeForCountry,
+  localeFromPath,
+  pathForLocale,
+  saveLocale,
+  SERBIA,
+  type Locale,
+} from './locale'
+import type { Lang } from './translations'
 
 /**
- * Zemlja kupca — čita se iz adrese (/de/…, /at/…). Određuje jezik sajta
- * i cene; promena zemlje vodi na istu stranu u verziji te zemlje.
+ * Zemlja i jezik kupca — čitaju se iz adrese (/de/…, /ch-fr/…). Određuju
+ * jezik sajta i cene; promena vodi na istu stranu u verziji te zemlje.
  */
-export function CountryProvider({ initial, children }: { initial: CountryCode; children: ReactNode }) {
-  const [code, setCode] = useState<CountryCode>(initial)
-  const country = getCountry(code)
+export function CountryProvider({ initial, children }: { initial: Locale; children: ReactNode }) {
+  const [locale, setLocale] = useState<Locale>(initial)
+  const [switching, setSwitching] = useState(false)
+  const latest = useRef(0)
+  const country = getCountry(locale.code)
 
-  // Dugme „nazad" posle promene zemlje vraća i prethodnu zemlju
-  useEffect(() => {
-    const onPop = () => {
-      const next = countryFromPath(window.location.pathname) ?? 'rs'
-      saveCountry(next)
-      setPricingCountry(next)
-      setCode(next)
+  /** Preuzme prevod (ako već nije), pa prebaci ceo sajt odjednom */
+  const switchTo = async (next: Locale, push: boolean) => {
+    saveLocale(next)
+    const id = ++latest.current
+    setSwitching(true)
+    try {
+      await prepareLocale(next)
+    } catch {
+      /* bez interneta — tekst bez prevoda ostaje na srpskom */
     }
+    if (id !== latest.current) return
+    if (push) window.history.pushState(null, '', pathForLocale(next))
+    activateLocale(next)
+    setLocale(next)
+    setSwitching(false)
+  }
+
+  // Dugme „nazad" posle promene zemlje vraća i prethodnu zemlju/jezik
+  useEffect(() => {
+    const onPop = () => void switchTo(localeFromPath(window.location.pathname) ?? SERBIA, false)
     window.addEventListener('popstate', onPop)
     return () => window.removeEventListener('popstate', onPop)
   }, [])
 
-  const setCountry = (next: CountryCode) => {
-    saveCountry(next)
-    if (next === code) return
-    window.history.pushState(null, '', pathForCountry(next))
-    setPricingCountry(next)
-    setCode(next)
+  const setCountry = (code: CountryCode) => {
+    const next = localeForCountry(code, locale)
+    if (next.code === locale.code && next.lang === locale.lang) return saveLocale(next)
+    void switchTo(next, true)
+  }
+
+  const setLanguage = (lang: Lang) => {
+    if (lang === locale.lang || !country.langs.includes(lang)) return
+    void switchTo({ code: locale.code, lang }, true)
   }
 
   return (
-    <CountryContext.Provider value={{ country, setCountry, base: basenameFor(code) }}>
-      <LanguageProvider lang={country.siteLang}>{children}</LanguageProvider>
+    <CountryContext.Provider
+      value={{ country, locale, setCountry, setLanguage, base: basenameFor(locale), switching }}
+    >
+      <LanguageProvider lang={locale.lang} region={locale.code}>
+        {children}
+      </LanguageProvider>
     </CountryContext.Provider>
   )
 }

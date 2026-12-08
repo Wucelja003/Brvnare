@@ -18,51 +18,58 @@ export interface Country {
   names: Record<Lang, string>
   /** Jezik te zemlje (naziv na tom jeziku) */
   language: string
-  /** Jezik na kom se sajt prikazuje za ovu zemlju */
+  /**
+   * Jezici na kojima se sajt prikazuje za ovu zemlju — prvi je podrazumevani.
+   * Švajcarska: nemački (/ch) i francuski (/ch-fr).
+   */
+  langs: Lang[]
+  /** Podrazumevani jezik sajta za ovu zemlju */
   siteLang: Lang
   /** Sajt je na jeziku te zemlje (ili razumljivom jeziku) */
   translated: boolean
 }
 
-/** [kod, srpski, engleski, nemački, jezik zemlje, jezik sajta] */
-const ROWS: [CountryCode, string, string, string, string, Lang][] = [
-  ['rs', 'Srbija', 'Serbia', 'Serbien', 'Srpski', 'sr'],
-  ['ba', 'Bosna i Hercegovina', 'Bosnia and Herzegovina', 'Bosnien und Herzegowina', 'Bosanski', 'sr'],
-  ['hr', 'Hrvatska', 'Croatia', 'Kroatien', 'Hrvatski', 'sr'],
-  ['si', 'Slovenija', 'Slovenia', 'Slowenien', 'Slovenščina', 'en'],
-  ['at', 'Austrija', 'Austria', 'Österreich', 'Deutsch', 'de'],
-  ['ch', 'Švajcarska', 'Switzerland', 'Schweiz', 'Deutsch · Français · Italiano', 'de'],
-  ['de', 'Nemačka', 'Germany', 'Deutschland', 'Deutsch', 'de'],
-  ['lu', 'Luksemburg', 'Luxembourg', 'Luxemburg', 'Lëtzebuergesch · Français · Deutsch', 'de'],
-  ['gr', 'Grčka', 'Greece', 'Griechenland', 'Ελληνικά', 'en'],
-  ['bg', 'Bugarska', 'Bulgaria', 'Bulgarien', 'Български', 'en'],
-  ['ro', 'Rumunija', 'Romania', 'Rumänien', 'Română', 'en'],
-  ['tr', 'Turska', 'Türkiye', 'Türkei', 'Türkçe', 'en'],
-  ['hu', 'Mađarska', 'Hungary', 'Ungarn', 'Magyar', 'en'],
-  ['sk', 'Slovačka', 'Slovakia', 'Slowakei', 'Slovenčina', 'en'],
-  ['cz', 'Češka', 'Czechia', 'Tschechien', 'Čeština', 'en'],
-  ['it', 'Italija', 'Italy', 'Italien', 'Italiano', 'en'],
-  ['pl', 'Poljska', 'Poland', 'Polen', 'Polski', 'en'],
-  ['ee', 'Estonija', 'Estonia', 'Estland', 'Eesti', 'en'],
-  ['lv', 'Letonija', 'Latvia', 'Lettland', 'Latviešu', 'en'],
-  ['lt', 'Litvanija', 'Lithuania', 'Litauen', 'Lietuvių', 'en'],
-  ['dk', 'Danska', 'Denmark', 'Dänemark', 'Dansk', 'en'],
-  ['nl', 'Holandija', 'Netherlands', 'Niederlande', 'Nederlands', 'en'],
-  ['be', 'Belgija', 'Belgium', 'Belgien', 'Nederlands · Français · Deutsch', 'en'],
-  ['fr', 'Francuska', 'France', 'Frankreich', 'Français', 'en'],
-  ['es', 'Španija', 'Spain', 'Spanien', 'Español', 'en'],
-  ['no', 'Norveška', 'Norway', 'Norwegen', 'Norsk', 'en'],
-  ['fi', 'Finska', 'Finland', 'Finnland', 'Suomi', 'en'],
-  ['se', 'Švedska', 'Sweden', 'Schweden', 'Svenska', 'en'],
+/** [kod, srpski, engleski, nemački, francuski, jezik zemlje, jezici sajta] */
+const ROWS: [CountryCode, string, string, string, string, string, Lang[]][] = [
+  ['rs', 'Srbija', 'Serbia', 'Serbien', 'Serbie', 'Srpski', ['sr']],
+  ['ba', 'Bosna i Hercegovina', 'Bosnia and Herzegovina', 'Bosnien und Herzegowina', 'Bosnie-Herzégovine', 'Bosanski', ['sr']],
+  ['hr', 'Hrvatska', 'Croatia', 'Kroatien', 'Croatie', 'Hrvatski', ['sr']],
+  ['si', 'Slovenija', 'Slovenia', 'Slowenien', 'Slovénie', 'Slovenščina', ['en']],
+  ['at', 'Austrija', 'Austria', 'Österreich', 'Autriche', 'Deutsch', ['de']],
+  ['ch', 'Švajcarska', 'Switzerland', 'Schweiz', 'Suisse', 'Deutsch · Français · Italiano', ['de', 'fr']],
+  ['de', 'Nemačka', 'Germany', 'Deutschland', 'Allemagne', 'Deutsch', ['de']],
+  ['lu', 'Luksemburg', 'Luxembourg', 'Luxemburg', 'Luxembourg', 'Lëtzebuergesch · Français · Deutsch', ['de', 'fr']],
+  ['gr', 'Grčka', 'Greece', 'Griechenland', 'Grèce', 'Ελληνικά', ['en']],
+  ['bg', 'Bugarska', 'Bulgaria', 'Bulgarien', 'Bulgarie', 'Български', ['en']],
+  ['ro', 'Rumunija', 'Romania', 'Rumänien', 'Roumanie', 'Română', ['en']],
+  ['tr', 'Turska', 'Türkiye', 'Türkei', 'Turquie', 'Türkçe', ['en']],
+  ['hu', 'Mađarska', 'Hungary', 'Ungarn', 'Hongrie', 'Magyar', ['en']],
+  ['sk', 'Slovačka', 'Slovakia', 'Slowakei', 'Slovaquie', 'Slovenčina', ['en']],
+  ['cz', 'Češka', 'Czechia', 'Tschechien', 'Tchéquie', 'Čeština', ['en']],
+  ['it', 'Italija', 'Italy', 'Italien', 'Italie', 'Italiano', ['en']],
+  ['pl', 'Poljska', 'Poland', 'Polen', 'Pologne', 'Polski', ['en']],
+  ['ee', 'Estonija', 'Estonia', 'Estland', 'Estonie', 'Eesti', ['en']],
+  ['lv', 'Letonija', 'Latvia', 'Lettland', 'Lettonie', 'Latviešu', ['en']],
+  ['lt', 'Litvanija', 'Lithuania', 'Litauen', 'Lituanie', 'Lietuvių', ['en']],
+  ['dk', 'Danska', 'Denmark', 'Dänemark', 'Danemark', 'Dansk', ['en']],
+  ['nl', 'Holandija', 'Netherlands', 'Niederlande', 'Pays-Bas', 'Nederlands', ['en']],
+  ['be', 'Belgija', 'Belgium', 'Belgien', 'Belgique', 'Nederlands · Français · Deutsch', ['en', 'fr']],
+  ['fr', 'Francuska', 'France', 'Frankreich', 'France', 'Français', ['fr']],
+  ['es', 'Španija', 'Spain', 'Spanien', 'Espagne', 'Español', ['en']],
+  ['no', 'Norveška', 'Norway', 'Norwegen', 'Norvège', 'Norsk', ['en']],
+  ['fi', 'Finska', 'Finland', 'Finnland', 'Finlande', 'Suomi', ['en']],
+  ['se', 'Švedska', 'Sweden', 'Schweden', 'Suède', 'Svenska', ['en']],
 ]
 
-export const countries: Country[] = ROWS.map(([code, sr, en, de, language, siteLang]) => ({
+export const countries: Country[] = ROWS.map(([code, sr, en, de, fr, language, langs]) => ({
   code,
-  names: { sr, en, de },
+  names: { sr, en, de, fr },
   language,
-  siteLang,
-  // Srpski, hrvatski i bosanski su međusobno razumljivi; nemački važi za DE, AT, CH, LU
-  translated: siteLang !== 'en',
+  langs,
+  siteLang: langs[0],
+  // Srpski, hrvatski i bosanski su međusobno razumljivi; nemački važi za DE, AT, CH, LU,
+  // francuski za Francusku (i kao drugi jezik za Švajcarsku, Luksemburg i Belgiju)
+  translated: langs.some((l) => l !== 'en'),
 }))
 
 export const getCountry = (code: string | null | undefined) =>

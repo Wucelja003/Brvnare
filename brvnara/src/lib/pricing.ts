@@ -1,6 +1,5 @@
 import { comparisonRows, packagePlans, type PackagePlan } from '../data/packages'
-import { getCountry } from '../data/countries'
-import { translations } from '../i18n/translations'
+import { numberLocale, translate } from '../i18n/translations'
 
 /**
  * Cene po zemljama.
@@ -21,7 +20,7 @@ export interface CountryPriceRow {
 }
 
 /** „500 €" — prikaz cene po m² */
-export const formatPricePerM2 = (n: number) => `${n.toLocaleString('sr-RS')} €`
+export const formatPricePerM2 = (n: number) => `${n.toLocaleString(numberLocale())} €`
 
 let table = new Map<string, CountryPriceRow>()
 let current = 'rs'
@@ -55,9 +54,8 @@ export const showsPrices = () => hasPrices(current)
 
 type PriceTextKey = 'price.onRequest' | 'price.onRequestLong' | 'price.onRequestText'
 
-/** Tekst o ceni na jeziku izabrane zemlje (za delove sajta bez useI18n) */
-export const priceText = (key: PriceTextKey) =>
-  translations[getCountry(current).siteLang][key] ?? translations.sr[key]
+/** Tekst o ceni na jeziku sajta (za delove sajta bez useI18n) */
+export const priceText = (key: PriceTextKey) => translate(key)
 
 /** „Na upit" / „Cena na upit" na jeziku izabrane zemlje */
 export const onRequestLabel = (long = false) => priceText(long ? 'price.onRequestLong' : 'price.onRequest')

@@ -41,7 +41,7 @@ export default function DeliveryMap() {
     const q = plain(query)
     const locale = lang === 'sr' ? 'sr-Latn' : lang
     return destinations
-      .filter((d) => !q || plain([d.names.sr, d.names.en, d.names.de].join(' ')).includes(q))
+      .filter((d) => !q || plain(Object.values(d.names).join(' ')).includes(q))
       .sort((a, b) => a.names[lang].localeCompare(b.names[lang], locale))
   }, [query, lang])
 

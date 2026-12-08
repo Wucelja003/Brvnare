@@ -11,6 +11,7 @@ import {
 } from 'motion/react'
 import { ArrowUpRight, Check, FileUp, House, KeyRound, TriangleAlert } from 'lucide-react'
 import { useI18n } from '../i18n/LanguageContext'
+import { percent } from '../i18n/translations'
 import { packagePlans } from '../data/packages'
 import { showsPrices } from '../lib/pricing'
 import { softEase } from '../lib/motion'
@@ -458,7 +459,7 @@ export default function Introduce() {
                   {PAY.map((s, i) => (
                     <li key={s.percent} className="flex items-center gap-2 text-xs text-brand-brown/75">
                       <span className={`h-2 w-2 shrink-0 rounded-full ${s.color}`} />
-                      <span className="w-9 font-bold tabular-nums text-brand-brown">{s.percent}%</span>
+                      <span className="w-9 font-bold tabular-nums text-brand-brown">{percent(s.percent)}</span>
                       {paySteps[i]}
                     </li>
                   ))}

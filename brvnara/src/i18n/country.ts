@@ -1,11 +1,19 @@
 import { createContext, useContext } from 'react'
 import type { Country, CountryCode } from '../data/countries'
+import type { Locale } from './locale'
+import type { Lang } from './translations'
 
 export interface CountryContextValue {
   country: Country
+  /** Zemlja i jezik sajta */
+  locale: Locale
   setCountry: (code: CountryCode) => void
-  /** Prefiks adrese za tu zemlju ('' za Srbiju, '/de' za Nemačku…) */
+  /** Drugi jezik iste zemlje (npr. Švajcarska: nemački ↔ francuski) */
+  setLanguage: (lang: Lang) => void
+  /** Prefiks adrese ('' za Srbiju, '/de' za Nemačku, '/ch-fr'…) */
   base: string
+  /** Prevod novog jezika se još preuzima */
+  switching: boolean
 }
 
 export const CountryContext = createContext<CountryContextValue | null>(null)

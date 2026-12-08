@@ -11,6 +11,16 @@ import FileDrop from './FileDrop'
 import PricingNote from '../PricingNote'
 import { showsPrices } from '../../lib/pricing'
 import { FieldLabel, IconCheck, StepHeading, fieldClass, fieldErrorClass } from './ui'
+import { useI18n } from '../../i18n/LanguageContext'
+import { useCountry } from '../../i18n/country'
+
+/** Pozivni broj zemlje — za primer u polju za telefon */
+const DIAL: Record<string, string> = {
+  rs: '+381', ba: '+387', hr: '+385', si: '+386', at: '+43', ch: '+41', de: '+49', lu: '+352',
+  gr: '+30', bg: '+359', ro: '+40', tr: '+90', hu: '+36', sk: '+421', cz: '+420', it: '+39',
+  pl: '+48', ee: '+372', lv: '+371', lt: '+370', dk: '+45', nl: '+31', be: '+32', fr: '+33',
+  es: '+34', no: '+47', fi: '+358', se: '+46',
+}
 
 export default function StepInquiry({
   state,
@@ -27,38 +37,42 @@ export default function StepInquiry({
   onGo: (step: number) => void
   showErrors: boolean
 }) {
+  const { t } = useI18n()
+  const { country } = useCountry()
   const [touched, setTouched] = useState<Record<string, boolean>>({})
   const model = getModel(state.modelId)
   const plan = getPackage(state.packageId)
 
   const errors = {
-    name: state.name.trim().length < 2 ? 'Unesite ime i prezime.' : '',
-    phone: !isPhone(state.phone) ? 'Unesite ispravan broj telefona.' : '',
-    email: !isEmail(state.email) ? 'Unesite ispravnu e-mail adresu.' : '',
-    location: state.location.trim().length < 2 ? 'Unesite lokaciju izgradnje.' : '',
-    consent: !state.consent ? 'Potrebna je vaša saglasnost.' : '',
+    name: state.name.trim().length < 2 ? t('inquiry.err.name') : '',
+    phone: !isPhone(state.phone) ? t('inquiry.err.phone') : '',
+    email: !isEmail(state.email) ? t('inquiry.err.email') : '',
+    location: state.location.trim().length < 2 ? t('inquiry.err.location') : '',
+    consent: !state.consent ? t('inquiry.err.consent') : '',
   }
   const err = (k: keyof typeof errors) => ((showErrors || touched[k]) && errors[k]) || ''
-  const blur = (k: string) => () => setTouched((t) => ({ ...t, [k]: true }))
+  const blur = (k: string) => () => setTouched((prev) => ({ ...prev, [k]: true }))
 
   const summary = [
     {
-      k: 'Model',
-      v: state.source === 'custom' ? 'Sopstveni projekat' : model?.name ?? '—',
+      k: t('summary.model'),
+      v: state.source === 'custom' ? t('summary.custom') : model?.name ?? '—',
       step: 1,
     },
-    { k: 'Kvadratura', v: `${state.area} m²`, step: 1 },
-    { k: 'Paket', v: plan ? `${plan.name.toUpperCase()}${showsPrices() ? ` · ${plan.pricePerM2}/m²` : ''}` : '—', step: 2 },
-    { k: 'Informativna cena', v: plan ? estimateLabel(state.area, plan) : '—', step: 3 },
-    ...(state.modifyModel ? [{ k: 'Izmena modela', v: state.modification.trim() || 'Da', step: 4 }] : []),
+    { k: t('summary.area'), v: `${state.area} m²`, step: 1 },
+    { k: t('summary.package'), v: plan ? `${plan.name.toUpperCase()}${showsPrices() ? ` · ${plan.pricePerM2}/m²` : ''}` : '—', step: 2 },
+    { k: t('summary.estimate'), v: plan ? estimateLabel(state.area, plan) : '—', step: 3 },
+    ...(state.modifyModel
+      ? [{ k: t('inquiry.modification'), v: state.modification.trim() || t('inquiry.yes'), step: 4 }]
+      : []),
   ]
 
   return (
     <div>
       <StepHeading
         step={5}
-        title="Pošaljite upit"
-        text="Proverite svoj izbor i ostavite kontakt. Na osnovu ovih podataka pripremamo konkretnu ponudu."
+        title={t('nav.inquiry')}
+        text={t('inquiry.text')}
       />
 
       {/* Rezime izbora */}
@@ -73,7 +87,7 @@ export default function StepInquiry({
                 onClick={() => onGo(r.step)}
                 className="shrink-0 cursor-pointer text-[11px] font-bold uppercase tracking-[0.12em] text-brand-brown/55 underline-offset-4 hover:text-brand-brown hover:underline"
               >
-                Izmeni
+                {t('inquiry.edit')}
               </button>
             </dd>
           </div>
@@ -86,7 +100,7 @@ export default function StepInquiry({
       {/* Kontakt */}
       <div className="mt-8 grid gap-5 sm:grid-cols-2">
         <div className="sm:col-span-2">
-          <FieldLabel htmlFor="cfg-name">Ime i prezime</FieldLabel>
+          <FieldLabel htmlFor="cfg-name">{t('inquiry.name')}</FieldLabel>
           <input
             id="cfg-name"
             autoComplete="name"
@@ -99,7 +113,7 @@ export default function StepInquiry({
           {err('name') && <p className="mt-1.5 text-xs font-semibold text-[#b4472f]">{err('name')}</p>}
         </div>
         <div>
-          <FieldLabel htmlFor="cfg-phone">Broj telefona</FieldLabel>
+          <FieldLabel htmlFor="cfg-phone">{t('inquiry.phone')}</FieldLabel>
           <input
             id="cfg-phone"
             type="tel"
@@ -107,14 +121,14 @@ export default function StepInquiry({
             value={state.phone}
             onChange={(e) => update({ phone: e.target.value })}
             onBlur={blur('phone')}
-            placeholder="+381 6x xxx xxxx"
+            placeholder={country.code === 'rs' ? '+381 6x xxx xxxx' : `${DIAL[country.code] ?? '+'} …`}
             aria-invalid={!!err('phone')}
             className={`${fieldClass} ${err('phone') ? fieldErrorClass : ''}`}
           />
           {err('phone') && <p className="mt-1.5 text-xs font-semibold text-[#b4472f]">{err('phone')}</p>}
         </div>
         <div>
-          <FieldLabel htmlFor="cfg-email">E-mail adresa</FieldLabel>
+          <FieldLabel htmlFor="cfg-email">{t('inquiry.email')}</FieldLabel>
           <input
             id="cfg-email"
             type="email"
@@ -128,13 +142,13 @@ export default function StepInquiry({
           {err('email') && <p className="mt-1.5 text-xs font-semibold text-[#b4472f]">{err('email')}</p>}
         </div>
         <div className="sm:col-span-2">
-          <FieldLabel htmlFor="cfg-location">Lokacija na kojoj želite da gradite</FieldLabel>
+          <FieldLabel htmlFor="cfg-location">{t('inquiry.location')}</FieldLabel>
           <input
             id="cfg-location"
             value={state.location}
             onChange={(e) => update({ location: e.target.value })}
             onBlur={blur('location')}
-            placeholder="Mesto, opština ili okvirna lokacija parcele"
+            placeholder={t('wishes.locationPlaceholder')}
             aria-invalid={!!err('location')}
             className={`${fieldClass} ${err('location') ? fieldErrorClass : ''}`}
           />
@@ -142,7 +156,7 @@ export default function StepInquiry({
         </div>
         <div className="sm:col-span-2">
           <FieldLabel htmlFor="cfg-notes" optional>
-            Dodatne želje i napomene
+            {t('inquiry.notes')}
           </FieldLabel>
           <textarea
             id="cfg-notes"
@@ -153,7 +167,7 @@ export default function StepInquiry({
           />
         </div>
         <div className="sm:col-span-2">
-          <FieldLabel optional>Fotografije, skice i projekti</FieldLabel>
+          <FieldLabel optional>{t('inquiry.files')}</FieldLabel>
           <FileDrop files={files} onChange={setFiles} compact />
         </div>
       </div>
@@ -177,8 +191,7 @@ export default function StepInquiry({
           <IconCheck className="h-3 w-3" />
         </span>
         <span className="text-sm leading-relaxed text-brand-brown/75">
-          Saglasan/saglasna sam da se moji podaci koriste isključivo radi pripreme ponude i
-          kontakta u vezi sa upitom.
+          {t('inquiry.consent')}
         </span>
       </button>
       {err('consent') && <p className="mt-1.5 text-xs font-semibold text-[#b4472f]">{err('consent')}</p>}

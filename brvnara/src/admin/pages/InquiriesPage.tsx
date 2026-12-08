@@ -16,6 +16,7 @@ import {
 import { BUCKET_INQUIRIES, supabase } from '../../lib/supabase'
 import { formatEur } from '../../lib/configurator'
 import { getCountry } from '../../data/countries'
+import { LANG_NAMES } from '../../i18n/translations'
 import Flag from '../../Components/Flag'
 import { Button, Card, ConfirmDialog, ErrorBox, PageHeader, Spinner } from '../ui'
 import { errorText, formatDate, inputClass, useToast } from '../utils'
@@ -39,6 +40,8 @@ export interface Inquiry {
   location: string | null
   /** Zemlja sa koje je upit poslat (kod, npr. 'de'); stariji upiti je nemaju */
   country?: string | null
+  /** Jezik sajta na kom je upit poslat (sr, de, en, fr) — na tom jeziku odgovorite */
+  language?: string | null
   source: 'catalog' | 'custom'
   model_id: string | null
   model_name: string | null
@@ -92,11 +95,14 @@ function choice(i: Inquiry) {
 /** „Nemačka" — za upite pre uvođenja zemalja prazno */
 const countryName = (code: string | null | undefined) => (code ? getCountry(code).names.sr : '')
 
+/** „Deutsch" — za starije upite prazno */
+const languageName = (lang: string | null | undefined) => (lang ? (LANG_NAMES as Record<string, string>)[lang] ?? lang : '')
+
 /* ---------- CSV (otvara se u Excelu) ---------- */
 
 function exportCsv(rows: Inquiry[]) {
   const head = [
-    'Datum', 'Status', 'Ime i prezime', 'Telefon', 'E-mail', 'Zemlja', 'Lokacija', 'Model', 'Kvadratura (m²)',
+    'Datum', 'Status', 'Ime i prezime', 'Telefon', 'E-mail', 'Zemlja', 'Jezik', 'Lokacija', 'Model', 'Kvadratura (m²)',
     'Paket', 'Cena po m² (€)', 'Informativna cena (€)', 'Opis projekta', 'Izmena modela', 'Dodatne želje',
     'Prilozi', 'Napomena admina',
   ]
@@ -106,7 +112,7 @@ function exportCsv(rows: Inquiry[]) {
   }
   const lines = rows.map((r) =>
     [
-      formatDate(r.created_at), STATUS[r.status].label, r.name, r.phone, r.email, countryName(r.country), r.location, r.model_name,
+      formatDate(r.created_at), STATUS[r.status].label, r.name, r.phone, r.email, countryName(r.country), languageName(r.language), r.location, r.model_name,
       r.area, r.package_name, r.price_per_m2, r.estimated_price, r.project_note,
       r.modify_model ? r.modification || 'Da' : '', r.wishes, r.attachments.length, r.admin_note,
     ]
@@ -517,6 +523,11 @@ function InquiryDetail({
               <p className="mt-3 flex items-center gap-2 text-sm font-semibold text-brand-brown">
                 <Flag code={getCountry(r.country).code} className="h-[15px] w-5" />
                 {countryName(r.country)}
+                {r.language && (
+                  <span className="rounded-full bg-brand-green/10 px-2 py-0.5 text-[11px] font-bold text-brand-green">
+                    Jezik: {languageName(r.language)}
+                  </span>
+                )}
               </p>
             )}
             {r.location && (

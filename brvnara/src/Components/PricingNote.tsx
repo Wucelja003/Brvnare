@@ -13,6 +13,7 @@ import {
 } from 'lucide-react'
 import { priceIncluded } from '../data/packages'
 import { softEase } from '../lib/motion'
+import { useI18n } from '../i18n/LanguageContext'
 
 // Ikonica za svaku stavku „U cenu je uključeno" (isti redosled kao u podacima)
 const ICONS: ComponentType<{ className?: string; strokeWidth?: number }>[] = [
@@ -26,10 +27,12 @@ const ICONS: ComponentType<{ className?: string; strokeWidth?: number }>[] = [
   KeyRound,
 ]
 
-/** „KLJUČ U RUKE" se ističe u tekstu */
+/** „KLJUČ U RUKE" se ističe u tekstu (na svakom jeziku) */
+const TURNKEY = /(KLJUČ U RUKE|SCHLÜSSELFERTIG|TURNKEY|CLÉ EN MAIN)/
+
 function emphasize(text: string, className: string) {
-  return text.split(/(KLJUČ U RUKE)/).map((part, i) =>
-    part === 'KLJUČ U RUKE' ? (
+  return text.split(TURNKEY).map((part, i) =>
+    i % 2 === 1 ? (
       <span key={i} className={className}>
         {part}
       </span>
@@ -53,6 +56,7 @@ export function ImportantNote({
   brief?: boolean
   onShowIncluded?: () => void
 }) {
+  const { t } = useI18n()
   const [first, ...rest] = priceIncluded.important
   return (
     <div
@@ -85,7 +89,7 @@ export function ImportantNote({
             dark ? 'text-brand-cream' : 'text-brand-brown'
           }`}
         >
-          Šta je uključeno u cenu ↓
+          {t('pricing.showIncluded')}
         </button>
       )}
     </div>
@@ -130,6 +134,7 @@ function IncludedGrid({ dense = false }: { dense?: boolean }) {
  * - `footnote`: jedan red ispod tabela i cena
  */
 export default function PricingNote({ variant = 'full' }: { variant?: 'full' | 'compact' | 'footnote' }) {
+  const { t } = useI18n()
   const [open, setOpen] = useState(false)
 
   if (variant === 'footnote')
@@ -156,7 +161,7 @@ export default function PricingNote({ variant = 'full' }: { variant?: 'full' | '
               aria-expanded={open}
               className="mt-2 cursor-pointer text-[11px] font-bold uppercase tracking-[0.14em] text-brand-brown underline-offset-4 hover:underline"
             >
-              {open ? 'Sakrij' : 'Pogledajte sve što je uključeno'}
+              {open ? t('pricing.hide') : t('pricing.seeAll')}
             </button>
             <AnimatePresence initial={false}>
               {open && (
@@ -184,7 +189,7 @@ export default function PricingNote({ variant = 'full' }: { variant?: 'full' | '
       <div className="mx-auto max-w-3xl text-center">
         <span className="inline-flex items-center gap-2 rounded-full bg-brand-brown px-3.5 py-1.5 text-[10px] font-bold uppercase tracking-[0.2em] text-brand-cream">
           <KeyRound className="h-3.5 w-3.5" strokeWidth={2} />
-          Ključ u ruke
+          {t('pricing.turnkey')}
         </span>
         <h2 className="mt-5 text-3xl font-bold tracking-tight text-brand-green sm:text-4xl">
           {priceIncluded.title}

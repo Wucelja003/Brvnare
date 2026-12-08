@@ -5,6 +5,8 @@ import { softEase } from '../lib/motion'
 import { packagePlans } from '../data/packages'
 import { showsPrices } from '../lib/pricing'
 import { modelCategories, type HouseModel } from '../data/houseModels'
+import { useI18n } from '../i18n/LanguageContext'
+import { numberLocale } from '../i18n/translations'
 
 const icon = {
   viewBox: '0 0 24 24',
@@ -65,6 +67,7 @@ function Spec({ Icon, value, label }: { Icon: () => ReactNode; value: string; la
 }
 
 export default function HouseModelCard({ model, index }: { model: HouseModel; index: number }) {
+  const { t } = useI18n()
   const reduce = useReducedMotion()
   const [current, setCurrent] = useState(0)
   const [dir, setDir] = useState(1)
@@ -72,7 +75,7 @@ export default function HouseModelCard({ model, index }: { model: HouseModel; in
   // Okvirna cena modela u svakom od tri paketa (kvadratura × cena po m²)
   const estimates = packagePlans.map((p) => ({
     plan: p,
-    total: (p.priceValue * model.area).toLocaleString('sr-RS'),
+    total: (p.priceValue * model.area).toLocaleString(numberLocale()),
   }))
   const count = model.images.length
 
@@ -87,7 +90,7 @@ export default function HouseModelCard({ model, index }: { model: HouseModel; in
       <header className="px-4 pb-5 pt-4 sm:px-5">
         <div className="flex items-center justify-between gap-3">
           <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-brand-brown/50">
-            Model {String(index + 1).padStart(2, '0')}
+            {t('model.number', { n: String(index + 1).padStart(2, '0') })}
           </span>
           <span className="rounded-full border border-brand-brown/25 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-brand-brown">
             {category.single}
@@ -106,7 +109,7 @@ export default function HouseModelCard({ model, index }: { model: HouseModel; in
           <motion.img
             key={model.images[current]}
             src={model.images[current]}
-            alt={`${model.name} — slika ${current + 1}`}
+            alt={t('model.imageAlt', { name: model.name, n: current + 1 })}
             loading="lazy"
             decoding="async"
             draggable={false}
@@ -135,8 +138,8 @@ export default function HouseModelCard({ model, index }: { model: HouseModel; in
         {count > 1 && (
           <>
             {[
-              { label: 'Prethodna slika', to: current - 1, side: 'left-3', path: 'M15 6l-6 6 6 6' },
-              { label: 'Sledeća slika', to: current + 1, side: 'right-3', path: 'M9 6l6 6-6 6' },
+              { label: t('model.prevImage'), to: current - 1, side: 'left-3', path: 'M15 6l-6 6 6 6' },
+              { label: t('model.nextImage'), to: current + 1, side: 'right-3', path: 'M9 6l6 6-6 6' },
             ].map((b) => (
               <button
                 key={b.label}
@@ -157,7 +160,7 @@ export default function HouseModelCard({ model, index }: { model: HouseModel; in
                 <button
                   key={src}
                   type="button"
-                  aria-label={`Slika ${i + 1}`}
+                  aria-label={t('model.image', { n: i + 1 })}
                   onClick={() => go(i)}
                   className={`h-1.5 cursor-pointer rounded-full transition-all duration-300 ${
                     i === current ? 'w-6 bg-brand-cream' : 'w-1.5 bg-brand-cream/55 hover:bg-brand-cream/80'
@@ -175,7 +178,7 @@ export default function HouseModelCard({ model, index }: { model: HouseModel; in
           <button
             key={src}
             type="button"
-            aria-label={`Prikaži sliku ${i + 1}`}
+            aria-label={t('model.showImage', { n: i + 1 })}
             onClick={() => go(i)}
             className={`aspect-[4/3] cursor-pointer overflow-hidden rounded-xl ring-2 ring-offset-2 ring-offset-[#faf6ec] transition-all duration-300 ${
               i === current ? 'ring-brand-brown' : 'opacity-60 ring-transparent hover:opacity-100'
@@ -189,15 +192,19 @@ export default function HouseModelCard({ model, index }: { model: HouseModel; in
       {/* Specifikacija i sadržaj */}
       <div className="flex flex-1 flex-col px-4 pb-4 pt-6 sm:px-5">
         <div className="grid grid-cols-4 gap-2">
-          <Spec Icon={AreaIcon} value={`${model.area} m²`} label="Površina" />
-          <Spec Icon={BedIcon} value={String(model.bedrooms)} label={model.bedrooms === 1 ? 'Soba' : 'Sobe'} />
-          <Spec Icon={BathIcon} value={String(model.bathrooms)} label="Kupatila" />
-          <Spec Icon={FloorsIcon} value={model.floors.includes('+') ? '2' : '1'} label="Nivoa" />
+          <Spec Icon={AreaIcon} value={`${model.area} m²`} label={t('model.area')} />
+          <Spec Icon={BedIcon} value={String(model.bedrooms)} label={model.bedrooms === 1 ? t('model.room') : t('model.rooms')} />
+          <Spec Icon={BathIcon} value={String(model.bathrooms)} label={model.bathrooms === 1 ? t('model.bathroom') : t('model.bathrooms')} />
+          <Spec
+            Icon={FloorsIcon}
+            value={model.floors.includes('+') ? '2' : '1'}
+            label={model.floors.includes('+') ? t('model.levels') : t('model.level')}
+          />
         </div>
 
         <div className="mt-6">
           <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-brand-brown/50">
-            Šta sve ima
+            {t('model.features')}
           </p>
           <ul className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2.5">
             {model.features.map((f) => (
@@ -211,11 +218,11 @@ export default function HouseModelCard({ model, index }: { model: HouseModel; in
           </ul>
           <dl className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-xs text-brand-brown/60">
             <div className="flex gap-1.5">
-              <dt>Raspored:</dt>
+              <dt>{t('model.layout')}</dt>
               <dd className="font-semibold text-brand-brown">{model.floors}</dd>
             </div>
             <div className="flex gap-1.5">
-              <dt>Terasa:</dt>
+              <dt>{t('model.terrace')}</dt>
               <dd className="font-semibold text-brand-brown">{model.terrace}</dd>
             </div>
           </dl>
@@ -225,13 +232,13 @@ export default function HouseModelCard({ model, index }: { model: HouseModel; in
         <div className="mt-auto border-t border-brand-brown/12 pt-5">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-brand-brown/50">
-              Informativno · za {model.area} m²
+              {t('model.estimateFor', { area: model.area })}
             </span>
             <Link
               to="/paketi#poredjenje"
               className="text-xs font-semibold text-brand-brown/70 underline-offset-4 hover:text-brand-brown hover:underline"
             >
-              Uporedite pakete →
+              {t('model.compare')}
             </Link>
           </div>
           <div className="mt-3 grid grid-cols-3 gap-2">
@@ -257,7 +264,7 @@ export default function HouseModelCard({ model, index }: { model: HouseModel; in
             to={`/konfigurator?model=${model.id}`}
             className="group/btn mt-4 flex h-12 items-center justify-center gap-2 rounded-full bg-brand-brown px-6 text-[11px] font-bold uppercase tracking-[0.14em] text-brand-cream transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#7c4e2f] hover:shadow-[0_16px_34px_-14px_rgba(107,66,38,0.9)]"
           >
-            Konfiguriši ovaj model
+            {t('model.configure')}
             <span aria-hidden="true" className="transition-transform duration-300 group-hover/btn:translate-x-1">
               →
             </span>

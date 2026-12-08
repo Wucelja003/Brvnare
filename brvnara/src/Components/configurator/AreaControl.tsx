@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { clampArea } from '../../lib/configurator'
+import { useI18n } from '../../i18n/LanguageContext'
 
 const SLIDER_MIN = 15
 const SLIDER_MAX = 250
@@ -15,6 +16,7 @@ export default function AreaControl({
   onChange: (v: number) => void
   modelArea?: number
 }) {
+  const { t } = useI18n()
   // Tekst dok se kuca (null = prikazuje se trenutna kvadratura)
   const [draft, setDraft] = useState<string | null>(null)
   const text = draft ?? String(area)
@@ -29,7 +31,7 @@ export default function AreaControl({
             htmlFor="cfg-area"
             className="text-[11px] font-bold uppercase tracking-[0.16em] text-brand-brown/70"
           >
-            Željena kvadratura
+            {t('area.label')}
           </label>
           <div className="mt-1.5 flex items-baseline gap-2">
             <input
@@ -58,7 +60,7 @@ export default function AreaControl({
             onClick={() => onChange(modelArea)}
             className="cursor-pointer rounded-full border border-brand-brown/25 px-3.5 py-1.5 text-xs font-semibold text-brand-brown transition hover:bg-brand-brown hover:text-brand-cream"
           >
-            Vrati kvadraturu modela ({modelArea} m²)
+            {t('area.reset', { area: modelArea })}
           </button>
         )}
       </div>
@@ -69,7 +71,7 @@ export default function AreaControl({
         max={SLIDER_MAX}
         value={Math.min(Math.max(area, SLIDER_MIN), SLIDER_MAX)}
         onChange={(e) => onChange(Number(e.target.value))}
-        aria-label="Kvadratura u m²"
+        aria-label={t('area.aria')}
         className="dh-range mt-5 w-full"
         style={{
           background: `linear-gradient(to right, #6b4226 ${pct}%, rgba(107,66,38,0.15) ${pct}%)`,
@@ -97,7 +99,7 @@ export default function AreaControl({
         ))}
       </div>
       <p id="cfg-area-hint" className="mt-4 text-xs leading-relaxed text-brand-brown/55">
-        Možete uneti i sopstvenu kvadraturu — cena se automatski preračunava.
+        {t('area.hint')}
       </p>
     </div>
   )

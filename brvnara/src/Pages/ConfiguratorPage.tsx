@@ -31,12 +31,14 @@ import StepWishes from '../Components/configurator/StepWishes'
 import StepInquiry from '../Components/configurator/StepInquiry'
 import Success from '../Components/configurator/Success'
 import { IconArrow, IconBack } from '../Components/configurator/ui'
+import { useI18n } from '../i18n/LanguageContext'
 
-const NEXT_LABELS = ['Dalje: izbor paketa', 'Dalje: obračun cene', 'Dalje: vaše želje', 'Dalje: slanje upita', 'Pošalji upit']
+// Tekst dugmeta „Dalje" po koraku (config.next.1–5) i napomena kada korak nije popunjen
+const nextLabelKey = (step: number) => `config.next.${step}`
 const BLOCKED_HINT: Record<number, string> = {
-  1: 'Izaberite model iz kataloga ili sopstveni projekat.',
-  2: 'Izaberite jedan od tri paketa.',
-  5: 'Popunite obavezna polja i potvrdite saglasnost.',
+  1: 'config.blocked.1',
+  2: 'config.blocked.2',
+  5: 'config.blocked.5',
 }
 
 /** Početno stanje: sačuvan nacrt + izbor iz linka (?model=javor&paket=premium&m2=70) */
@@ -58,6 +60,7 @@ function initialState(params: URLSearchParams): ConfigState {
 
 export default function ConfiguratorPage() {
   const [params] = useSearchParams()
+  const { t } = useI18n()
   const reduce = useReducedMotion()
   const lenis = useLenis()
   const panelRef = useRef<HTMLDivElement>(null)
@@ -112,8 +115,8 @@ export default function ConfiguratorPage() {
     } catch (e) {
       setError(
         e instanceof InquiryNotConfiguredError
-          ? 'Slanje upita trenutno nije dostupno. Molimo vas da nas kontaktirate telefonom ili e-poštom.'
-          : 'Slanje nije uspelo. Proverite internet vezu i pokušajte ponovo.',
+          ? t('config.notConfigured')
+          : t('config.sendFailed'),
       )
     } finally {
       setBusy(false)
@@ -161,13 +164,13 @@ export default function ConfiguratorPage() {
       {/* Zaglavlje */}
       <header className="mx-auto max-w-3xl text-center">
         <span className="text-[11px] font-semibold uppercase tracking-[0.28em] text-brand-brown">
-          Konfigurator
+          {t('config.eyebrow')}
         </span>
         <SplitHeading
           as="h1"
           immediate
-          pre="Konfigurišite"
-          highlight="svoju brvnaru"
+          pre={t('config.titlePre')}
+          highlight={t('config.titleHighlight')}
           className="mt-5 text-4xl leading-[1.05] tracking-tight text-brand-green sm:text-6xl"
         />
         <motion.p
@@ -176,8 +179,7 @@ export default function ConfiguratorPage() {
           transition={{ duration: 0.7, ease: softEase, delay: 0.4 }}
           className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-brand-brown/80"
         >
-          Izaberite model, kvadraturu i paket — cena se računa automatski. Na kraju nam pošaljite
-          upit, a mi pripremamo konkretnu ponudu.
+          {t('config.lead')}
         </motion.p>
       </header>
 
@@ -212,7 +214,7 @@ export default function ConfiguratorPage() {
 
           {(error || (showErrors && !canNext && BLOCKED_HINT[step])) && (
             <p role="alert" className="mt-6 rounded-2xl border border-[#b4472f]/30 bg-[#b4472f]/[0.06] px-4 py-3 text-sm font-semibold text-[#8f3a26]">
-              {error || BLOCKED_HINT[step]}
+              {error || t(BLOCKED_HINT[step])}
             </p>
           )}
 
@@ -224,7 +226,7 @@ export default function ConfiguratorPage() {
                 onClick={() => go(step - 1)}
                 className="flex h-12 cursor-pointer items-center gap-2 rounded-full border border-brand-brown/25 px-5 text-[11px] font-bold uppercase tracking-[0.16em] text-brand-brown transition hover:bg-brand-brown/5"
               >
-                <IconBack /> Nazad
+                <IconBack /> {t('config.back')}
               </button>
             ) : (
               <span />
@@ -240,7 +242,7 @@ export default function ConfiguratorPage() {
                   : 'bg-brand-brown/30 text-brand-cream'
               }`}
             >
-              {busy ? 'Slanje…' : NEXT_LABELS[step - 1]}
+              {busy ? t('config.sending') : t(nextLabelKey(step))}
               {!busy && <IconArrow className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />}
             </button>
           </div>
@@ -254,7 +256,7 @@ export default function ConfiguratorPage() {
             fileCount={files.length}
             onGo={go}
             onNext={next}
-            nextLabel={NEXT_LABELS[step - 1]}
+            nextLabel={t(nextLabelKey(step))}
             nextDisabled={false}
             busy={busy}
           />
@@ -268,7 +270,7 @@ export default function ConfiguratorPage() {
             <button
               type="button"
               onClick={() => go(step - 1)}
-              aria-label="Nazad"
+              aria-label={t('config.back')}
               className="grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-full bg-brand-cream/10"
             >
               <IconBack />
@@ -277,7 +279,7 @@ export default function ConfiguratorPage() {
           <div className="min-w-0 flex-1">
             <div className="truncate text-[10px] font-bold uppercase tracking-[0.18em] text-brand-cream/55">
               {state.area} m² · {plan.name}
-              {!state.packageId && ' (od)'}
+              {!state.packageId && ` (${t('about.from')})`}
             </div>
             <div className="font-serif text-xl font-bold leading-tight">
               {showsPrices() ? <AnimatedPrice value={priceFor(state.area, plan)} /> : onRequestLabel(true)}
@@ -291,7 +293,7 @@ export default function ConfiguratorPage() {
               canNext ? 'bg-brand-cream text-brand-brown' : 'bg-brand-cream/30 text-brand-cream'
             }`}
           >
-            {busy ? 'Slanje…' : step === STEPS.length ? 'Pošalji' : 'Dalje'}
+            {busy ? t('config.sending') : step === STEPS.length ? t('config.send') : t('config.next')}
             {!busy && <IconArrow className="h-4 w-4" />}
           </button>
         </div>

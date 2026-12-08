@@ -9,6 +9,7 @@ import AnimatedPrice from './AnimatedPrice'
 import AreaControl from './AreaControl'
 import PricingNote from '../PricingNote'
 import { FieldLabel, StepHeading, fieldClass } from './ui'
+import { useI18n } from '../../i18n/LanguageContext'
 
 // Ikonice za napomene: šta je uključeno · temeljna ploča · rok · plaćanje
 const NOTE_ICONS = [Check, TriangleAlert, CalendarClock, Wallet]
@@ -20,6 +21,7 @@ export default function StepPrice({
   state: ConfigState
   update: (patch: Partial<ConfigState>) => void
 }) {
+  const { t } = useI18n()
   const reduce = useReducedMotion()
   const plan = getPackage(state.packageId) ?? packagePlans[0]
   const model = getModel(state.modelId)
@@ -32,8 +34,8 @@ export default function StepPrice({
     <div>
       <StepHeading
         step={3}
-        title="Automatski obračun cene"
-        text="Cena se računa prema kvadraturi i izabranom paketu i menja se odmah kada promenite model, kvadraturu ili paket."
+        title={t('stepPrice.title')}
+        text={t('stepPrice.text')}
       />
 
       {/* Glavni obračun */}
@@ -43,8 +45,12 @@ export default function StepPrice({
           className="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full bg-[radial-gradient(circle,rgba(240,230,210,0.18),transparent_65%)]"
         />
         <span className="text-[10px] font-bold uppercase tracking-[0.22em] text-brand-cream/55">
-          {state.source === 'custom' ? 'Sopstveni projekat' : model ? `Model ${model.name}` : 'Vaša brvnara'}{' '}
-          · paket {plan.name.toUpperCase()}
+          {state.source === 'custom'
+            ? t('summary.custom')
+            : model
+              ? t('model.number', { n: model.name })
+              : t('summary.title')}{' '}
+          · {t('stepPrice.package', { name: plan.name.toUpperCase() })}
         </span>
         {priced ? (
           <>
@@ -92,13 +98,13 @@ export default function StepPrice({
         {/* Primer obračuna za 70 m² */}
         <div className="rounded-[26px] border border-brand-brown/12 bg-white/45 p-5 sm:p-6">
           <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-brand-brown/60">
-            Primer obračuna za brvnaru od {configuratorPricing.exampleArea} m²
+            {t('stepPrice.example', { area: configuratorPricing.exampleArea })}
           </p>
           <table className="mt-4 w-full text-left">
             <thead>
               <tr className="border-b border-brand-brown/15 text-[10px] font-bold uppercase tracking-[0.16em] text-brand-brown/55">
-                <th className="pb-2 font-bold">Paket</th>
-                <th className="pb-2 text-right font-bold">Cena</th>
+                <th className="pb-2 font-bold">{t('summary.package')}</th>
+                <th className="pb-2 text-right font-bold">{t('stepPrice.price')}</th>
               </tr>
             </thead>
             <tbody>
@@ -125,7 +131,7 @@ export default function StepPrice({
               onClick={() => update({ area: configuratorPricing.exampleArea })}
               className="mt-3 cursor-pointer text-[11px] font-bold uppercase tracking-[0.14em] text-brand-brown underline-offset-4 hover:underline"
             >
-              Izračunaj za {configuratorPricing.exampleArea} m²
+              {t('stepPrice.calcFor', { area: configuratorPricing.exampleArea })}
             </button>
           )}
         </div>
@@ -133,7 +139,7 @@ export default function StepPrice({
         {/* Sva tri paketa za istu kvadraturu */}
         <div className="rounded-[26px] border border-brand-brown/12 bg-[#faf6ec]/80 p-5 sm:p-6">
           <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-brand-brown/60">
-            Brvnara od {state.area} m² u sva tri paketa
+            {t('stepPrice.allThree', { area: state.area })}
           </p>
           <ul className="mt-4 space-y-3">
             {packagePlans.map((p) => {
@@ -184,7 +190,7 @@ export default function StepPrice({
       {/* Promena izbora na licu mesta */}
       <div className="mt-6 grid gap-5 lg:grid-cols-[1fr_1.2fr]">
         <div className="rounded-[26px] border border-brand-brown/12 bg-white/40 p-5 sm:p-6">
-          <FieldLabel htmlFor="cfg-model-switch">Model</FieldLabel>
+          <FieldLabel htmlFor="cfg-model-switch">{t('summary.model')}</FieldLabel>
           <select
             id="cfg-model-switch"
             value={state.source === 'custom' ? 'custom' : (state.modelId ?? '')}
@@ -198,17 +204,17 @@ export default function StepPrice({
             }}
             className={`${fieldClass} cursor-pointer`}
           >
-            {!state.modelId && state.source !== 'custom' && <option value="">Izaberite model</option>}
+            {!state.modelId && state.source !== 'custom' && <option value="">{t('summary.chooseModel')}</option>}
             {houseModels.map((m) => (
               <option key={m.id} value={m.id}>
                 {m.name} — {m.area} m²
               </option>
             ))}
-            <option value="custom">Sopstveni projekat</option>
+            <option value="custom">{t('summary.custom')}</option>
           </select>
 
           <div className="mt-5">
-            <FieldLabel>Paket</FieldLabel>
+            <FieldLabel>{t('summary.package')}</FieldLabel>
           </div>
           <div className="grid grid-cols-3 gap-1 rounded-full border border-brand-brown/15 bg-white/50 p-1">
             {packagePlans.map((p) => (

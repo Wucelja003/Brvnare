@@ -14,12 +14,13 @@ import FileDrop from './FileDrop'
 import Modal from './Modal'
 import ModelDetails from './ModelDetails'
 import { FieldLabel, IconCheck, IconHouse, IconPencil, StepHeading, fieldClass } from './ui'
+import { useI18n } from '../../i18n/LanguageContext'
 
 const AREA_FILTERS = [
-  { id: 'sve', label: 'Svi modeli', test: () => true },
-  { id: 'malo', label: 'Do 40 m²', test: (m: HouseModel) => m.area <= 40 },
-  { id: 'srednje', label: '40 – 90 m²', test: (m: HouseModel) => m.area > 40 && m.area <= 90 },
-  { id: 'veliko', label: 'Preko 90 m²', test: (m: HouseModel) => m.area > 90 },
+  { id: 'sve', label: 'models.all', test: () => true },
+  { id: 'malo', label: 'stepModel.upTo40', test: (m: HouseModel) => m.area <= 40 },
+  { id: 'srednje', label: 'stepModel.40to90', test: (m: HouseModel) => m.area > 40 && m.area <= 90 },
+  { id: 'veliko', label: 'stepModel.over90', test: (m: HouseModel) => m.area > 90 },
 ]
 
 export default function StepModel({
@@ -33,6 +34,7 @@ export default function StepModel({
   files: File[]
   setFiles: (f: File[]) => void
 }) {
+  const { t } = useI18n()
   const reduce = useReducedMotion()
   const [filter, setFilter] = useState('sve')
   const [details, setDetails] = useState<HouseModel | null>(null)
@@ -48,15 +50,15 @@ export default function StepModel({
     <div>
       <StepHeading
         step={1}
-        title="Izaberite model brvnare"
-        text="Izaberite jedan od modela iz kataloga ili nam pošaljite svoj projekat, skicu ili fotografiju. Kvadraturu možete prilagoditi svojim željama."
+        title={t('stepModel.title')}
+        text={t('stepModel.text')}
       />
 
       {/* Izvor: katalog ili sopstveni projekat */}
       <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
         {[
-          { id: 'catalog' as Source, title: 'Model iz kataloga', text: 'Izaberite jedan od ponuđenih modela', Icon: IconHouse },
-          { id: 'custom' as Source, title: 'Sopstveni projekat', text: 'Projekat, skica, fotografija ili ideja', Icon: IconPencil },
+          { id: 'catalog' as Source, title: t('stepModel.catalog'), text: t('stepModel.catalogText'), Icon: IconHouse },
+          { id: 'custom' as Source, title: t('summary.custom'), text: t('stepModel.customText'), Icon: IconPencil },
         ].map(({ id, title, text, Icon }) => {
           const active = state.source === id
           return (
@@ -101,7 +103,7 @@ export default function StepModel({
             {/* Izbor prema kvadraturi */}
             <div className="mt-8 flex flex-wrap items-center gap-2">
               <span className="mr-1 text-[11px] font-bold uppercase tracking-[0.16em] text-brand-brown/60">
-                Prema kvadraturi:
+                {t('stepModel.byArea')}
               </span>
               {AREA_FILTERS.map((f) => (
                 <button
@@ -119,7 +121,7 @@ export default function StepModel({
                       className="absolute inset-0 rounded-full bg-brand-brown"
                     />
                   )}
-                  <span className="relative">{f.label}</span>
+                  <span className="relative">{t(f.label)}</span>
                 </button>
               ))}
             </div>
@@ -176,15 +178,15 @@ export default function StepModel({
                             <div className="flex items-baseline justify-between gap-3">
                               <h3 className="text-2xl text-brand-green">{m.name}</h3>
                               <span className="text-[11px] font-semibold text-brand-brown/60">
-                                {m.bedrooms} {m.bedrooms === 1 ? 'soba' : 'sobe'} · {m.bathrooms}{' '}
-                                {m.bathrooms === 1 ? 'kupatilo' : 'kupatila'}
+                                {m.bedrooms} {t(m.bedrooms === 1 ? 'stepModel.room.one' : 'stepModel.room.other')} ·{' '}
+                                {m.bathrooms} {t(m.bathrooms === 1 ? 'stepModel.bath.one' : 'stepModel.bath.other')}
                               </span>
                             </div>
                             <p className="mt-1 text-sm text-brand-brown/65">{m.tagline}</p>
                             <div className="mt-3 flex items-end justify-between gap-3 border-t border-brand-brown/10 pt-3">
                               <div>
                                 <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-brand-brown/50">
-                                  Informativno · {priceRef.name}
+                                  {t('stepModel.estimate', { name: priceRef.name })}
                                 </div>
                                 <div className="mt-0.5 font-serif text-xl font-bold text-brand-brown">
                                   {estimateLabel(m.area, priceRef)}
@@ -198,7 +200,7 @@ export default function StepModel({
                           onClick={() => setDetails(m)}
                           className="absolute bottom-4 right-4 cursor-pointer rounded-full border border-brand-brown/25 bg-[#faf6ec] px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-brand-brown transition hover:bg-brand-brown hover:text-brand-cream"
                         >
-                          Detalji
+                          {t('stepModel.details')}
                         </button>
                       </div>
                     </motion.li>
@@ -225,19 +227,19 @@ export default function StepModel({
             className="mt-8 space-y-6"
           >
             <div>
-              <FieldLabel optional>Vaš projekat, skica ili fotografija</FieldLabel>
+              <FieldLabel optional>{t('stepModel.projectFiles')}</FieldLabel>
               <FileDrop files={files} onChange={setFiles} />
             </div>
             <div>
               <FieldLabel htmlFor="cfg-project" optional>
-                Kratak opis projekta
+                {t('stepModel.projectNote')}
               </FieldLabel>
               <textarea
                 id="cfg-project"
                 rows={4}
                 value={state.projectNote}
                 onChange={(e) => update({ projectNote: e.target.value })}
-                placeholder="Npr. kuća na sprat, 3 spavaće sobe, velika terasa prema jugu…"
+                placeholder={t('stepModel.projectPlaceholder')}
                 className={`${fieldClass} resize-y`}
               />
             </div>
@@ -249,12 +251,12 @@ export default function StepModel({
       <Modal
         open={!!details}
         onClose={() => setDetails(null)}
-        eyebrow="Model iz kataloga"
+        eyebrow={t('stepModel.catalog')}
         title={details?.name ?? ''}
         footer={
           details && (
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <span className="text-sm text-brand-brown/65">Kvadraturu možete prilagoditi u sledećem delu.</span>
+              <span className="text-sm text-brand-brown/65">{t('stepModel.areaLater')}</span>
               <button
                 type="button"
                 onClick={() => {
@@ -263,7 +265,7 @@ export default function StepModel({
                 }}
                 className="flex h-12 cursor-pointer items-center gap-2 rounded-full bg-brand-brown px-6 text-[11px] font-bold uppercase tracking-[0.16em] text-brand-cream transition hover:bg-[#7c4e2f]"
               >
-                Izaberi model {details.name}
+                {t('stepModel.choose', { name: details.name })}
               </button>
             </div>
           )

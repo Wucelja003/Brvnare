@@ -473,7 +473,7 @@ export default function Header() {
             <Link
               to="/"
               onClick={() => setOpen(false)}
-              aria-label="Dream of Home — početna"
+              aria-label={t('nav.homeAria')}
               className="group relative flex h-10 items-center gap-2.5 rounded-xl px-2.5 transition-colors hover:bg-brand-brown/[0.06]"
             >
               <span

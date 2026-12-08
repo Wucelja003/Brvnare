@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type DragEvent } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { softEase } from '../../lib/motion'
 import { IconClose, IconDoc, IconUpload } from './ui'
+import { useI18n } from '../../i18n/LanguageContext'
 
 const MAX_FILES = 10
 const MAX_SIZE = 15 * 1024 * 1024 // 15 MB
@@ -15,13 +16,14 @@ export default function FileDrop({
   files,
   onChange,
   compact = false,
-  hint = 'Fotografije, skice, PDF ili projektna dokumentacija',
+  hint,
 }: {
   files: File[]
   onChange: (files: File[]) => void
   compact?: boolean
   hint?: string
 }) {
+  const { t } = useI18n()
   const inputRef = useRef<HTMLInputElement>(null)
   const [over, setOver] = useState(false)
   const [error, setError] = useState('')
@@ -43,9 +45,9 @@ export default function FileDrop({
     const next = [...files, ...ok].slice(0, MAX_FILES)
     setError(
       tooBig.length
-        ? `Fajl je prevelik (najviše 15 MB): ${tooBig.map((f) => f.name).join(', ')}`
+        ? t('files.tooBig', { names: tooBig.map((f) => f.name).join(', ') })
         : files.length + ok.length > MAX_FILES
-          ? `Možete priložiti najviše ${MAX_FILES} fajlova.`
+          ? t('files.tooMany', { max: MAX_FILES })
           : '',
     )
     onChange(next)
@@ -80,10 +82,11 @@ export default function FileDrop({
           <IconUpload />
         </span>
         <span className="text-sm font-semibold text-brand-brown">
-          Prevucite fajlove ovde ili <span className="underline underline-offset-4">izaberite sa uređaja</span>
+          {t('files.drop')}{' '}
+          <span className="underline underline-offset-4">{t('files.browse')}</span>
         </span>
         <span className="text-xs text-brand-brown/55">
-          {hint} · do {MAX_FILES} fajlova, najviše 15 MB po fajlu
+          {hint ?? t('files.hint')} · {t('files.limits', { max: MAX_FILES })}
         </span>
       </button>
       <input
@@ -126,7 +129,7 @@ export default function FileDrop({
                 </span>
                 <button
                   type="button"
-                  aria-label={`Ukloni ${f.name}`}
+                  aria-label={t('files.remove', { name: f.name })}
                   onClick={() => onChange(files.filter((_, j) => j !== i))}
                   className="grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-full text-brand-brown/60 transition hover:bg-brand-brown hover:text-brand-cream"
                 >

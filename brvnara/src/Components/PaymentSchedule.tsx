@@ -3,6 +3,8 @@ import { FileSignature, House, KeyRound, Wallet } from 'lucide-react'
 import { paymentSchedule } from '../data/packages'
 import { softEase } from '../lib/motion'
 import CountUp from './fx/CountUp'
+import { useI18n } from '../i18n/LanguageContext'
+import { percent } from '../i18n/translations'
 
 const ICONS = [FileSignature, House, KeyRound]
 // Tri nijanse braon — od najtamnije (avans) ka najsvetlijoj
@@ -10,6 +12,7 @@ const SHADES = ['bg-brand-brown', 'bg-[#8d5f3b]', 'bg-[#b78d62]']
 
 /** Dinamika plaćanja: 50% + 20% + 30% — grafički, kroz tri jasno odvojena koraka */
 export default function PaymentSchedule() {
+  const { t } = useI18n()
   const reduce = useReducedMotion()
   const { steps } = paymentSchedule
 
@@ -19,15 +22,15 @@ export default function PaymentSchedule() {
         <div>
           <span className="inline-flex items-center gap-2 rounded-full bg-brand-brown px-3.5 py-1.5 text-[10px] font-bold uppercase tracking-[0.2em] text-brand-cream">
             <Wallet className="h-3.5 w-3.5" strokeWidth={2} />
-            50% + 20% + 30%
+            {steps.map((s) => percent(s.percent)).join(' + ')}
           </span>
-          <h3 className="mt-4 text-2xl tracking-tight text-brand-green sm:text-3xl">Dinamika plaćanja</h3>
+          <h3 className="mt-4 text-2xl tracking-tight text-brand-green sm:text-3xl">{t('payment.title')}</h3>
         </div>
         <div className="flex items-baseline gap-2 rounded-2xl border border-brand-brown/15 bg-white/50 px-4 py-2.5">
           <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-brand-brown/60">
             {paymentSchedule.totalLabel}
           </span>
-          <span className="font-serif text-2xl font-bold text-brand-brown">100%</span>
+          <span className="font-serif text-2xl font-bold text-brand-brown">{percent(100)}</span>
         </div>
       </div>
 
@@ -61,7 +64,7 @@ export default function PaymentSchedule() {
             >
               <div className="flex items-start justify-between gap-3">
                 <span className="font-serif text-5xl font-bold leading-none text-brand-brown sm:text-6xl">
-                  <CountUp to={s.percent} />%
+                  <CountUp to={s.percent} />{percent('')}
                 </span>
                 <span className="relative grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-brand-brown text-brand-cream">
                   <Icon className="h-5 w-5" strokeWidth={1.8} />

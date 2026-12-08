@@ -2,6 +2,7 @@ import { motion, useReducedMotion } from 'motion/react'
 import { STEPS } from '../../lib/configurator'
 import { softEase } from '../../lib/motion'
 import { IconCheck } from './ui'
+import { useI18n } from '../../i18n/LanguageContext'
 
 /** Napredak kroz 5 koraka — završeni koraci su klikabilni */
 export default function Stepper({
@@ -13,11 +14,12 @@ export default function Stepper({
   maxReached: number
   onGo: (s: number) => void
 }) {
+  const { t } = useI18n()
   const reduce = useReducedMotion()
   const progress = (step - 1) / (STEPS.length - 1)
 
   return (
-    <nav aria-label="Koraci konfiguratora" className="relative">
+    <nav aria-label={t('config.stepsAria')} className="relative">
       {/* Linija napretka iza krugova */}
       <div className="absolute left-[10%] right-[10%] top-[22px] h-[2px] rounded-full bg-brand-brown/15">
         <motion.div
@@ -40,7 +42,7 @@ export default function Stepper({
                 disabled={!reachable}
                 onClick={() => onGo(s.id)}
                 aria-current={current ? 'step' : undefined}
-                aria-label={`Korak ${s.id}: ${s.title}`}
+                aria-label={t('config.stepAria', { n: s.id, title: t(`config.step${s.id}.title`) })}
                 className={`relative grid h-11 w-11 place-items-center rounded-full border-2 font-serif text-sm font-bold transition-all duration-300 ${
                   current
                     ? 'scale-110 border-brand-brown bg-brand-brown text-brand-cream shadow-[0_0_0_6px_rgba(107,66,38,0.12)]'
@@ -58,7 +60,7 @@ export default function Stepper({
                   current ? 'text-brand-brown' : 'text-brand-brown/45'
                 }`}
               >
-                {s.label}
+                {t(`config.step${s.id}.label`)}
               </span>
             </li>
           )

@@ -3,15 +3,13 @@ import { Link } from 'react-router-dom'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { ArrowUpRight, ChevronDown, Languages, Search, Wallet } from 'lucide-react'
 import { sortedCountries, type Country } from '../data/countries'
-import type { Lang } from '../i18n/translations'
+import { LANG_NAMES } from '../i18n/translations'
 import { useI18n } from '../i18n/LanguageContext'
 import { useCountry } from '../i18n/country'
 import Flag from './Flag'
 import { hasPrices } from '../lib/pricing'
 
 const ease = [0.22, 1, 0.36, 1] as const
-
-const LANG_NAMES: Record<Lang, string> = { sr: 'Srpski', en: 'English', de: 'Deutsch' }
 
 /** „Češka" → „ceska" (pretraga bez kvačica i velikih slova) */
 const plain = (s: string) =>
@@ -22,7 +20,7 @@ const plain = (s: string) =>
     .replace(/[̀-ͯ]/g, '')
 
 const matches = (c: Country, q: string) =>
-  !q || [c.names.sr, c.names.en, c.names.de, c.language, c.code].some((v) => plain(v).includes(q))
+  !q || [...Object.values(c.names), c.language, c.code].some((v) => plain(v).includes(q))
 
 /**
  * Izbor zemlje u zaglavlju (umesto izbora jezika).
@@ -31,7 +29,7 @@ const matches = (c: Country, q: string) =>
  */
 export default function CountryPicker() {
   const { t, lang } = useI18n()
-  const { country, setCountry } = useCountry()
+  const { country, locale, setCountry, setLanguage } = useCountry()
   const priced = hasPrices(country.code)
   const reduce = useReducedMotion()
   const [open, setOpen] = useState(false)
@@ -185,9 +183,33 @@ export default function CountryPicker() {
                     <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-brand-cream/10">
                       <Languages className="h-4 w-4" />
                     </span>
-                    <div className="min-w-0 text-sm leading-snug">
+                    <div className="min-w-0 flex-1 text-sm leading-snug">
                       <span className="block text-[11px] text-brand-cream/55">{t('country.language')}</span>
-                      <span className="font-semibold">{LANG_NAMES[country.siteLang]}</span>
+                      {country.langs.length > 1 ? (
+                        // Zemlja sa više jezika (Švajcarska: nemački ili francuski)
+                        <span role="radiogroup" aria-label={t('country.language')} className="mt-1 inline-flex gap-1 rounded-xl bg-brand-cream/[0.08] p-1">
+                          {country.langs.map((l) => {
+                            const on = l === locale.lang
+                            return (
+                              <button
+                                key={l}
+                                type="button"
+                                role="radio"
+                                aria-checked={on}
+                                lang={l}
+                                onClick={() => setLanguage(l)}
+                                className={`h-8 cursor-pointer rounded-lg px-3 text-[13px] font-semibold transition-colors duration-200 ${
+                                  on ? 'bg-brand-cream text-brand-brown' : 'text-brand-cream/75 hover:bg-brand-cream/10'
+                                }`}
+                              >
+                                {LANG_NAMES[l]}
+                              </button>
+                            )
+                          })}
+                        </span>
+                      ) : (
+                        <span className="font-semibold">{LANG_NAMES[locale.lang]}</span>
+                      )}
                       {!country.translated && (
                         <span className="text-brand-cream/60">
                           {' '}
@@ -196,11 +218,12 @@ export default function CountryPicker() {
                       )}
                     </div>
                   </div>
-                  <div className="flex items-center gap-3">
+                  {/* Duži tekst (npr. nemački) — dugme prelazi u novi red */}
+                  <div className="flex flex-wrap items-center gap-3">
                     <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-brand-cream/10">
                       <Wallet className="h-4 w-4" />
                     </span>
-                    <div className="min-w-0 flex-1 text-sm leading-snug">
+                    <div className="min-w-[12rem] flex-1 text-sm leading-snug">
                       <span className="block text-[11px] text-brand-cream/55">{t('country.prices')}</span>
                       <span className="font-semibold">
                         {!priced ? t('country.pricesSoon') : country.code === 'rs' ? t('country.pricesBase') : t('country.pricesLocal')}
@@ -210,7 +233,7 @@ export default function CountryPicker() {
                       <Link
                         to="/konfigurator"
                         onClick={() => setOpen(false)}
-                        className="group/go flex h-10 shrink-0 items-center gap-1.5 rounded-xl bg-brand-cream px-3 text-[11px] font-bold uppercase tracking-[0.12em] text-brand-brown transition-transform duration-300 hover:-translate-y-0.5"
+                        className="group/go ml-auto flex h-10 shrink-0 items-center gap-1.5 rounded-xl bg-brand-cream px-3 text-[11px] font-bold uppercase tracking-[0.12em] text-brand-brown transition-transform duration-300 hover:-translate-y-0.5"
                       >
                         {t('nav.inquiry')}
                         <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover/go:-translate-y-0.5 group-hover/go:translate-x-0.5" />

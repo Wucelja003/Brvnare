@@ -1,8 +1,9 @@
 import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
-import { countries, type Country } from '../data/countries'
+import { countries } from '../data/countries'
 import { useCountry } from './country'
 import { useI18n } from './LanguageContext'
+import { basenameFor, SERBIA, type Locale } from './locale'
 
 function setMeta(name: string, content: string) {
   let el = document.head.querySelector<HTMLMetaElement>(`meta[name="${name}"]`)
@@ -15,12 +16,12 @@ function setMeta(name: string, content: string) {
 }
 
 /**
- * Naslov, opis i veze ka verzijama za druge zemlje (hreflang), da Google
- * zna da je /at nemački za Austriju, /de nemački za Nemačku itd.
+ * Naslov, opis i veze ka verzijama za druge zemlje i jezike (hreflang), da
+ * Google zna da je /at nemački za Austriju, /ch-fr francuski za Švajcarsku itd.
  */
 export default function SeoLinks() {
   const { pathname } = useLocation()
-  const { country } = useCountry()
+  const { locale } = useCountry()
   const { t, lang } = useI18n()
   const title = t('meta.title')
   const description = t('meta.description')
@@ -31,7 +32,10 @@ export default function SeoLinks() {
 
     const origin = window.location.origin
     const inner = pathname === '/' ? '' : pathname
-    const href = (c: Country) => (c.code === 'rs' ? `${origin}${inner || '/'}` : `${origin}/${c.code}${inner}`)
+    const href = (l: Locale) => {
+      const base = basenameFor(l)
+      return base ? `${origin}${base}${inner}` : `${origin}${inner || '/'}`
+    }
 
     document.head.querySelectorAll('link[data-seo]').forEach((el) => el.remove())
     const add = (rel: string, url: string, hreflang?: string) => {
@@ -42,10 +46,12 @@ export default function SeoLinks() {
       link.dataset.seo = ''
       document.head.append(link)
     }
-    add('canonical', href(country))
-    for (const c of countries) add('alternate', href(c), `${c.siteLang}-${c.code.toUpperCase()}`)
-    add('alternate', href(countries[0]), 'x-default')
-  }, [pathname, country, lang, title, description])
+    add('canonical', href(locale))
+    for (const c of countries) {
+      for (const l of c.langs) add('alternate', href({ code: c.code, lang: l }), `${l}-${c.code.toUpperCase()}`)
+    }
+    add('alternate', href(SERBIA), 'x-default')
+  }, [pathname, locale, lang, title, description])
 
   return null
 }

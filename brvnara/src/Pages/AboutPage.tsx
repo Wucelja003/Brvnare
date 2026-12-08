@@ -3,6 +3,7 @@ import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
 import { useRef } from 'react'
 import { ArrowRight, ArrowUpRight, CalendarClock, Footprints, KeyRound, Layers, Wallet } from 'lucide-react'
 import { useI18n } from '../i18n/LanguageContext'
+import { percent } from '../i18n/translations'
 import { useCountry } from '../i18n/country'
 import { softEase } from '../lib/motion'
 import { packagePlans, priceIncluded } from '../data/packages'
@@ -11,6 +12,7 @@ import { sortedCountries } from '../data/countries'
 import Flag from '../Components/Flag'
 import CountUp from '../Components/fx/CountUp'
 import ClosingCta from '../Components/ClosingCta'
+import { rich } from '../i18n/rich'
 
 /**
  * O nama — ko smo i kako radimo. Sav tekst je iz materijala klijenta
@@ -35,12 +37,12 @@ export default function AboutPage() {
   const fromPrice = packagePlans[0]
 
   const facts = [
-    { Icon: CalendarClock, value: 90, suffix: '', label: 'kalendarskih dana', text: 'rok izrade od ugovora i avansa' },
+    { Icon: CalendarClock, value: 90, suffix: '', label: t('intro.days.unit'), text: t('about.fact.days') },
     showsPrices()
-      ? { Icon: Layers, value: fromPrice.priceValue, suffix: ' €', label: 'po m² — od', text: 'tri paketa: STANDARD, PREMIUM, LUX' }
-      : { Icon: Layers, value: 3, suffix: '', label: 'paketa opreme', text: 'STANDARD, PREMIUM, LUX' },
-    { Icon: Footprints, value: 5, suffix: '', label: 'koraka', text: 'od prvog dogovora do ključeva' },
-    { Icon: Wallet, value: 3, suffix: '', label: 'faze plaćanja', text: '50% + 20% + 30%' },
+      ? { Icon: Layers, value: fromPrice.priceValue, suffix: ' €', label: t('about.fact.perM2'), text: t('about.fact.threePackages') }
+      : { Icon: Layers, value: 3, suffix: '', label: t('about.fact.packages'), text: 'STANDARD, PREMIUM, LUX' },
+    { Icon: Footprints, value: 5, suffix: '', label: t('about.fact.steps'), text: t('about.fact.stepsText') },
+    { Icon: Wallet, value: 3, suffix: '', label: t('about.fact.payments'), text: [50, 20, 30].map((n) => percent(n)).join(' + ') },
   ]
 
   const steps = [1, 2, 3, 4, 5].map((n) => ({
@@ -65,8 +67,11 @@ export default function AboutPage() {
               Dream <span className="font-normal italic text-brand-brown">of Home</span>
             </motion.h1>
             <motion.p {...reveal(0.15)} className="mt-7 max-w-xl text-lg leading-relaxed text-brand-brown sm:text-xl">
-              U saradnji sa firmom <strong className="font-semibold">Jela Komerc</strong> gradimo brvnare i drvene kuće
-              po sistemu <strong className="font-semibold">ključ u ruke</strong> — od izbora modela do predaje ključeva.
+              {rich(t('about.lead'), (part, key) => (
+                <strong key={key} className="font-semibold">
+                  {part}
+                </strong>
+              ))}
             </motion.p>
             <motion.div {...reveal(0.25)} className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-4">
               <Link
@@ -94,20 +99,20 @@ export default function AboutPage() {
             <div className="relative aspect-[4/5] overflow-hidden rounded-[32px] bg-[#2a1a0f] shadow-[0_44px_90px_-44px_rgba(53,40,25,0.85)]">
               <motion.img
                 src="/brvnara_photo/Photo_2.jpg"
-                alt="Brvnara sa kamenim prizemljem i terasom"
+                alt={t('about.photoAlt')}
                 style={reduce ? undefined : { y: photoY }}
                 className="absolute inset-x-0 -top-[6%] h-[112%] w-full object-cover object-[55%_50%]"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#1d120a]/55 via-transparent to-transparent" />
               <span className="absolute bottom-5 left-5 rounded-full border border-white/25 bg-black/25 px-3.5 py-1.5 text-[10px] font-bold uppercase tracking-[0.2em] text-brand-cream backdrop-blur-md">
-                Ključ u ruke
+                {t('pricing.turnkey')}
               </span>
             </div>
             <motion.div
               style={reduce ? undefined : { y: insetY }}
               className="absolute -bottom-2 -left-4 w-[44%] overflow-hidden rounded-[24px] border-[6px] border-[#f4ebda] shadow-[0_30px_60px_-26px_rgba(53,40,25,0.75)] sm:-left-10 lg:-bottom-8"
             >
-              <img src="/brvnara_photo/Ent_6.jpg" alt="Dnevni boravak sa kaminom" className="aspect-[3/4] w-full object-cover" />
+              <img src="/brvnara_photo/Ent_6.jpg" alt={t('about.insetAlt')} className="aspect-[3/4] w-full object-cover" />
             </motion.div>
           </motion.div>
         </div>
@@ -131,12 +136,12 @@ export default function AboutPage() {
               </span>
               <div className="mt-8">
                 <p className="font-serif text-4xl font-bold leading-none sm:text-5xl">
-                  {i === 1 && <span className="mr-1 text-base font-semibold opacity-70">od</span>}
+                  {i === 1 && <span className="mr-1 text-base font-semibold opacity-70">{t('about.from')}</span>}
                   <CountUp to={f.value} />
                   {f.suffix}
                 </p>
                 <p className={`mt-2 text-[11px] font-bold uppercase tracking-[0.16em] ${i === 0 ? 'text-brand-cream/70' : 'text-brand-brown/60'}`}>
-                  {i === 1 ? 'po m²' : f.label}
+                  {f.label}
                 </p>
                 <p className={`mt-1.5 text-sm leading-snug ${i === 0 ? 'text-brand-cream/65' : 'text-brand-brown/70'}`}>{f.text}</p>
               </div>
@@ -149,21 +154,25 @@ export default function AboutPage() {
       <section className="px-5 py-20 sm:px-8 sm:py-28">
         <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-20">
           <motion.div {...reveal()}>
-            <span className="text-[11px] font-semibold uppercase tracking-[0.28em] text-brand-brown">Šta radimo</span>
+            <span className="text-[11px] font-semibold uppercase tracking-[0.28em] text-brand-brown">{t('about.whatEyebrow')}</span>
             <h2 className="mt-5 text-4xl font-bold leading-[1.05] tracking-tight text-brand-green sm:text-5xl">
-              Brvnare po meri, <span className="font-normal italic text-brand-brown">ključ u ruke</span>
+              {rich(t('about.whatTitle'), (part, key) => (
+                <span key={key} className="font-normal italic text-brand-brown">
+                  {part}
+                </span>
+              ))}
             </h2>
           </motion.div>
           <div className="space-y-5 text-lg leading-relaxed text-brand-brown/85">
             <motion.p {...reveal(0.05)}>
-              Možete izabrati model iz našeg kataloga ili nam dostaviti sopstveni projekat, skicu, fotografiju ili
-              idejno rešenje brvnare koju želite da izgradimo.
+              {t('about.whatText')}
             </motion.p>
             <motion.p {...reveal(0.1)}>
-              Svaka kuća se gradi u jednom od tri paketa opreme — <strong className="font-semibold text-brand-brown">STANDARD</strong>,{' '}
-              <strong className="font-semibold text-brand-brown">PREMIUM</strong> ili{' '}
-              <strong className="font-semibold text-brand-brown">LUX</strong> — koji se kombinuju sa bilo kojim modelom i
-              kvadraturom.
+              {rich(t('about.whatPackages'), (part, key) => (
+                <strong key={key} className="font-semibold text-brand-brown">
+                  {part}
+                </strong>
+              ))}
             </motion.p>
             <motion.div {...reveal(0.15)} className="rounded-[24px] border border-brand-brown/12 bg-[#faf6ec]/85 p-5 backdrop-blur-sm sm:p-6">
               <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-brand-brown/60">
@@ -189,9 +198,13 @@ export default function AboutPage() {
         <div className="mx-auto max-w-7xl rounded-[34px] bg-brand-brown px-6 py-12 text-brand-cream shadow-[0_44px_90px_-46px_rgba(74,45,25,0.9)] sm:px-10 sm:py-16">
           <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
             <motion.div {...reveal()}>
-              <span className="text-[11px] font-semibold uppercase tracking-[0.28em] text-brand-cream/60">Kako radimo</span>
+              <span className="text-[11px] font-semibold uppercase tracking-[0.28em] text-brand-cream/60">{t('about.howEyebrow')}</span>
               <h2 className="mt-4 text-3xl font-bold tracking-tight text-brand-cream sm:text-4xl">
-                Pet koraka do <span className="font-normal italic">vaših ključeva</span>
+                {rich(t('about.howTitle'), (part, key) => (
+                  <span key={key} className="font-normal italic">
+                    {part}
+                  </span>
+                ))}
               </h2>
             </motion.div>
             <Link
@@ -224,13 +237,16 @@ export default function AboutPage() {
       <section className="px-5 py-20 sm:px-8 sm:py-28">
         <div className="mx-auto grid max-w-7xl items-center gap-10 lg:grid-cols-[1fr_1fr] lg:gap-16">
           <motion.div {...reveal()}>
-            <span className="text-[11px] font-semibold uppercase tracking-[0.28em] text-brand-brown">Za kupce iz inostranstva</span>
+            <span className="text-[11px] font-semibold uppercase tracking-[0.28em] text-brand-brown">{t('about.abroadEyebrow')}</span>
             <h2 className="mt-5 text-4xl font-bold leading-[1.05] tracking-tight text-brand-green sm:text-5xl">
-              Srbija, region <span className="font-normal italic text-brand-brown">i Evropa</span>
+              {rich(t('about.abroadTitle'), (part, key) => (
+                <span key={key} className="font-normal italic text-brand-brown">
+                  {part}
+                </span>
+              ))}
             </h2>
             <p className="mt-5 max-w-lg text-lg leading-relaxed text-brand-brown/80">
-              Izaberite svoju zemlju u zaglavlju sajta — prilagođavamo jezik, a cene za inostranstvo pripremamo. Do
-              tada vam tačnu ponudu za vašu zemlju šaljemo na upit.
+              {t('about.abroadText')}
             </p>
             <Link
               to="/konfigurator"

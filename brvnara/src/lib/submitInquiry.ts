@@ -6,6 +6,7 @@ import {
   type ConfigState,
 } from './configurator'
 import { getCountry } from '../data/countries'
+import { LANG_NAMES, activeLanguage } from '../i18n/translations'
 import { pricingCountry, showsPrices } from './pricing'
 import { BUCKET_INQUIRIES, supabase } from './supabase'
 
@@ -35,8 +36,9 @@ export function inquirySummary(s: ConfigState): string {
     `Model: ${s.source === 'custom' ? 'Sopstveni projekat kupca' : model?.name ?? '—'}`,
     `Kvadratura: ${s.area} m²`,
     `Zemlja: ${getCountry(pricingCountry()).names.sr}`,
+    `Jezik sajta: ${LANG_NAMES[activeLanguage()]}`,
     `Paket: ${plan ? `${plan.name.toUpperCase()} (${showsPrices() ? `${plan.pricePerM2}/m²` : 'cena na upit'})` : '—'}`,
-    `Informativna cena: ${plan ? estimateLabel(s.area, plan) : '—'}`,
+    `Informativna cena: ${plan ? (showsPrices() ? estimateLabel(s.area, plan) : 'na upit') : '—'}`,
     `Lokacija: ${s.location || '—'}`,
   ]
   if (s.source === 'custom' && s.projectNote.trim())
@@ -81,6 +83,8 @@ async function submitToSupabase(s: ConfigState, files: File[]) {
   const row = {
     id,
     country: pricingCountry(),
+    // Jezik na kom je kupac popunio upit — na tom jeziku mu se i odgovara
+    language: activeLanguage(),
     name: s.name.trim(),
     phone: s.phone.trim(),
     email: s.email.trim(),
@@ -100,11 +104,16 @@ async function submitToSupabase(s: ConfigState, files: File[]) {
     wishes: s.wishes.trim() || null,
     attachments,
   }
-  let { error } = await supabase.from('inquiries').insert(row)
-  // Kolona „country" se dodaje SQL-om za cene po zemljama — dok ga ne pokrenete, upit ide bez nje
-  if (error && /country/i.test(error.message)) {
-    const { country: _country, ...withoutCountry } = row
-    ;({ error } = await supabase.from('inquiries').insert(withoutCountry))
+  let payload: Record<string, unknown> = row
+  let { error } = await supabase.from('inquiries').insert(payload)
+  // Kolone „country" i „language" dodaju se SQL-om — dok ga ne pokrenete, upit ide bez njih
+  for (let i = 0; error && i < 2; i++) {
+    const message = error.message
+    const missing = ['country', 'language'].find((c) => c in payload && new RegExp(`\\b${c}\\b`, 'i').test(message))
+    if (!missing) break
+    const { [missing]: _skipped, ...rest } = payload
+    payload = rest
+    ;({ error } = await supabase.from('inquiries').insert(payload))
   }
   if (error) throw new Error(`Upit nije sačuvan: ${error.message}`)
 }
@@ -128,6 +137,7 @@ export async function submitInquiry(s: ConfigState, files: File[]): Promise<Subm
   data.append('kvadratura_m2', String(s.area))
   data.append('paket', plan?.name.toUpperCase() ?? '')
   data.append('zemlja', getCountry(pricingCountry()).names.sr)
+  data.append('jezik', LANG_NAMES[activeLanguage()])
   data.append('cena_po_m2', plan?.pricePerM2 ?? '')
   data.append('informativna_cena', plan ? estimateLabel(s.area, plan) : '')
   data.append('opis_projekta', s.source === 'custom' ? s.projectNote.trim() : '')

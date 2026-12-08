@@ -9,6 +9,8 @@ import PackageSpecList from '../PackageSpecList'
 import Modal from './Modal'
 import { ImportantNote } from '../PricingNote'
 import { IconCheck, StepHeading } from './ui'
+import { useI18n } from '../../i18n/LanguageContext'
+import { rich } from '../../i18n/rich'
 
 export default function StepPackage({
   state,
@@ -17,6 +19,7 @@ export default function StepPackage({
   state: ConfigState
   update: (patch: Partial<ConfigState>) => void
 }) {
+  const { t } = useI18n()
   const reduce = useReducedMotion()
   const [spec, setSpec] = useState<PackagePlan | null>(null)
   const [compare, setCompare] = useState(false)
@@ -25,14 +28,12 @@ export default function StepPackage({
     <div>
       <StepHeading
         step={2}
-        title="Izaberite paket opreme"
-        text={
-          <>
-            Svaki paket donosi različit nivo kvaliteta materijala, termoizolacije, stolarije,
-            kupatilskog programa i komfora. Cena ispod je izračunata za{' '}
-            <strong className="text-brand-brown">{state.area} m²</strong>.
-          </>
-        }
+        title={t('stepPackage.title')}
+        text={rich(t('stepPackage.text', { area: state.area }), (part, key) => (
+          <strong key={key} className="text-brand-brown">
+            {part}
+          </strong>
+        ))}
       />
 
       <div className="mt-8 grid gap-4 lg:grid-cols-3">
@@ -118,7 +119,7 @@ export default function StepPackage({
                   className={`mt-6 rounded-2xl px-4 py-3 ${active ? 'bg-brand-cream/10' : 'bg-brand-brown/[0.06]'}`}
                 >
                   <div className={`text-[10px] font-bold uppercase tracking-[0.16em] ${active ? 'text-brand-cream/55' : 'text-brand-brown/50'}`}>
-                    Za {state.area} m²
+                    {t('stepPackage.forArea', { area: state.area })}
                   </div>
                   <div className="mt-0.5 font-serif text-xl font-bold tabular-nums">
                     {estimateLabel(state.area, p)}
@@ -133,7 +134,7 @@ export default function StepPackage({
                   active ? 'text-brand-cream/85' : 'text-brand-brown/75'
                 }`}
               >
-                Pogledaj kompletnu specifikaciju →
+                {t('stepPackage.viewSpec')}
               </button>
             </motion.div>
           )
@@ -146,7 +147,7 @@ export default function StepPackage({
           onClick={() => setCompare(true)}
           className="flex h-12 cursor-pointer items-center gap-2 rounded-full border border-brand-brown/25 bg-white/40 px-6 text-[11px] font-bold uppercase tracking-[0.16em] text-brand-brown transition hover:border-brand-brown hover:bg-brand-brown hover:text-brand-cream"
         >
-          Uporedi sva tri paketa
+          {t('stepPackage.compareAll')}
         </button>
       </div>
 
@@ -154,13 +155,14 @@ export default function StepPackage({
       <Modal
         open={!!spec}
         onClose={() => setSpec(null)}
-        eyebrow={spec ? (showsPrices() ? `${spec.pricePerM2}/m² · kompletna specifikacija` : 'Kompletna specifikacija') : ''}
-        title={spec ? `Paket ${spec.name.toUpperCase()}` : ''}
+        eyebrow={spec ? (showsPrices() ? `${spec.pricePerM2}/m² · ${t('stepPackage.fullSpecLower')}` : t('packages.fullSpec')) : ''}
+        title={spec ? t('stepPackage.packageName', { name: spec.name.toUpperCase() }) : ''}
         footer={
           spec && (
             <div className="flex flex-wrap items-center justify-between gap-3">
               <span className="text-sm text-brand-brown/65">
-                Za {state.area} m²: <strong className="text-brand-brown">{estimateLabel(state.area, spec)}</strong>
+                {t('stepPackage.forArea', { area: state.area })}:{' '}
+                <strong className="text-brand-brown">{estimateLabel(state.area, spec)}</strong>
               </span>
               <button
                 type="button"
@@ -170,7 +172,7 @@ export default function StepPackage({
                 }}
                 className="flex h-12 cursor-pointer items-center rounded-full bg-brand-brown px-6 text-[11px] font-bold uppercase tracking-[0.16em] text-brand-cream transition hover:bg-[#7c4e2f]"
               >
-                Izaberi {spec.name.toUpperCase()}
+                {t('stepPackage.choose', { name: spec.name.toUpperCase() })}
               </button>
             </div>
           )
@@ -189,7 +191,7 @@ export default function StepPackage({
       </Modal>
 
       {/* Poređenje */}
-      <Modal open={compare} onClose={() => setCompare(false)} eyebrow="Tabela za poređenje" title="Uporedite pakete">
+      <Modal open={compare} onClose={() => setCompare(false)} eyebrow={t('packages.compareEyebrow')} title={t('models.comparePackages')}>
         <PackageComparison />
       </Modal>
     </div>

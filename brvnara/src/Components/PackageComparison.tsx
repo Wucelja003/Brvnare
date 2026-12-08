@@ -2,14 +2,19 @@ import { motion, useReducedMotion } from 'motion/react'
 import { softEase } from '../lib/motion'
 import { comparisonRows, packagePlans } from '../data/packages'
 import PricingNote from './PricingNote'
+import { useI18n } from '../i18n/LanguageContext'
 
 // Kolone: karakteristika + tri paketa. Na telefonu naziv ide u red iznad vrednosti.
 const cols = 'grid grid-cols-3 sm:grid-cols-[1.3fr_1fr_1fr_1fr]'
 
+// „Nije uključeno" / „Uključeno…" na svakom jeziku sajta
+const NOT_INCLUDED = /^(nije uklju|nicht inbegriffen|not included|non inclus)/i
+const INCLUDED = /^(uklju|inbegriffen|included|inclus)/i
+
 /** „Nije uključeno" se prikazuje prigušeno, „Uključeno…" sa kvačicom */
 function Value({ text, strong }: { text: string; strong?: boolean }) {
-  const no = /^nije uklju/i.test(text)
-  const yes = /^uklju/i.test(text)
+  const no = NOT_INCLUDED.test(text)
+  const yes = INCLUDED.test(text)
   if (no)
     return (
       <span className="inline-flex items-start gap-2 text-brand-brown/45">
@@ -40,6 +45,7 @@ function Value({ text, strong }: { text: string; strong?: boolean }) {
  * horizontalnog skrola i na telefonu. Zaglavlje se lepi uz vrh dok se čita.
  */
 export default function PackageComparison() {
+  const { t } = useI18n()
   const reduce = useReducedMotion()
   const hi = packagePlans.findIndex((p) => p.highlight)
 
@@ -51,13 +57,13 @@ export default function PackageComparison() {
         viewport={{ once: true, margin: '-60px' }}
         transition={{ duration: 0.7, ease: softEase }}
         role="table"
-        aria-label="Poređenje paketa STANDARD, PREMIUM i LUX"
+        aria-label={t('compare.aria')}
         className="overflow-clip rounded-[30px] border border-brand-brown/15 bg-[#faf6ec]/85 shadow-[0_40px_90px_-46px_rgba(53,71,51,0.7)] backdrop-blur-sm"
       >
         {/* Zaglavlje */}
         <div role="row" className={`${cols} sticky top-24 z-10 bg-brand-brown text-brand-cream`}>
           <div role="columnheader" className="hidden items-end px-6 py-5 text-[10px] font-bold uppercase tracking-[0.2em] text-brand-cream/55 sm:flex">
-            Karakteristika
+            {t('compare.feature')}
           </div>
           {packagePlans.map((plan, i) => (
             <div

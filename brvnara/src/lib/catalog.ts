@@ -5,7 +5,8 @@ import {
   type SpecSection,
 } from '../data/packages'
 import { houseModels, type HouseModel, type ModelCategory } from '../data/houseModels'
-import { applyPrices, formatPricePerM2, setCountryPrices, type CountryPriceRow } from './pricing'
+import { formatPricePerM2, setCountryPrices, type CountryPriceRow } from './pricing'
+import { setCatalogSource } from './content'
 
 export { formatPricePerM2 }
 
@@ -149,14 +150,15 @@ function apply({ packages, models, countryPrices }: CatalogData) {
   const sorted = PACKAGE_ORDER.map((id) => packages.find((p) => p.id === id)).filter(
     (p): p is PackagePlan => !!p,
   )
+  if (countryPrices) setCountryPrices(countryPrices)
   if (sorted.length === PACKAGE_ORDER.length) {
     // Stariji zapis u pregledaču nema osnovnu cenu — tada je to cena iz baze
-    packagePlans.splice(0, packagePlans.length, ...sorted.map((p) => ({ ...p, basePrice: p.basePrice ?? p.priceValue })))
+    const plans = sorted.map((p) => ({ ...p, basePrice: p.basePrice ?? p.priceValue }))
+    // Srpski tekst iz baze postaje izvor za prevode; cene zemlje se upisuju posle
+    setCatalogSource(plans, models)
+  } else {
+    setCatalogSource(null, models)
   }
-  houseModels.splice(0, houseModels.length, ...models)
-  // Cene izabrane zemlje (i red „Cena po m²" u tabeli za poređenje)
-  if (countryPrices) setCountryPrices(countryPrices)
-  else applyPrices()
 }
 
 /** Poslednji primenjeni podaci (da se zna da li se nešto promenilo) */

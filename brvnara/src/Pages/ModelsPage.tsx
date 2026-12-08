@@ -4,15 +4,17 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { softEase } from '../lib/motion'
 import HouseModelCard from '../Components/HouseModelCard'
 import { houseModels, modelCategories, type ModelCategory } from '../data/houseModels'
+import { useI18n } from '../i18n/LanguageContext'
 
 type Filter = 'sve' | ModelCategory
 
 export default function ModelsPage() {
+  const { t } = useI18n()
   const reduce = useReducedMotion()
   const [filter, setFilter] = useState<Filter>('sve')
 
   const filters: { id: Filter; label: string; count: number }[] = [
-    { id: 'sve', label: 'Svi modeli', count: houseModels.length },
+    { id: 'sve', label: t('models.all'), count: houseModels.length },
     ...modelCategories.map((c) => ({
       id: c.id as Filter,
       label: c.label,
@@ -31,15 +33,13 @@ export default function ModelsPage() {
         className="mx-auto max-w-3xl text-center"
       >
         <span className="text-[11px] font-semibold uppercase tracking-[0.28em] text-brand-brown">
-          (03) — Modeli
+          {t('models.eyebrow')}
         </span>
         <h1 className="mt-5 text-4xl font-bold leading-[1.05] tracking-tight text-brand-green sm:text-6xl">
-          Modeli kuća
+          {t('models.title')}
         </h1>
         <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-brand-brown/80">
-          Izaberite model iz našeg kataloga, kvadraturu i paket opreme —
-          STANDARD, PREMIUM ili LUX. Svaki model može da se izgradi u bilo kom
-          paketu.
+          {t('models.text')}
         </p>
 
         {/* Filter po vrsti kuće */}
@@ -101,25 +101,24 @@ export default function ModelsPage() {
       {/* Po meri */}
       <div className="mx-auto mt-16 flex max-w-6xl flex-col items-center gap-5 rounded-[30px] border border-[#4a2d19] bg-brand-brown px-7 py-10 text-center shadow-[0_36px_80px_-34px_rgba(74,45,25,0.75)] sm:mt-20 sm:px-10">
         <h2 className="max-w-xl text-2xl font-bold text-brand-cream sm:text-3xl">
-          Ne vidite model koji vam odgovara?
+          {t('models.customTitle')}
         </h2>
         <p className="max-w-lg text-sm leading-relaxed text-brand-cream/70">
-          Pošaljite nam sopstveni projekat, skicu, fotografiju ili idejno
-          rešenje brvnare koju želite — izgradićemo je u paketu koji izaberete.
+          {t('models.customText')}
         </p>
         <div className="mt-2 flex flex-col items-center gap-3 sm:flex-row">
           <Link
             to="/konfigurator?izvor=projekat"
             className="group flex h-[52px] items-center gap-2.5 rounded-full bg-brand-cream px-7 text-[11px] font-bold uppercase tracking-[0.16em] text-brand-brown transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_16px_36px_-12px_rgba(0,0,0,0.45)]"
           >
-            Pošaljite svoj projekat
+            {t('models.sendProject')}
             <span aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-1">→</span>
           </Link>
           <Link
             to="/paketi#poredjenje"
             className="flex h-[52px] items-center rounded-full border border-brand-cream/30 px-6 text-[11px] font-bold uppercase tracking-[0.16em] text-brand-cream transition-colors duration-300 hover:bg-brand-cream/10"
           >
-            Uporedite pakete
+            {t('models.comparePackages')}
           </Link>
         </div>
       </div>
