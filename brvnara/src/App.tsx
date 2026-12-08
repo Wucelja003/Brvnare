@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useState } from 'react'
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import Header from './Components/Header'
 import Footer from './Components/Footer'
+import LanguageDock from './Components/LanguageDock'
 import SmoothScroll from './Components/fx/SmoothScroll'
 import Home from './Pages/Home'
 import ProcessPage from './Pages/ProcessPage'
@@ -81,6 +82,7 @@ function Site() {
         </Routes>
       </main>
       <Footer />
+      <LanguageDock />
     </SmoothScroll>
   )
 }

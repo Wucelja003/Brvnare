@@ -3,25 +3,26 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.tsx'
 import { CountryProvider } from './i18n/CountryProvider.tsx'
-import { resolveInitialLocale } from './i18n/locale.ts'
+import { resolveInitialLocale, SERBIA, type Locale } from './i18n/locale.ts'
 import { activateLocale, prepareLocale } from './i18n/activate.ts'
 import { applyCachedCatalog } from './lib/catalog.ts'
 
-// Zemlja i jezik iz adrese (/de/…, /ch-fr/…) određuju tekstove i cene — pre
-// prvog iscrtavanja, zajedno sa poslednjim cenama i modelima iz baze
-// (sačuvanim u pregledaču). Prevod stranog jezika preuzima se pre prikaza.
-const initialLocale = resolveInitialLocale()
+// Zemlja i jezik (iz adrese, ranijeg izbora ili po zemlji posetioca) određuju
+// tekstove i cene — pre prvog iscrtavanja, zajedno sa poslednjim cenama i
+// modelima iz baze (sačuvanim u pregledaču). Prevod stranog jezika preuzima se pre prikaza.
 applyCachedCatalog()
 
-function render() {
-  activateLocale(initialLocale)
+function render(locale: Locale) {
+  activateLocale(locale)
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
-      <CountryProvider initial={initialLocale}>
+      <CountryProvider initial={locale}>
         <App />
       </CountryProvider>
     </StrictMode>,
   )
 }
 
-prepareLocale(initialLocale).then(render, render)
+resolveInitialLocale()
+  .catch(() => SERBIA)
+  .then((locale) => prepareLocale(locale).then(() => render(locale), () => render(locale)))

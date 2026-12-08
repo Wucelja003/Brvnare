@@ -31,7 +31,7 @@ export interface Country {
 
 /** [kod, srpski, engleski, nemački, francuski, jezik zemlje, jezici sajta] */
 const ROWS: [CountryCode, string, string, string, string, string, Lang[]][] = [
-  ['rs', 'Srbija', 'Serbia', 'Serbien', 'Serbie', 'Srpski', ['sr']],
+  ['rs', 'Srbija', 'Serbia', 'Serbien', 'Serbie', 'Srpski', ['sr', 'en']],
   ['ba', 'Bosna i Hercegovina', 'Bosnia and Herzegovina', 'Bosnien und Herzegowina', 'Bosnie-Herzégovine', 'Bosanski', ['sr']],
   ['hr', 'Hrvatska', 'Croatia', 'Kroatien', 'Croatie', 'Hrvatski', ['sr']],
   ['si', 'Slovenija', 'Slovenia', 'Slowenien', 'Slovénie', 'Slovenščina', ['en']],

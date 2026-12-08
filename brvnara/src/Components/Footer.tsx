@@ -66,7 +66,8 @@ export default function Footer() {
             </svg>
           </div>
 
-          <div className="mx-auto w-full max-w-6xl px-4 py-12">
+          {/* Prostor na dnu: kartica za jezik (dole desno) ne prekriva tekst */}
+          <div className="mx-auto w-full max-w-6xl px-4 pb-24 pt-12">
             <motion.div
               variants={containerVariants}
               initial="hidden"
