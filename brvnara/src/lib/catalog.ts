@@ -1,11 +1,13 @@
 import { supabase } from './supabase'
 import {
-  comparisonRows,
   packagePlans,
   type PackagePlan,
   type SpecSection,
 } from '../data/packages'
 import { houseModels, type HouseModel, type ModelCategory } from '../data/houseModels'
+import { applyPrices, formatPricePerM2, setCountryPrices, type CountryPriceRow } from './pricing'
+
+export { formatPricePerM2 }
 
 /**
  * Katalog (paketi + modeli) iz baze.
@@ -61,9 +63,6 @@ export interface ModelRow {
   updated_at?: string
 }
 
-/** „500 €" — prikaz cene po m² */
-export const formatPricePerM2 = (n: number) => `${n.toLocaleString('sr-RS')} €`
-
 export function rowToPackage(r: PackageRow): PackagePlan {
   return {
     id: r.id,
@@ -72,6 +71,7 @@ export function rowToPackage(r: PackageRow): PackagePlan {
     description: r.description,
     pricePerM2: formatPricePerM2(r.price_per_m2),
     priceValue: r.price_per_m2,
+    basePrice: r.price_per_m2,
     priceNote: r.price_note,
     stats: r.stats ?? [],
     badge: r.badge || undefined,
@@ -87,7 +87,7 @@ export function packageToRow(p: PackagePlan): PackageRow {
     name: p.name,
     tagline: p.tagline,
     description: p.description,
-    price_per_m2: p.priceValue,
+    price_per_m2: p.basePrice,
     price_note: p.priceNote,
     badge: p.badge ?? null,
     highlight: !!p.highlight,
@@ -141,25 +141,35 @@ export function modelToRow(m: HouseModel, sortOrder: number, published = true): 
 interface CatalogData {
   packages: PackagePlan[]
   models: HouseModel[]
+  /** Cene po zemljama (može da nedostaje u starijem zapisu u pregledaču) */
+  countryPrices?: CountryPriceRow[]
 }
 
-function apply({ packages, models }: CatalogData) {
+function apply({ packages, models, countryPrices }: CatalogData) {
   const sorted = PACKAGE_ORDER.map((id) => packages.find((p) => p.id === id)).filter(
     (p): p is PackagePlan => !!p,
   )
   if (sorted.length === PACKAGE_ORDER.length) {
-    packagePlans.splice(0, packagePlans.length, ...sorted)
-    // Red „Cena po m²" u tabeli za poređenje prati pakete
-    comparisonRows[0].values = packagePlans.map((p) => p.pricePerM2) as [string, string, string]
+    // Stariji zapis u pregledaču nema osnovnu cenu — tada je to cena iz baze
+    packagePlans.splice(0, packagePlans.length, ...sorted.map((p) => ({ ...p, basePrice: p.basePrice ?? p.priceValue })))
   }
   houseModels.splice(0, houseModels.length, ...models)
+  // Cene izabrane zemlje (i red „Cena po m²" u tabeli za poređenje)
+  if (countryPrices) setCountryPrices(countryPrices)
+  else applyPrices()
 }
+
+/** Poslednji primenjeni podaci (da se zna da li se nešto promenilo) */
+let lastApplied = ''
 
 /** Odmah pri pokretanju: poslednji podaci iz baze sačuvani u pregledaču */
 export function applyCachedCatalog() {
   try {
     const raw = localStorage.getItem(CACHE_KEY)
-    if (raw) apply(JSON.parse(raw) as CatalogData)
+    if (raw) {
+      apply(JSON.parse(raw) as CatalogData)
+      lastApplied = raw
+    }
   } catch {
     /* pregledač ne dozvoljava skladište — ostaju ugrađeni podaci */
   }
@@ -171,9 +181,10 @@ export function applyCachedCatalog() {
  */
 export async function refreshCatalog(): Promise<boolean> {
   if (!supabase) return false
-  const [pkgRes, modelRes] = await Promise.all([
+  const [pkgRes, modelRes, priceRes] = await Promise.all([
     supabase.from('packages').select('*').order('sort_order'),
     supabase.from('house_models').select('*').eq('published', true).order('sort_order'),
+    supabase.from('country_prices').select('*'),
   ])
   if (pkgRes.error || modelRes.error) return false
   // Prazna baza (podaci još nisu preneti) — ostaju ugrađeni podaci
@@ -182,10 +193,13 @@ export async function refreshCatalog(): Promise<boolean> {
   const data: CatalogData = {
     packages: (pkgRes.data as PackageRow[]).map(rowToPackage),
     models: (modelRes.data as ModelRow[]).map(rowToModel),
+    // Tabela cena po zemljama možda još nije napravljena — tada nema cena za druge zemlje
+    countryPrices: priceRes.error ? [] : ((priceRes.data ?? []) as CountryPriceRow[]),
   }
   const next = JSON.stringify(data)
-  const current = JSON.stringify({ packages: packagePlans, models: houseModels })
+  const current = lastApplied
   apply(data)
+  lastApplied = next
   try {
     localStorage.setItem(CACHE_KEY, next)
   } catch {

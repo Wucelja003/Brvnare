@@ -3,6 +3,7 @@ import { motion, useReducedMotion } from 'motion/react'
 import { ArrowRight, ArrowUpRight, Check, Sparkles } from 'lucide-react'
 import { useI18n } from '../i18n/LanguageContext'
 import { packagePlans, type PackagePlan } from '../data/packages'
+import { showsPrices } from '../lib/pricing'
 import SplitHeading from '../Components/fx/SplitHeading'
 import Eyebrow from '../Components/fx/Eyebrow'
 import PricingNote, { ImportantNote } from '../Components/PricingNote'
@@ -78,8 +79,14 @@ function PlanCard({ plan, index }: { plan: PackagePlan; index: number }) {
 
         {/* Cena */}
         <div className="relative mt-7 flex items-end gap-2">
-          <span className="font-serif text-[3.4rem] font-bold leading-[0.9] tracking-tight">{plan.pricePerM2}</span>
-          <span className={`pb-1.5 text-sm font-semibold ${featured ? 'text-brand-cream/60' : 'text-brand-brown/55'}`}>/ m²</span>
+          {showsPrices() ? (
+            <>
+              <span className="font-serif text-[3.4rem] font-bold leading-[0.9] tracking-tight">{plan.pricePerM2}</span>
+              <span className={`pb-1.5 text-sm font-semibold ${featured ? 'text-brand-cream/60' : 'text-brand-brown/55'}`}>/ m²</span>
+            </>
+          ) : (
+            <span className="font-serif text-[2.4rem] font-bold leading-[0.95] tracking-tight">{plan.pricePerM2}</span>
+          )}
         </div>
 
         {/* Važna napomena — odmah ispod cene (zahtev klijenta) */}

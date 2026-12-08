@@ -4,6 +4,7 @@ import { animate, motion } from 'motion/react'
 import { ArrowRight } from 'lucide-react'
 import { useI18n } from '../../i18n/LanguageContext'
 import { packagePlans } from '../../data/packages'
+import { showsPrices } from '../../lib/pricing'
 import AnimatedPrice from '../configurator/AnimatedPrice'
 import { Window } from './shared'
 import { ease, inOut, logoMask, useScene } from './scene'
@@ -181,7 +182,8 @@ export default function ConsultVisual() {
                     {p.name}
                   </span>
                   <span className={`relative block text-[10px] ${active ? 'text-brand-cream/70' : 'text-brand-brown/55'}`}>
-                    {p.pricePerM2} / m²
+                    {p.pricePerM2}
+                    {showsPrices() && ' / m²'}
                   </span>
                 </button>
               )
@@ -232,10 +234,10 @@ export default function ConsultVisual() {
               {t('process.v1.estimate')}
             </p>
             <p className="font-serif text-[22px] font-bold leading-tight text-brand-brown sm:text-[26px] lg:text-3xl">
-              <AnimatedPrice value={area * current.priceValue} />
+              {showsPrices() ? <AnimatedPrice value={area * current.priceValue} /> : t('price.onRequestLong')}
             </p>
             <p className="truncate text-[10px] text-brand-brown/55">
-              {area} m² × {current.pricePerM2} · {t('process.v1.note')}
+              {showsPrices() ? `${area} m² × ${current.pricePerM2}` : `${area} m²`} · {t('process.v1.note')}
             </p>
           </div>
           <Link

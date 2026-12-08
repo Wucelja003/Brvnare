@@ -24,10 +24,12 @@ export interface PackagePlan {
   tagline: string
   /** Opis paketa — kome je namenjen */
   description: string
-  /** Prikaz cene, npr. „500 €" */
+  /** Prikaz cene u izabranoj zemlji, npr. „500 €" */
   pricePerM2: string
   /** Ista cena kao broj — za računanje okvirne cene modela */
   priceValue: number
+  /** Osnovna cena po m² (Srbija); cene drugih zemalja se računaju iz nje */
+  basePrice: number
   priceNote: string
   /** Tri ključne debljine izolacije za karticu */
   stats: { label: string; value: string }[]
@@ -72,6 +74,7 @@ export const packagePlans: PackagePlan[] = [
       'STANDARD paket namenjen je kupcima koji žele kvalitetnu i funkcionalnu brvnaru sa kompletnom osnovnom opremom i pažljivo odabranim materijalima.',
     pricePerM2: '500 €',
     priceValue: 500,
+    basePrice: 500,
     priceNote: 'po m²',
     stats: [
       { label: 'Zidovi', value: '10 cm' },
@@ -167,6 +170,7 @@ export const packagePlans: PackagePlan[] = [
       'PREMIUM paket namenjen je kupcima koji žele unapređenu opremljenost, kvalitetniju spoljnu stolariju, modernije kupatilo, bolju završnu obradu i klima uređaj uključen u cenu.',
     pricePerM2: '700 €',
     priceValue: 700,
+    basePrice: 700,
     priceNote: 'po m²',
     badge: 'Klima uključena',
     highlight: true,
@@ -261,6 +265,7 @@ export const packagePlans: PackagePlan[] = [
       'LUX paket predstavlja našu najvišu kategoriju izgradnje. Namenjen je kupcima koji žele brvnaru sa dodatno unapređenom termoizolacijom, kvalitetnijom stolarijom, luksuznijim kupatilskim programom, kvalitetnijim završnim materijalima i sistemom podnog grejanja.',
     pricePerM2: '900 €',
     priceValue: 900,
+    basePrice: 900,
     priceNote: 'po m²',
     badge: 'Podno grejanje',
     stats: [

@@ -19,6 +19,7 @@ import {
 } from '../lib/configurator'
 import { InquiryNotConfiguredError, submitInquiry, type SubmitResult } from '../lib/submitInquiry'
 import { packagePlans } from '../data/packages'
+import { onRequestLabel, showsPrices } from '../lib/pricing'
 import SplitHeading from '../Components/fx/SplitHeading'
 import Stepper from '../Components/configurator/Stepper'
 import SummaryCard from '../Components/configurator/SummaryCard'
@@ -279,7 +280,7 @@ export default function ConfiguratorPage() {
               {!state.packageId && ' (od)'}
             </div>
             <div className="font-serif text-xl font-bold leading-tight">
-              <AnimatedPrice value={priceFor(state.area, plan)} />
+              {showsPrices() ? <AnimatedPrice value={priceFor(state.area, plan)} /> : onRequestLabel(true)}
             </div>
           </div>
           <button

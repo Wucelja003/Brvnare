@@ -3,9 +3,8 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { houseModels, type HouseModel } from '../../data/houseModels'
 import { packagePlans } from '../../data/packages'
 import {
-  formatEur,
+  estimateLabel,
   getPackage,
-  priceFor,
   type ConfigState,
   type Source,
 } from '../../lib/configurator'
@@ -188,7 +187,7 @@ export default function StepModel({
                                   Informativno · {priceRef.name}
                                 </div>
                                 <div className="mt-0.5 font-serif text-xl font-bold text-brand-brown">
-                                  {formatEur(priceFor(m.area, priceRef))}
+                                  {estimateLabel(m.area, priceRef)}
                                 </div>
                               </div>
                             </div>

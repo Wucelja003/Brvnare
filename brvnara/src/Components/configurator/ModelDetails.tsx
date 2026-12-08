@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import type { HouseModel } from '../../data/houseModels'
 import { packagePlans } from '../../data/packages'
-import { formatEur, priceFor, type PackageId } from '../../lib/configurator'
+import { estimateLabel, type PackageId } from '../../lib/configurator'
 import { softEase } from '../../lib/motion'
 import { IconCheck, IconPlan } from './ui'
 
@@ -126,7 +126,7 @@ export default function ModelDetails({
               >
                 <div className="text-[10px] font-bold uppercase tracking-[0.16em] opacity-70">{p.name}</div>
                 <div className="mt-1 text-sm font-bold tabular-nums sm:text-base">
-                  {formatEur(priceFor(model.area, p))}
+                  {estimateLabel(model.area, p)}
                 </div>
               </div>
             )

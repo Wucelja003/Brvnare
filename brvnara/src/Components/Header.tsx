@@ -13,6 +13,7 @@ import { Link, useLocation } from 'react-router-dom'
 import { useLenis } from 'lenis/react'
 import { useI18n } from '../i18n/LanguageContext'
 import { packagePlans } from '../data/packages'
+import { showsPrices } from '../lib/pricing'
 import { softEase } from '../lib/motion'
 import CountryPicker from './CountryPicker'
 import InquiryButton from './nav/InquiryButton'
@@ -240,10 +241,12 @@ function MobilePackages({ open, id, onNavigate }: { open: boolean; id: string; o
                 <span className="min-w-0">
                   <span className="block font-serif text-[15px] font-bold uppercase tracking-[0.06em] text-brand-green">
                     {p.name} · <span className="text-brand-brown">{p.pricePerM2}</span>
-                    <span className="font-sans text-[11px] font-semibold normal-case tracking-normal text-brand-brown/50">
-                      {' '}
-                      {t('nav.perM2')}
-                    </span>
+                    {showsPrices() && (
+                      <span className="font-sans text-[11px] font-semibold normal-case tracking-normal text-brand-brown/50">
+                        {' '}
+                        {t('nav.perM2')}
+                      </span>
+                    )}
                   </span>
                   <span className="block truncate text-[12.5px] text-brand-brown/55">{p.tagline}</span>
                 </span>

@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom'
 import { AnimatePresence, motion, useReducedMotion, type Variants } from 'motion/react'
 import { useLenis } from 'lenis/react'
 import { softEase } from '../lib/motion'
+import { showsPrices } from '../lib/pricing'
 import SplitHeading from '../Components/fx/SplitHeading'
 import PackageComparison from '../Components/PackageComparison'
 import PackageSpecList from '../Components/PackageSpecList'
@@ -406,13 +407,15 @@ export default function PackagesPage() {
               >
                 {plan.pricePerM2}
               </span>
-              <span
-                className={`pb-1 text-xs ${
-                  plan.highlight ? 'text-brand-cream/55' : 'text-brand-brown/50'
-                }`}
-              >
-                {plan.priceNote}
-              </span>
+              {showsPrices() && (
+                <span
+                  className={`pb-1 text-xs ${
+                    plan.highlight ? 'text-brand-cream/55' : 'text-brand-brown/50'
+                  }`}
+                >
+                  {plan.priceNote}
+                </span>
+              )}
             </div>
             {/* Važna napomena — odmah ispod cene paketa */}
             <div className="mt-5">
@@ -614,7 +617,8 @@ export default function PackagesPage() {
                     {activeSpec.name}
                   </h3>
                   <span className="whitespace-nowrap font-serif text-2xl font-bold text-brand-cream/90">
-                    {activeSpec.pricePerM2}/m²
+                    {activeSpec.pricePerM2}
+                    {showsPrices() && '/m²'}
                   </span>
                 </div>
                 <p className="mt-3 font-serif text-lg italic text-brand-cream/85">

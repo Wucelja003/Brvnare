@@ -1,15 +1,15 @@
 import { useState } from 'react'
 import {
-  formatEur,
+  estimateLabel,
   getModel,
   getPackage,
   isEmail,
   isPhone,
-  priceFor,
   type ConfigState,
 } from '../../lib/configurator'
 import FileDrop from './FileDrop'
 import PricingNote from '../PricingNote'
+import { showsPrices } from '../../lib/pricing'
 import { FieldLabel, IconCheck, StepHeading, fieldClass, fieldErrorClass } from './ui'
 
 export default function StepInquiry({
@@ -48,8 +48,8 @@ export default function StepInquiry({
       step: 1,
     },
     { k: 'Kvadratura', v: `${state.area} m²`, step: 1 },
-    { k: 'Paket', v: plan ? `${plan.name.toUpperCase()} · ${plan.pricePerM2}/m²` : '—', step: 2 },
-    { k: 'Informativna cena', v: plan ? formatEur(priceFor(state.area, plan)) : '—', step: 3 },
+    { k: 'Paket', v: plan ? `${plan.name.toUpperCase()}${showsPrices() ? ` · ${plan.pricePerM2}/m²` : ''}` : '—', step: 2 },
+    { k: 'Informativna cena', v: plan ? estimateLabel(state.area, plan) : '—', step: 3 },
     ...(state.modifyModel ? [{ k: 'Izmena modela', v: state.modification.trim() || 'Da', step: 4 }] : []),
   ]
 

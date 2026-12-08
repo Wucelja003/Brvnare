@@ -3,8 +3,8 @@ import type { Lang } from '../i18n/translations'
 /**
  * Zemlje iz kojih se može poručiti brvnara.
  *
- * Izbor zemlje menja jezik sajta (gde prevod već postoji) i pamti se — kasnije
- * se na njega vezuju cene za tu zemlju. Gde prevod još ne postoji, sajt se za
+ * Izbor zemlje menja jezik sajta (gde prevod već postoji) i cene (vidi
+ * lib/pricing.ts) i pamti se. Gde prevod još ne postoji, sajt se za
  * sada prikazuje na engleskom.
  */
 export const COUNTRY_CODES = [
@@ -22,8 +22,6 @@ export interface Country {
   siteLang: Lang
   /** Sajt je na jeziku te zemlje (ili razumljivom jeziku) */
   translated: boolean
-  /** Osnovne cene paketa važe za ovu zemlju (ostale se tek pripremaju) */
-  basePrices: boolean
 }
 
 /** [kod, srpski, engleski, nemački, jezik zemlje, jezik sajta] */
@@ -65,7 +63,6 @@ export const countries: Country[] = ROWS.map(([code, sr, en, de, language, siteL
   siteLang,
   // Srpski, hrvatski i bosanski su međusobno razumljivi; nemački važi za DE, AT, CH, LU
   translated: siteLang !== 'en',
-  basePrices: code === 'rs',
 }))
 
 export const getCountry = (code: string | null | undefined) =>

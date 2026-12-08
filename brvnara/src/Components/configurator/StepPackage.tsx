@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { motion, useReducedMotion } from 'motion/react'
 import { packagePlans, type PackagePlan } from '../../data/packages'
-import { formatEur, priceFor, type ConfigState } from '../../lib/configurator'
+import { showsPrices } from '../../lib/pricing'
+import { estimateLabel, type ConfigState } from '../../lib/configurator'
 import { softEase } from '../../lib/motion'
 import PackageComparison from '../PackageComparison'
 import PackageSpecList from '../PackageSpecList'
@@ -85,9 +86,11 @@ export default function StepPackage({
 
                 <div className="mt-4 font-serif text-3xl font-bold">
                   {p.pricePerM2}
-                  <span className={`ml-1 font-sans text-sm font-semibold ${active ? 'text-brand-cream/60' : 'text-brand-brown/50'}`}>
-                    /m²
-                  </span>
+                  {showsPrices() && (
+                    <span className={`ml-1 font-sans text-sm font-semibold ${active ? 'text-brand-cream/60' : 'text-brand-brown/50'}`}>
+                      /m²
+                    </span>
+                  )}
                 </div>
                 <div className="mt-3">
                   <ImportantNote dark={active} brief />
@@ -118,7 +121,7 @@ export default function StepPackage({
                     Za {state.area} m²
                   </div>
                   <div className="mt-0.5 font-serif text-xl font-bold tabular-nums">
-                    {formatEur(priceFor(state.area, p))}
+                    {estimateLabel(state.area, p)}
                   </div>
                 </div>
               </button>
@@ -151,13 +154,13 @@ export default function StepPackage({
       <Modal
         open={!!spec}
         onClose={() => setSpec(null)}
-        eyebrow={spec ? `${spec.pricePerM2}/m² · kompletna specifikacija` : ''}
+        eyebrow={spec ? (showsPrices() ? `${spec.pricePerM2}/m² · kompletna specifikacija` : 'Kompletna specifikacija') : ''}
         title={spec ? `Paket ${spec.name.toUpperCase()}` : ''}
         footer={
           spec && (
             <div className="flex flex-wrap items-center justify-between gap-3">
               <span className="text-sm text-brand-brown/65">
-                Za {state.area} m²: <strong className="text-brand-brown">{formatEur(priceFor(state.area, spec))}</strong>
+                Za {state.area} m²: <strong className="text-brand-brown">{estimateLabel(state.area, spec)}</strong>
               </span>
               <button
                 type="button"

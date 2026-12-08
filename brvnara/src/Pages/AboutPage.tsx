@@ -6,6 +6,7 @@ import { useI18n } from '../i18n/LanguageContext'
 import { useCountry } from '../i18n/country'
 import { softEase } from '../lib/motion'
 import { packagePlans, priceIncluded } from '../data/packages'
+import { showsPrices } from '../lib/pricing'
 import { sortedCountries } from '../data/countries'
 import Flag from '../Components/Flag'
 import CountUp from '../Components/fx/CountUp'
@@ -35,7 +36,9 @@ export default function AboutPage() {
 
   const facts = [
     { Icon: CalendarClock, value: 90, suffix: '', label: 'kalendarskih dana', text: 'rok izrade od ugovora i avansa' },
-    { Icon: Layers, value: fromPrice.priceValue, suffix: ' €', label: 'po m² — od', text: 'tri paketa: STANDARD, PREMIUM, LUX' },
+    showsPrices()
+      ? { Icon: Layers, value: fromPrice.priceValue, suffix: ' €', label: 'po m² — od', text: 'tri paketa: STANDARD, PREMIUM, LUX' }
+      : { Icon: Layers, value: 3, suffix: '', label: 'paketa opreme', text: 'STANDARD, PREMIUM, LUX' },
     { Icon: Footprints, value: 5, suffix: '', label: 'koraka', text: 'od prvog dogovora do ključeva' },
     { Icon: Wallet, value: 3, suffix: '', label: 'faze plaćanja', text: '50% + 20% + 30%' },
   ]

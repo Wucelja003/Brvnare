@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Navigate, NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import type { Session } from '@supabase/supabase-js'
-import { ExternalLink, House, Inbox, Layers, LogOut, ShieldAlert } from 'lucide-react'
+import { Earth, ExternalLink, House, Inbox, Layers, LogOut, ShieldAlert } from 'lucide-react'
 import { isSupabaseConfigured, supabase } from '../lib/supabase'
 import { Button, Field, Spinner, ToastProvider } from './ui'
 import { inputClass } from './utils'
@@ -10,6 +10,7 @@ import InquiriesPage from './pages/InquiriesPage'
 import ModelsPage from './pages/ModelsPage'
 import ModelEditor from './pages/ModelEditor'
 import PackagesPage from './pages/PackagesPage'
+import CountryPricesPage from './pages/CountryPricesPage'
 import AdminErrorBoundary from './AdminErrorBoundary'
 
 /** Admin panel: /admin — upiti, modeli kuća, paketi i cene */
@@ -287,6 +288,7 @@ function Layout({ email }: { email: string }) {
     { to: '/admin/upiti', label: 'Upiti', Icon: Inbox, badge: newCount },
     { to: '/admin/modeli', label: 'Modeli kuća', Icon: House },
     { to: '/admin/paketi', label: 'Paketi i cene', Icon: Layers },
+    { to: '/admin/cene-po-zemljama', label: 'Cene po zemljama', Icon: Earth },
   ]
 
   const linkClass = (active: boolean, dark: boolean) =>
@@ -379,6 +381,7 @@ function Layout({ email }: { email: string }) {
           <Route path="modeli" element={<ModelsPage />} />
           <Route path="modeli/:id" element={<ModelEditor />} />
           <Route path="paketi" element={<PackagesPage />} />
+          <Route path="cene-po-zemljama" element={<CountryPricesPage />} />
           <Route path="*" element={<Navigate to="/admin/upiti" replace />} />
         </Routes>
         </AdminErrorBoundary>

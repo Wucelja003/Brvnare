@@ -11,6 +11,8 @@ import ConfiguratorPage from './Pages/ConfiguratorPage'
 import Contact from './Pages/Contact'
 import AboutPage from './Pages/AboutPage'
 import { refreshCatalog } from './lib/catalog'
+import { useCountry } from './i18n/country'
+import SeoLinks from './i18n/SeoLinks'
 
 // three.js je težak — učitava se kao zaseban chunk
 const SilkWaves = lazy(() => import('./Components/SilkWaves'))
@@ -63,6 +65,7 @@ function Site() {
         </div>
       </Suspense>
 
+      <SeoLinks />
       <Header />
       <main className="flex-1">
         <Routes>
@@ -81,8 +84,11 @@ function Site() {
 }
 
 export default function App() {
+  // Zemlja je prefiks adrese (/de, /at…): sve veze unutar sajta (npr. „/paketi")
+  // automatski dobijaju prefiks. Promena zemlje ponovo postavlja ruter.
+  const { base } = useCountry()
   return (
-    <BrowserRouter>
+    <BrowserRouter key={base || 'rs'} basename={base || '/'}>
       <Routes>
         <Route
           path="/admin/*"

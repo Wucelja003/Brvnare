@@ -1,38 +1,41 @@
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { getCountry, type CountryCode } from '../data/countries'
-import { useI18n } from './LanguageContext'
+import { setPricingCountry } from '../lib/pricing'
+import { LanguageProvider } from './LanguageContext'
 import { CountryContext } from './country'
+import { basenameFor, countryFromPath, pathForCountry, saveCountry } from './locale'
 
-const STORAGE_KEY = 'dreamofhome-country'
+/**
+ * Zemlja kupca — čita se iz adrese (/de/…, /at/…). Određuje jezik sajta
+ * i cene; promena zemlje vodi na istu stranu u verziji te zemlje.
+ */
+export function CountryProvider({ initial, children }: { initial: CountryCode; children: ReactNode }) {
+  const [code, setCode] = useState<CountryCode>(initial)
+  const country = getCountry(code)
 
-function readSaved(lang: string): CountryCode {
-  try {
-    const saved = localStorage.getItem(STORAGE_KEY)
-    if (saved) return getCountry(saved).code
-  } catch {
-    /* skladište nije dostupno */
-  }
-  // Bez sačuvanog izbora: nemački jezik → Nemačka, inače Srbija
-  return lang === 'de' ? 'de' : 'rs'
-}
-
-/** Pamti zemlju kupca; izbor zemlje menja i jezik sajta */
-export function CountryProvider({ children }: { children: ReactNode }) {
-  const { lang, setLang } = useI18n()
-  const [code, setCode] = useState<CountryCode>(() => readSaved(lang))
+  // Dugme „nazad" posle promene zemlje vraća i prethodnu zemlju
+  useEffect(() => {
+    const onPop = () => {
+      const next = countryFromPath(window.location.pathname) ?? 'rs'
+      saveCountry(next)
+      setPricingCountry(next)
+      setCode(next)
+    }
+    window.addEventListener('popstate', onPop)
+    return () => window.removeEventListener('popstate', onPop)
+  }, [])
 
   const setCountry = (next: CountryCode) => {
-    const country = getCountry(next)
-    setCode(country.code)
-    setLang(country.siteLang)
-    try {
-      localStorage.setItem(STORAGE_KEY, country.code)
-    } catch {
-      /* izbor se neće zapamtiti za sledeću posetu */
-    }
+    saveCountry(next)
+    if (next === code) return
+    window.history.pushState(null, '', pathForCountry(next))
+    setPricingCountry(next)
+    setCode(next)
   }
 
   return (
-    <CountryContext.Provider value={{ country: getCountry(code), setCountry }}>{children}</CountryContext.Provider>
+    <CountryContext.Provider value={{ country, setCountry, base: basenameFor(code) }}>
+      <LanguageProvider lang={country.siteLang}>{children}</LanguageProvider>
+    </CountryContext.Provider>
   )
 }

@@ -7,6 +7,7 @@ import type { Lang } from '../i18n/translations'
 import { useI18n } from '../i18n/LanguageContext'
 import { useCountry } from '../i18n/country'
 import Flag from './Flag'
+import { hasPrices } from '../lib/pricing'
 
 const ease = [0.22, 1, 0.36, 1] as const
 
@@ -31,6 +32,7 @@ const matches = (c: Country, q: string) =>
 export default function CountryPicker() {
   const { t, lang } = useI18n()
   const { country, setCountry } = useCountry()
+  const priced = hasPrices(country.code)
   const reduce = useReducedMotion()
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
@@ -201,10 +203,10 @@ export default function CountryPicker() {
                     <div className="min-w-0 flex-1 text-sm leading-snug">
                       <span className="block text-[11px] text-brand-cream/55">{t('country.prices')}</span>
                       <span className="font-semibold">
-                        {country.basePrices ? t('country.pricesBase') : t('country.pricesSoon')}
+                        {!priced ? t('country.pricesSoon') : country.code === 'rs' ? t('country.pricesBase') : t('country.pricesLocal')}
                       </span>
                     </div>
-                    {!country.basePrices && (
+                    {!priced && (
                       <Link
                         to="/konfigurator"
                         onClick={() => setOpen(false)}

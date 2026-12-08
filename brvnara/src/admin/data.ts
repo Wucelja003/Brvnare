@@ -7,6 +7,7 @@ import {
   type ModelRow,
   type PackageRow,
 } from '../lib/catalog'
+import type { CountryPriceRow } from '../lib/pricing'
 
 /** Rad sa bazom za admin panel (modeli, paketi, slike, početni podaci) */
 
@@ -105,6 +106,34 @@ export async function savePackage(row: PackageRow) {
   void _ignored
   const { error } = await client().from('packages').upsert(rest)
   if (error) throw error
+}
+
+/* ---------- Cene po zemljama ---------- */
+
+/** Tabela još nije napravljena (SQL iz supabase/cene-po-zemljama.sql nije pokrenut) */
+export const isMissingPricesTable = (e: unknown) =>
+  /country_prices/.test(String((e as { message?: string })?.message ?? '')) &&
+  /does not exist|schema cache|not find/i.test(String((e as { message?: string })?.message ?? ''))
+
+export async function fetchCountryPrices(): Promise<CountryPriceRow[]> {
+  const { data, error } = await client().from('country_prices').select('*')
+  if (error) throw error
+  return (data ?? []) as CountryPriceRow[]
+}
+
+/** Čuva izmenjene zemlje; zemlje bez ijedne cene se brišu (prikazuju „Cena na upit") */
+export async function saveCountryPrices(rows: CountryPriceRow[], removed: string[]) {
+  const db = client()
+  if (rows.length) {
+    const { error } = await db
+      .from('country_prices')
+      .upsert(rows.map(({ country_code, markup_percent, overrides }) => ({ country_code, markup_percent, overrides })))
+    if (error) throw error
+  }
+  if (removed.length) {
+    const { error } = await db.from('country_prices').delete().in('country_code', removed)
+    if (error) throw error
+  }
 }
 
 /* ---------- Početni podaci ---------- */

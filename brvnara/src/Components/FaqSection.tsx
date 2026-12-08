@@ -9,6 +9,7 @@ import {
 } from 'motion/react'
 import { useI18n } from '../i18n/LanguageContext'
 import { packagePlans } from '../data/packages'
+import { showsPrices } from '../lib/pricing'
 import SplitHeading from './fx/SplitHeading'
 import Eyebrow from './fx/Eyebrow'
 
@@ -22,11 +23,12 @@ const buildFaqs = () => [
   {
     tag: 'Cena',
     question: 'Koliko košta izgradnja brvnare?',
-    answer:
-      `Cena zavisi od izabranog modela, kvadrature i paketa opreme: ${packagePlans
-        .map((p) => `${p.name.toUpperCase()} ${p.pricePerM2}/m²`)
-        .join(', ')
-        .replace(/, ([^,]*)$/, ' i $1')}. Nakon konsultacija dobijate tačnu ponudu.`,
+    answer: showsPrices()
+      ? `Cena zavisi od izabranog modela, kvadrature i paketa opreme: ${packagePlans
+          .map((p) => `${p.name.toUpperCase()} ${p.pricePerM2}/m²`)
+          .join(', ')
+          .replace(/, ([^,]*)$/, ' i $1')}. Nakon konsultacija dobijate tačnu ponudu.`
+      : 'Cena zavisi od izabranog modela, kvadrature i paketa opreme. Za vašu zemlju cenu šaljemo na upit — nakon konsultacija dobijate tačnu ponudu.',
   },
   {
     tag: 'Cena',

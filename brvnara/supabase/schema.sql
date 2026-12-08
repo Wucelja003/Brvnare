@@ -9,6 +9,7 @@
 --    inquiries     — upiti iz konfiguratora
 --    house_models  — modeli kuća
 --    packages      — paketi STANDARD / PREMIUM / LUX
+--    country_prices — cene paketa po zemljama
 --  Skladišta (storage):
 --    inquiry-files — prilozi uz upite (privatno, vidi samo admin)
 --    model-images  — slike modela (javno)
@@ -223,3 +224,33 @@ create policy "model-images: admin briše" on storage.objects
 --  3) Authentication → Sign In / Providers → Email:
 --       isključite „Allow new users to sign up"
 -- =====================================================================
+
+-- ---------- Cene po zemljama ----------
+-- Osnovna cena paketa važi za Srbiju; za druge zemlje procenat i/ili tačne cene.
+
+create table if not exists public.country_prices (
+  country_code text primary key
+    check (country_code ~ '^[a-z]{2}$' and country_code <> 'rs'),
+  markup_percent numeric(6, 2)
+    check (markup_percent > -100 and markup_percent < 1000),
+  overrides jsonb not null default '{}'::jsonb
+    check (jsonb_typeof(overrides) = 'object'),
+  updated_at timestamptz not null default now()
+);
+alter table public.country_prices enable row level security;
+
+drop policy if exists "country_prices: svi vide" on public.country_prices;
+create policy "country_prices: svi vide" on public.country_prices
+  for select to anon, authenticated using (true);
+
+drop policy if exists "country_prices: admin upisuje" on public.country_prices;
+create policy "country_prices: admin upisuje" on public.country_prices
+  for all to authenticated using (public.is_admin()) with check (public.is_admin());
+
+drop trigger if exists country_prices_touch on public.country_prices;
+create trigger country_prices_touch before update on public.country_prices
+  for each row execute function public.touch_updated_at();
+
+-- Iz koje zemlje je stigao upit (kod zemlje, npr. 'de')
+alter table public.inquiries add column if not exists country text
+  check (country is null or country ~ '^[a-z]{2}$');

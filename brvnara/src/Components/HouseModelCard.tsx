@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { softEase } from '../lib/motion'
 import { packagePlans } from '../data/packages'
+import { showsPrices } from '../lib/pricing'
 import { modelCategories, type HouseModel } from '../data/houseModels'
 
 const icon = {
@@ -247,7 +248,7 @@ export default function HouseModelCard({ model, index }: { model: HouseModel; in
                   {plan.name}
                 </div>
                 <div className="mt-1 text-[15px] font-bold leading-none tabular-nums sm:text-base">
-                  {total} €
+                  {showsPrices() ? `${total} €` : plan.pricePerM2}
                 </div>
               </div>
             ))}

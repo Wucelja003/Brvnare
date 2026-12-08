@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { packagePlans } from '../../data/packages'
+import { onRequestLabel, showsPrices } from '../../lib/pricing'
 import { STEPS, getModel, getPackage, priceFor, type ConfigState } from '../../lib/configurator'
 import { softEase } from '../../lib/motion'
 import AnimatedPrice from './AnimatedPrice'
@@ -99,12 +100,21 @@ export default function SummaryCard({
           <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-brand-cream/55">
             {plan ? 'Informativna cena' : `Informativno od · ${shownPlan.name}`}
           </div>
-          <div className="mt-1 font-serif text-4xl font-bold leading-none">
-            <AnimatedPrice value={priceFor(state.area, shownPlan)} />
-          </div>
-          <div className="mt-2 text-xs text-brand-cream/60 tabular-nums">
-            {state.area} m² × {shownPlan.pricePerM2}
-          </div>
+          {showsPrices() ? (
+            <>
+              <div className="mt-1 font-serif text-4xl font-bold leading-none">
+                <AnimatedPrice value={priceFor(state.area, shownPlan)} />
+              </div>
+              <div className="mt-2 text-xs text-brand-cream/60 tabular-nums">
+                {state.area} m² × {shownPlan.pricePerM2}
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="mt-1 font-serif text-3xl font-bold leading-tight">{onRequestLabel(true)}</div>
+              <div className="mt-2 text-xs text-brand-cream/60 tabular-nums">{state.area} m²</div>
+            </>
+          )}
           <div className="mt-2 text-[11px] leading-snug text-brand-cream/45">
             Ključ u ruke · PDV, prevoz i montaža uključeni · bez temeljne ploče.
           </div>

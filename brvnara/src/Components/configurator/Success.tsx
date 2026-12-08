@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { motion, useReducedMotion } from 'motion/react'
-import { formatEur, getModel, getPackage, priceFor, type ConfigState } from '../../lib/configurator'
+import { estimateLabel, getModel, getPackage, type ConfigState } from '../../lib/configurator'
 import { softEase } from '../../lib/motion'
 import { IconCheck } from './ui'
 
@@ -60,7 +60,7 @@ export default function Success({
           { k: 'Model', v: state.source === 'custom' ? 'Sopstveni projekat' : model?.name ?? '—' },
           { k: 'Kvadratura', v: `${state.area} m²` },
           { k: 'Paket', v: plan?.name.toUpperCase() ?? '—' },
-          { k: 'Informativno', v: plan ? formatEur(priceFor(state.area, plan)) : '—' },
+          { k: 'Informativno', v: plan ? estimateLabel(state.area, plan) : '—' },
         ].map((r) => (
           <div key={r.k} className="rounded-2xl bg-brand-brown/[0.05] px-4 py-3">
             <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-brand-brown/50">{r.k}</div>

@@ -3,6 +3,7 @@ import { ArrowUpRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useI18n } from '../../i18n/LanguageContext'
 import { packagePlans } from '../../data/packages'
+import { showsPrices } from '../../lib/pricing'
 import { softEase } from '../../lib/motion'
 
 /** Padajući meni ispod „Paketi" (desktop): tri paketa + prečice */
@@ -58,7 +59,8 @@ export default function PackagesMenu({
                           {p.name}
                         </span>
                         <span className="whitespace-nowrap text-xs font-bold text-brand-brown">
-                          {p.pricePerM2} <span className="font-semibold text-brand-brown/50">{t('nav.perM2')}</span>
+                          {p.pricePerM2}
+                          {showsPrices() && <span className="font-semibold text-brand-brown/50"> {t('nav.perM2')}</span>}
                         </span>
                       </span>
                       <span className="mt-0.5 block truncate text-[12.5px] text-brand-brown/60">{p.tagline}</span>

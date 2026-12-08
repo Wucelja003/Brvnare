@@ -15,6 +15,8 @@ import {
 } from 'lucide-react'
 import { BUCKET_INQUIRIES, supabase } from '../../lib/supabase'
 import { formatEur } from '../../lib/configurator'
+import { getCountry } from '../../data/countries'
+import Flag from '../../Components/Flag'
 import { Button, Card, ConfirmDialog, ErrorBox, PageHeader, Spinner } from '../ui'
 import { errorText, formatDate, inputClass, useToast } from '../utils'
 
@@ -35,6 +37,8 @@ export interface Inquiry {
   phone: string
   email: string
   location: string | null
+  /** Zemlja sa koje je upit poslat (kod, npr. 'de'); stariji upiti je nemaju */
+  country?: string | null
   source: 'catalog' | 'custom'
   model_id: string | null
   model_name: string | null
@@ -85,11 +89,14 @@ function choice(i: Inquiry) {
   return [i.model_name, i.area ? `${i.area} m²` : null, i.package_name].filter(Boolean).join(' · ')
 }
 
+/** „Nemačka" — za upite pre uvođenja zemalja prazno */
+const countryName = (code: string | null | undefined) => (code ? getCountry(code).names.sr : '')
+
 /* ---------- CSV (otvara se u Excelu) ---------- */
 
 function exportCsv(rows: Inquiry[]) {
   const head = [
-    'Datum', 'Status', 'Ime i prezime', 'Telefon', 'E-mail', 'Lokacija', 'Model', 'Kvadratura (m²)',
+    'Datum', 'Status', 'Ime i prezime', 'Telefon', 'E-mail', 'Zemlja', 'Lokacija', 'Model', 'Kvadratura (m²)',
     'Paket', 'Cena po m² (€)', 'Informativna cena (€)', 'Opis projekta', 'Izmena modela', 'Dodatne želje',
     'Prilozi', 'Napomena admina',
   ]
@@ -99,7 +106,7 @@ function exportCsv(rows: Inquiry[]) {
   }
   const lines = rows.map((r) =>
     [
-      formatDate(r.created_at), STATUS[r.status].label, r.name, r.phone, r.email, r.location, r.model_name,
+      formatDate(r.created_at), STATUS[r.status].label, r.name, r.phone, r.email, countryName(r.country), r.location, r.model_name,
       r.area, r.package_name, r.price_per_m2, r.estimated_price, r.project_note,
       r.modify_model ? r.modification || 'Da' : '', r.wishes, r.attachments.length, r.admin_note,
     ]
@@ -307,7 +314,10 @@ export default function InquiriesPage() {
                 >
                   <td className="whitespace-nowrap px-4 py-3.5 text-brand-brown/60">{formatDate(r.created_at)}</td>
                   <td className="px-4 py-3.5">
-                    <div className="text-brand-brown">{r.name}</div>
+                    <div className="flex items-center gap-2 text-brand-brown">
+                      {r.country && <Flag code={getCountry(r.country).code} className="h-[12px] w-4" />}
+                      {r.name}
+                    </div>
                     <div className="text-xs font-normal text-brand-brown/55">{r.email}</div>
                   </td>
                   <td className="px-4 py-3.5 text-brand-brown/80">
@@ -503,6 +513,12 @@ function InquiryDetail({
                 <span className="truncate">{r.email}</span>
               </a>
             </div>
+            {r.country && (
+              <p className="mt-3 flex items-center gap-2 text-sm font-semibold text-brand-brown">
+                <Flag code={getCountry(r.country).code} className="h-[15px] w-5" />
+                {countryName(r.country)}
+              </p>
+            )}
             {r.location && (
               <p className="mt-3 flex items-center gap-2 text-sm text-brand-brown/75">
                 <MapPin className="h-4 w-4 shrink-0" />
@@ -517,7 +533,7 @@ function InquiryDetail({
             <Row label="Model">{r.model_name ?? '—'}</Row>
             <Row label="Kvadratura">{r.area ? `${r.area} m²` : '—'}</Row>
             <Row label="Paket">{r.package_name ?? '—'}</Row>
-            <Row label="Cena po m²">{r.price_per_m2 ? formatEur(r.price_per_m2) : '—'}</Row>
+            <Row label="Cena po m²">{r.price_per_m2 ? formatEur(r.price_per_m2) : r.package_name ? 'Na upit' : '—'}</Row>
             <Row label="Informativna cena">
               <span className="font-serif text-lg font-bold">{r.estimated_price ? formatEur(r.estimated_price) : '—'}</span>
             </Row>

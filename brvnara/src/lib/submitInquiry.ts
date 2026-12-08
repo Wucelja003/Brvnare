@@ -1,10 +1,12 @@
 import {
-  formatEur,
+  estimateLabel,
   getModel,
   getPackage,
   priceFor,
   type ConfigState,
 } from './configurator'
+import { getCountry } from '../data/countries'
+import { pricingCountry, showsPrices } from './pricing'
 import { BUCKET_INQUIRIES, supabase } from './supabase'
 
 /**
@@ -32,8 +34,9 @@ export function inquirySummary(s: ConfigState): string {
   const lines = [
     `Model: ${s.source === 'custom' ? 'Sopstveni projekat kupca' : model?.name ?? '—'}`,
     `Kvadratura: ${s.area} m²`,
-    `Paket: ${plan ? `${plan.name.toUpperCase()} (${plan.pricePerM2}/m²)` : '—'}`,
-    `Informativna cena: ${plan ? formatEur(priceFor(s.area, plan)) : '—'}`,
+    `Zemlja: ${getCountry(pricingCountry()).names.sr}`,
+    `Paket: ${plan ? `${plan.name.toUpperCase()} (${showsPrices() ? `${plan.pricePerM2}/m²` : 'cena na upit'})` : '—'}`,
+    `Informativna cena: ${plan ? estimateLabel(s.area, plan) : '—'}`,
     `Lokacija: ${s.location || '—'}`,
   ]
   if (s.source === 'custom' && s.projectNote.trim())
@@ -74,8 +77,10 @@ async function submitToSupabase(s: ConfigState, files: File[]) {
     attachments.push({ path, name: f.name, size: f.size, type: f.type })
   }
 
-  const { error } = await supabase.from('inquiries').insert({
+  const priced = showsPrices()
+  const row = {
     id,
+    country: pricingCountry(),
     name: s.name.trim(),
     phone: s.phone.trim(),
     email: s.email.trim(),
@@ -86,14 +91,21 @@ async function submitToSupabase(s: ConfigState, files: File[]) {
     area: s.area,
     package_id: plan?.id ?? null,
     package_name: plan?.name.toUpperCase() ?? null,
-    price_per_m2: plan?.priceValue ?? null,
-    estimated_price: plan ? priceFor(s.area, plan) : null,
+    // Cena koju je kupac video (u zemlji bez upisanih cena — nema je)
+    price_per_m2: priced ? (plan?.priceValue ?? null) : null,
+    estimated_price: priced && plan ? priceFor(s.area, plan) : null,
     project_note: s.source === 'custom' ? s.projectNote.trim() || null : null,
     modify_model: s.modifyModel,
     modification: s.modifyModel ? s.modification.trim() || null : null,
     wishes: s.wishes.trim() || null,
     attachments,
-  })
+  }
+  let { error } = await supabase.from('inquiries').insert(row)
+  // Kolona „country" se dodaje SQL-om za cene po zemljama — dok ga ne pokrenete, upit ide bez nje
+  if (error && /country/i.test(error.message)) {
+    const { country: _country, ...withoutCountry } = row
+    ;({ error } = await supabase.from('inquiries').insert(withoutCountry))
+  }
   if (error) throw new Error(`Upit nije sačuvan: ${error.message}`)
 }
 
@@ -115,8 +127,9 @@ export async function submitInquiry(s: ConfigState, files: File[]): Promise<Subm
   data.append('model', s.source === 'custom' ? 'Sopstveni projekat' : model?.name ?? '')
   data.append('kvadratura_m2', String(s.area))
   data.append('paket', plan?.name.toUpperCase() ?? '')
+  data.append('zemlja', getCountry(pricingCountry()).names.sr)
   data.append('cena_po_m2', plan?.pricePerM2 ?? '')
-  data.append('informativna_cena', plan ? formatEur(priceFor(s.area, plan)) : '')
+  data.append('informativna_cena', plan ? estimateLabel(s.area, plan) : '')
   data.append('opis_projekta', s.source === 'custom' ? s.projectNote.trim() : '')
   data.append('izmena_modela', s.modifyModel ? s.modification.trim() || 'Da' : 'Ne')
   data.append('dodatne_zelje', s.wishes.trim())

@@ -12,6 +12,7 @@ import {
 import { ArrowUpRight, Check, FileUp, House, KeyRound, TriangleAlert } from 'lucide-react'
 import { useI18n } from '../i18n/LanguageContext'
 import { packagePlans } from '../data/packages'
+import { showsPrices } from '../lib/pricing'
 import { softEase } from '../lib/motion'
 import CountUp from './fx/CountUp'
 import Eyebrow from './fx/Eyebrow'
@@ -334,11 +335,17 @@ export default function Introduce() {
                 </span>
               </div>
               <div>
-                <p className="whitespace-nowrap font-serif text-brand-brown">
-                  <span className="text-sm font-semibold">{t('intro.pkg.from')} </span>
-                  <span className="text-2xl font-bold sm:text-4xl">{packagePlans[0].pricePerM2}</span>
-                  <span className="text-sm font-semibold"> / m²</span>
-                </p>
+                {showsPrices() ? (
+                  <p className="whitespace-nowrap font-serif text-brand-brown">
+                    <span className="text-sm font-semibold">{t('intro.pkg.from')} </span>
+                    <span className="text-2xl font-bold sm:text-4xl">{packagePlans[0].pricePerM2}</span>
+                    <span className="text-sm font-semibold"> / m²</span>
+                  </p>
+                ) : (
+                  <p className="font-serif text-2xl font-bold leading-tight text-brand-brown sm:text-3xl">
+                    {t('price.onRequestLong')}
+                  </p>
+                )}
                 <ul className="mt-3 space-y-1.5">
                   {packagePlans.map((p, i) => (
                     <li key={p.id} className="flex items-center gap-2">
@@ -355,9 +362,11 @@ export default function Introduce() {
                           transition={{ duration: 0.9, delay: 0.3 + i * 0.15, ease: softEase }}
                         />
                       </span>
-                      <span className="hidden w-12 shrink-0 text-right text-[11px] font-bold tabular-nums text-brand-brown sm:block">
-                        {p.pricePerM2}
-                      </span>
+                      {showsPrices() && (
+                        <span className="hidden w-12 shrink-0 text-right text-[11px] font-bold tabular-nums text-brand-brown sm:block">
+                          {p.pricePerM2}
+                        </span>
+                      )}
                     </li>
                   ))}
                 </ul>

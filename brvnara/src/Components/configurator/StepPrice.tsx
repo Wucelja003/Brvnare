@@ -2,8 +2,9 @@ import { motion, useReducedMotion } from 'motion/react'
 import { houseModels } from '../../data/houseModels'
 import { CalendarClock, Check, TriangleAlert, Wallet } from 'lucide-react'
 import { configuratorPricing, packagePlans } from '../../data/packages'
-import { formatEur, getModel, getPackage, priceFor, type ConfigState } from '../../lib/configurator'
+import { estimateLabel, formatEur, getModel, getPackage, priceFor, type ConfigState } from '../../lib/configurator'
 import { softEase } from '../../lib/motion'
+import { onRequestLabel, priceText, showsPrices } from '../../lib/pricing'
 import AnimatedPrice from './AnimatedPrice'
 import AreaControl from './AreaControl'
 import PricingNote from '../PricingNote'
@@ -23,6 +24,8 @@ export default function StepPrice({
   const plan = getPackage(state.packageId) ?? packagePlans[0]
   const model = getModel(state.modelId)
   const total = priceFor(state.area, plan)
+  // Zemlja bez upisanih cena: umesto obračuna „cena na upit"
+  const priced = showsPrices()
   const max = Math.max(...packagePlans.map((p) => priceFor(state.area, p)))
 
   return (
@@ -43,15 +46,28 @@ export default function StepPrice({
           {state.source === 'custom' ? 'Sopstveni projekat' : model ? `Model ${model.name}` : 'Vaša brvnara'}{' '}
           · paket {plan.name.toUpperCase()}
         </span>
-        <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 font-serif text-2xl font-bold text-brand-cream/85 sm:text-3xl">
-          <span className="rounded-2xl bg-brand-cream/10 px-4 py-2 tabular-nums">{state.area} m²</span>
-          <span className="text-brand-cream/45">×</span>
-          <span className="rounded-2xl bg-brand-cream/10 px-4 py-2 tabular-nums">{plan.pricePerM2}</span>
-          <span className="text-brand-cream/45">=</span>
-        </div>
-        <div className="mt-4 font-serif text-5xl font-bold leading-none tracking-tight sm:text-7xl">
-          <AnimatedPrice value={total} />
-        </div>
+        {priced ? (
+          <>
+            <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 font-serif text-2xl font-bold text-brand-cream/85 sm:text-3xl">
+              <span className="rounded-2xl bg-brand-cream/10 px-4 py-2 tabular-nums">{state.area} m²</span>
+              <span className="text-brand-cream/45">×</span>
+              <span className="rounded-2xl bg-brand-cream/10 px-4 py-2 tabular-nums">{plan.pricePerM2}</span>
+              <span className="text-brand-cream/45">=</span>
+            </div>
+            <div className="mt-4 font-serif text-5xl font-bold leading-none tracking-tight sm:text-7xl">
+              <AnimatedPrice value={total} />
+            </div>
+          </>
+        ) : (
+          <>
+            <div className="mt-5 font-serif text-4xl font-bold leading-tight tracking-tight sm:text-6xl">
+              {onRequestLabel(true)}
+            </div>
+            <p className="mt-3 max-w-xl text-sm leading-relaxed text-brand-cream/75 sm:text-base">
+              {priceText('price.onRequestText')}
+            </p>
+          </>
+        )}
         {/* Napomene ispod obračuna (tekst klijenta) */}
         <ul className="relative mt-7 grid gap-2.5 border-t border-brand-cream/15 pt-6 sm:grid-cols-2">
           {configuratorPricing.notes.map((note, i) => {
@@ -71,6 +87,7 @@ export default function StepPrice({
         </ul>
       </div>
 
+      {priced && (
       <div className="mt-6 space-y-5">
         {/* Primer obračuna za 70 m² */}
         <div className="rounded-[26px] border border-brand-brown/12 bg-white/45 p-5 sm:p-6">
@@ -96,7 +113,7 @@ export default function StepPrice({
                     </span>
                   </td>
                   <td className="whitespace-nowrap py-3 pl-3 text-right font-serif text-lg font-bold tabular-nums text-brand-brown">
-                    {formatEur(priceFor(configuratorPricing.exampleArea, p))}
+                    {estimateLabel(configuratorPricing.exampleArea, p)}
                   </td>
                 </tr>
               ))}
@@ -158,6 +175,7 @@ export default function StepPrice({
           </ul>
         </div>
       </div>
+      )}
 
       <div className="mt-4">
         <PricingNote variant="compact" />
