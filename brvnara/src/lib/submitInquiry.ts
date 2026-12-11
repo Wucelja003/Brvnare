@@ -6,7 +6,7 @@ import {
   type ConfigState,
 } from './configurator'
 import { getCountry } from '../data/countries'
-import { LANG_NAMES, activeLanguage } from '../i18n/translations'
+import { LANG_NAMES_SR, activeLanguage } from '../i18n/translations'
 import { pricingCountry, showsPrices } from './pricing'
 import { BUCKET_INQUIRIES, supabase } from './supabase'
 
@@ -36,7 +36,7 @@ export function inquirySummary(s: ConfigState): string {
     `Model: ${s.source === 'custom' ? 'Sopstveni projekat kupca' : model?.name ?? '—'}`,
     `Kvadratura: ${s.area} m²`,
     `Zemlja: ${getCountry(pricingCountry()).names.sr}`,
-    `Jezik sajta: ${LANG_NAMES[activeLanguage()]}`,
+    `Jezik sajta: ${LANG_NAMES_SR[activeLanguage()]}`,
     `Paket: ${plan ? `${plan.name.toUpperCase()} (${showsPrices() ? `${plan.pricePerM2}/m²` : 'cena na upit'})` : '—'}`,
     `Informativna cena: ${plan ? (showsPrices() ? estimateLabel(s.area, plan) : 'na upit') : '—'}`,
     `Lokacija: ${s.location || '—'}`,
@@ -106,10 +106,13 @@ async function submitToSupabase(s: ConfigState, files: File[]) {
   }
   let payload: Record<string, unknown> = row
   let { error } = await supabase.from('inquiries').insert(payload)
-  // Kolone „country" i „language" dodaju se SQL-om — dok ga ne pokrenete, upit ide bez njih
+  // Kolone „country" i „language" dodaju se SQL-om — dok ga ne pokrenete (ili dok baza
+  // ne dozvoljava novi jezik: „inquiries_language_check"), upit ide bez njih, da se ne izgubi
   for (let i = 0; error && i < 2; i++) {
     const message = error.message
-    const missing = ['country', 'language'].find((c) => c in payload && new RegExp(`\\b${c}\\b`, 'i').test(message))
+    const missing = ['country', 'language'].find(
+      (c) => c in payload && new RegExp(`(^|[^a-z])${c}([^a-z]|$)`, 'i').test(message),
+    )
     if (!missing) break
     const { [missing]: _skipped, ...rest } = payload
     payload = rest
@@ -137,7 +140,7 @@ export async function submitInquiry(s: ConfigState, files: File[]): Promise<Subm
   data.append('kvadratura_m2', String(s.area))
   data.append('paket', plan?.name.toUpperCase() ?? '')
   data.append('zemlja', getCountry(pricingCountry()).names.sr)
-  data.append('jezik', LANG_NAMES[activeLanguage()])
+  data.append('jezik', LANG_NAMES_SR[activeLanguage()])
   data.append('cena_po_m2', plan?.pricePerM2 ?? '')
   data.append('informativna_cena', plan ? estimateLabel(s.area, plan) : '')
   data.append('opis_projekta', s.source === 'custom' ? s.projectNote.trim() : '')

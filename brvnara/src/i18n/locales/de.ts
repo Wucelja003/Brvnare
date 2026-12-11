@@ -176,6 +176,7 @@ const de: Record<string, string> = {
   'homes.titleHighlight': 'gebaut haben',
   'homes.body': 'Einige der Blockhäuser, die wir bisher gebaut haben — außen und innen. Klicken Sie auf ein Foto für die Vollbildansicht.',
   'homes.project': 'Projekt',
+  'homes.photos': '{n} Fotos',
   'homes.open': 'Galerie öffnen',
   'homes.prev': 'Zurück',
   'homes.next': 'Weiter',

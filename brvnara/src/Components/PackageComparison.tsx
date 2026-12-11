@@ -8,8 +8,8 @@ import { useI18n } from '../i18n/LanguageContext'
 const cols = 'grid grid-cols-3 sm:grid-cols-[1.3fr_1fr_1fr_1fr]'
 
 // „Nije uključeno" / „Uključeno…" na svakom jeziku sajta
-const NOT_INCLUDED = /^(nije uklju|nicht inbegriffen|not included|non inclus)/i
-const INCLUDED = /^(uklju|inbegriffen|included|inclus)/i
+const NOT_INCLUDED = /^(nije uklju|nicht inbegriffen|not included|non inclus|не е включ|není v\sceně|ikke inkl|ingår inte)/i
+const INCLUDED = /^(uklju|inbegriffen|included|inclus|включ|v\sceně|inkluder|ingår)/i
 
 /** „Nije uključeno" se prikazuje prigušeno, „Uključeno…" sa kvačicom */
 function Value({ text, strong }: { text: string; strong?: boolean }) {

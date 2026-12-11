@@ -161,6 +161,7 @@ const fr: Record<string, string> = {
   'homes.titleHighlight': 'avons construites',
   'homes.body': 'Quelques-unes des maisons en rondins que nous avons construites — dehors comme dedans. Cliquez sur une photo pour l’afficher en plein écran.',
   'homes.project': 'Projet',
+  'homes.photos': '{n} photos',
   'homes.open': 'Ouvrir la galerie',
   'homes.prev': 'Précédente',
   'homes.next': 'Suivante',

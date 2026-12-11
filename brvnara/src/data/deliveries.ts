@@ -54,7 +54,7 @@ const POINTS: Record<Abroad, [lat: number, lon: number, side?: 'left' | 'below']
 
 /** Kraći natpis na mapi gde je puno ime predugačko */
 const SHORT: Partial<Record<CountryCode, Record<Lang, string>>> = {
-  ba: { sr: 'BiH', en: 'Bosnia', de: 'Bosnien', fr: 'Bosnie' },
+  ba: { sr: 'BiH', en: 'Bosnia', de: 'Bosnien', fr: 'Bosnie', bg: 'БиХ', cs: 'Bosna', da: 'Bosnien', no: 'Bosnia', sv: 'Bosnien' },
 }
 
 /**

@@ -176,6 +176,7 @@ const en: Record<string, string> = {
   'homes.titleHighlight': 'built',
   'homes.body': 'Some of the log homes we have built so far — outside and in. Click a photo to view it full screen.',
   'homes.project': 'Project',
+  'homes.photos': '{n} photos',
   'homes.open': 'Open gallery',
   'homes.prev': 'Previous',
   'homes.next': 'Next',

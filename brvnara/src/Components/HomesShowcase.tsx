@@ -278,7 +278,7 @@ export default function HomesShowcase({ viewAllHref }: { viewAllHref?: string })
                   <span className="min-w-0 flex-1">
                     <span className={`block text-[10px] font-bold tabular-nums tracking-[0.18em] ${on ? 'text-brand-cream/60' : 'text-brand-brown/45'}`}>
                       {num(i)}
-                      {r.photos.length > 1 && ` · ${r.photos.length} foto`}
+                      {r.photos.length > 1 && ` · ${t('homes.photos', { n: r.photos.length })}`}
                     </span>
                     <span className="mt-0.5 block text-sm font-semibold leading-snug">{title(r.id)}</span>
                     <span className={`mt-0.5 hidden truncate text-xs lg:block ${on ? 'text-brand-cream/65' : 'text-brand-brown/55'}`}>

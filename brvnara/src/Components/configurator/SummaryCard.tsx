@@ -27,7 +27,7 @@ export default function SummaryCard({
   nextDisabled: boolean
   busy: boolean
 }) {
-  const { t } = useI18n()
+  const { t, count } = useI18n()
   const model = getModel(state.modelId)
   const plan = getPackage(state.packageId)
   const shownPlan = plan ?? packagePlans[0]
@@ -38,7 +38,7 @@ export default function SummaryCard({
     { k: t('summary.area'), v: `${state.area} m²`, step: 1 },
     { k: t('summary.package'), v: plan ? plan.name.toUpperCase() : t('summary.notChosen'), step: 2 },
     ...(fileCount
-      ? [{ k: t('summary.files'), v: `${fileCount} ${fileCount === 1 ? t('summary.file.one') : t('summary.file.other')}`, step: 4 }]
+      ? [{ k: t('summary.files'), v: count(fileCount, 'summary.file'), step: 4 }]
       : []),
   ]
 

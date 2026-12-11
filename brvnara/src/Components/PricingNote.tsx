@@ -28,7 +28,7 @@ const ICONS: ComponentType<{ className?: string; strokeWidth?: number }>[] = [
 ]
 
 /** „KLJUČ U RUKE" se ističe u tekstu (na svakom jeziku) */
-const TURNKEY = /(KLJUČ U RUKE|SCHLÜSSELFERTIG|TURNKEY|CLÉ EN MAIN)/
+const TURNKEY = /(KLJUČ U RUKE|SCHLÜSSELFERTIG|TURNKEY|CLÉ EN MAIN|ДО КЛЮЧ|NA KLÍČ|NØGLEFÆRDIGT|NØKKELFERDIG|NYCKELFÄRDIGT)/
 
 function emphasize(text: string, className: string) {
   return text.split(TURNKEY).map((part, i) =>

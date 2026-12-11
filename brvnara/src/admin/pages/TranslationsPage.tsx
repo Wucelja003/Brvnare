@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { RotateCcw, Save, Search, X } from 'lucide-react'
 import { defaultModels, defaultPackages, rowToModel, rowToPackage } from '../../lib/catalog'
 import { builtInTranslations, sourceTexts, type ContentTranslationRow } from '../../lib/content'
+import { LANG_NAMES, LANG_NAMES_SR, TRANSLATED, type Translated } from '../../i18n/translations'
 import { Button, Card, ErrorBox, PageHeader, Spinner } from '../ui'
 import { errorText, inputClass, useToast } from '../utils'
 import {
@@ -12,18 +13,10 @@ import {
   saveContentTranslations,
 } from '../data'
 
-/** Prevodi sadržaja (paketi, modeli, cena, rok i plaćanje) na nemački, engleski i francuski */
+/** Prevodi sadržaja (paketi, modeli, cena, rok i plaćanje) — jezik po jezik */
 
-type Col = 'de' | 'en' | 'fr'
-/** Redosled je isti kao u ugrađenom rečniku: [nemački, engleski, francuski] */
-const COLS: { id: Col; label: string }[] = [
-  { id: 'de', label: 'Deutsch' },
-  { id: 'en', label: 'English' },
-  { id: 'fr', label: 'Français' },
-]
-
-type Draft = Record<Col, string>
-const EMPTY: Draft = { de: '', en: '', fr: '' }
+type Draft = Partial<Record<Translated, string>>
+const value = (d: Draft | undefined, l: Translated) => (d?.[l] ?? '').trim()
 const UNUSED = 'Ne koristi se'
 const GROUPS = ['Paketi', 'Modeli', 'Cena, rok i plaćanje', UNUSED] as const
 
@@ -32,18 +25,15 @@ type Status = 'all' | 'missing' | 'edited'
 interface Item {
   text: string
   group: string
-  builtIn?: [string, string, string]
+  builtIn: Draft
 }
 
 const PAGE = 25
 
-const toDraft = (row?: ContentTranslationRow): Draft => ({
-  de: row?.de ?? '',
-  en: row?.en ?? '',
-  fr: row?.fr ?? '',
-})
-const isEmpty = (d: Draft) => COLS.every((c) => !d[c.id].trim())
-const same = (a: Draft = EMPTY, b: Draft = EMPTY) => COLS.every((c) => a[c.id].trim() === b[c.id].trim())
+const toDraft = (row: ContentTranslationRow): Draft =>
+  Object.fromEntries(TRANSLATED.map((l) => [l, row[l] ?? '']))
+const isEmpty = (d: Draft | undefined) => TRANSLATED.every((l) => !value(d, l))
+const same = (a: Draft | undefined, b: Draft | undefined) => TRANSLATED.every((l) => value(a, l) === value(b, l))
 /** 1 tekst, 2 teksta, 5 tekstova */
 function textsWord(n: number) {
   if (n % 10 === 1 && n % 100 !== 11) return 'tekst'
@@ -51,7 +41,7 @@ function textsWord(n: number) {
   return 'tekstova'
 }
 /** Visina polja (za pregledače bez field-sizing) */
-const rowsFor = (text: string) => Math.min(8, Math.max(1, Math.ceil(text.length / 34)))
+const rowsFor = (text: string) => Math.min(8, Math.max(1, Math.ceil(text.length / 52)))
 
 export default function TranslationsPage() {
   const toast = useToast()
@@ -61,6 +51,7 @@ export default function TranslationsPage() {
   const [error, setError] = useState('')
   const [missingTable, setMissingTable] = useState(false)
   const [saving, setSaving] = useState(false)
+  const [lang, setLang] = useState<Translated>(TRANSLATED[0])
   const [query, setQuery] = useState('')
   const [group, setGroup] = useState<string>('')
   const [status, setStatus] = useState<Status>('all')
@@ -82,7 +73,12 @@ export default function TranslationsPage() {
       const known = new Set(texts.map((t) => t.text))
       // Prevodi teksta koji je u međuvremenu izmenjen ili obrisan
       const unused = rows.filter((r) => !known.has(r.source)).map((r) => ({ text: r.source, group: UNUSED }))
-      setItems([...texts, ...unused].map((t) => ({ ...t, builtIn: builtIn[t.text] })))
+      setItems(
+        [...texts, ...unused].map((t) => ({
+          ...t,
+          builtIn: Object.fromEntries(TRANSLATED.map((l) => [l, builtIn[l]?.[t.text] ?? ''])),
+        })),
+      )
       const bySource = Object.fromEntries(rows.map((r) => [r.source, toDraft(r)]))
       setSaved(bySource)
       setDrafts(structuredClone(bySource))
@@ -104,12 +100,18 @@ export default function TranslationsPage() {
     [saved, drafts],
   )
 
-  /** Jezik bez prevoda (ni vašeg ni ugrađenog) — na sajtu se vidi srpski tekst */
-  const missing = useCallback(
-    (item: Item) => COLS.some((c, i) => !drafts[item.text]?.[c.id].trim() && !item.builtIn?.[i]),
-    [drafts],
+  /** Jezici sa nesačuvanim izmenama (tačka na dugmetu jezika) */
+  const dirtyLangs = useMemo(
+    () => new Set(TRANSLATED.filter((l) => dirty.some((s) => value(saved[s], l) !== value(drafts[s], l)))),
+    [dirty, saved, drafts],
   )
-  const edited = useCallback((item: Item) => !isEmpty(drafts[item.text] ?? EMPTY), [drafts])
+
+  /** Bez prevoda na izabrani jezik (ni vašeg ni ugrađenog) — na sajtu se vidi srpski tekst */
+  const missing = useCallback(
+    (item: Item) => !value(drafts[item.text], lang) && !item.builtIn[lang],
+    [drafts, lang],
+  )
+  const edited = useCallback((item: Item) => !!value(drafts[item.text], lang), [drafts, lang])
 
   const counts = useMemo(
     () => ({
@@ -127,24 +129,24 @@ export default function TranslationsPage() {
       if (status === 'missing' && !missing(item)) return false
       if (status === 'edited' && !edited(item)) return false
       if (!q) return true
-      const d = drafts[item.text] ?? EMPTY
-      return [item.text, ...(item.builtIn ?? []), d.de, d.en, d.fr].some((s) => s.toLowerCase().includes(q))
+      return [item.text, item.builtIn[lang] ?? '', value(drafts[item.text], lang)].some((s) =>
+        s.toLowerCase().includes(q),
+      )
     })
-  }, [items, query, group, status, drafts, missing, edited])
+  }, [items, query, group, status, drafts, lang, missing, edited])
 
-  const update = (text: string, col: Col, value: string) =>
-    setDrafts((d) => ({ ...d, [text]: { ...(d[text] ?? EMPTY), [col]: value } }))
+  const update = (text: string, next: string) =>
+    setDrafts((d) => ({ ...d, [text]: { ...d[text], [lang]: next } }))
 
   const save = async () => {
     const rows: ContentTranslationRow[] = []
     const removed: string[] = []
     for (const source of dirty) {
-      const d = drafts[source] ?? EMPTY
+      const d = drafts[source]
       if (isEmpty(d)) {
         if (saved[source]) removed.push(source)
       } else {
-        const value = (c: Col) => d[c].trim() || null
-        rows.push({ source, de: value('de'), en: value('en'), fr: value('fr') })
+        rows.push({ source, ...Object.fromEntries(TRANSLATED.map((l) => [l, value(d, l) || null])) })
       }
     }
     setSaving(true)
@@ -173,12 +175,12 @@ export default function TranslationsPage() {
     <div className="pb-28">
       <PageHeader
         title="Prevodi"
-        text="Tekstovi paketa i modela su već prevedeni na nemački, engleski i francuski (sivi tekst u poljima). Ovde možete da ih promenite: upišite svoj prevod i sačuvajte. Prazno polje = koristi se ugrađeni prevod. Kada promenite srpski tekst paketa ili modela, njegov prevod upišite ponovo."
+        text="Tekstovi paketa i modela su već prevedeni (sivi tekst u poljima). Izaberite jezik, upišite svoj prevod i sačuvajte. Prazno polje = koristi se ugrađeni prevod. Kada promenite srpski tekst paketa ili modela, njegov prevod upišite ponovo."
       />
 
       {missingTable && (
         <Card className="p-5 sm:p-6">
-          <p className="font-semibold text-brand-brown">Tabela za prevode još ne postoji u bazi</p>
+          <p className="font-semibold text-brand-brown">Baza još nije spremna za prevode na sve jezike</p>
           <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-brand-brown/70">
             U Supabase otvorite <strong>SQL Editor → New query</strong>, nalepite sadržaj fajla{' '}
             <code className="rounded bg-brand-brown/[0.07] px-1.5 py-0.5 text-[13px]">supabase/prevodi.sql</code> i kliknite{' '}
@@ -195,6 +197,29 @@ export default function TranslationsPage() {
 
       {items && (
         <>
+          {/* Jezik */}
+          <div role="group" aria-label="Jezik prevoda" className="mb-4 flex flex-wrap gap-2">
+            {TRANSLATED.map((l) => (
+              <button
+                key={l}
+                type="button"
+                aria-pressed={lang === l}
+                onClick={() => {
+                  setLang(l)
+                  setShown(PAGE)
+                }}
+                className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors ${
+                  lang === l
+                    ? 'bg-brand-green text-brand-cream'
+                    : 'bg-white text-brand-brown/75 ring-1 ring-brand-brown/12 hover:bg-brand-brown/[0.05]'
+                }`}
+              >
+                {LANG_NAMES_SR[l]}
+                {dirtyLangs.has(l) && <span className="h-2 w-2 rounded-full bg-[#e2a35c]" title="Nesačuvane izmene" />}
+              </button>
+            ))}
+          </div>
+
           {/* Pretraga i filteri */}
           <div className="mb-5 space-y-3">
             <label className="relative block max-w-xl">
@@ -266,54 +291,46 @@ export default function TranslationsPage() {
 
           <div className="space-y-3">
             {visible.slice(0, shown).map((item) => {
-              const d = drafts[item.text] ?? EMPTY
-              const changed = dirty.includes(item.text)
+              const own = value(drafts[item.text], lang)
+              const builtIn = item.builtIn[lang]
+              const changed = value(saved[item.text], lang) !== own
               return (
-                <Card key={item.text} className="p-4 sm:p-5">
-                  <div className="flex items-start justify-between gap-3">
-                    <p className="text-sm font-semibold leading-relaxed text-brand-brown">
+                <Card key={item.text} className="grid gap-x-6 gap-y-3 p-4 sm:p-5 lg:grid-cols-2">
+                  <div>
+                    <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-brand-brown/45">{item.group}</span>
+                    <p className="mt-1 text-sm font-semibold leading-relaxed text-brand-brown">
                       {changed && (
                         <span className="mr-2 inline-block h-2 w-2 rounded-full bg-[#e2a35c] align-middle" title="Nesačuvane izmene" />
                       )}
                       {item.text}
                     </p>
-                    <span className="shrink-0 rounded-full bg-brand-brown/[0.06] px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-brand-brown/55">
-                      {item.group}
-                    </span>
                   </div>
-                  <div className="mt-3 grid gap-3 lg:grid-cols-3">
-                    {COLS.map((c, i) => {
-                      const own = d[c.id].trim()
-                      const builtIn = item.builtIn?.[i]
-                      return (
-                        <div key={c.id}>
-                          <div className="mb-1 flex items-center justify-between gap-2 text-[11px] font-bold uppercase tracking-[0.12em]">
-                            <span className="text-brand-brown/55">{c.label}</span>
-                            {own ? (
-                              <span className="normal-case tracking-normal text-brand-green">vaš prevod</span>
-                            ) : builtIn ? (
-                              <button
-                                type="button"
-                                onClick={() => update(item.text, c.id, builtIn)}
-                                className="normal-case tracking-normal text-brand-brown/45 underline-offset-2 hover:text-brand-brown hover:underline"
-                              >
-                                izmeni ugrađeni
-                              </button>
-                            ) : (
-                              <span className="normal-case tracking-normal text-[#b4472f]">nema prevoda</span>
-                            )}
-                          </div>
-                          <textarea
-                            rows={rowsFor(own || builtIn || item.text)}
-                            value={d[c.id]}
-                            onChange={(e) => update(item.text, c.id, e.target.value)}
-                            placeholder={builtIn ?? 'Nema prevoda — na sajtu se vidi srpski tekst'}
-                            aria-label={`${c.label}: ${item.text}`}
-                            className={`${inputClass} max-h-72 resize-y leading-relaxed field-sizing-content`}
-                          />
-                        </div>
-                      )
-                    })}
+                  <div>
+                    <div className="mb-1 flex items-center justify-between gap-2 text-[11px] font-bold">
+                      <span className="uppercase tracking-[0.12em] text-brand-brown/55">{LANG_NAMES[lang]}</span>
+                      {own ? (
+                        <span className="text-brand-green">vaš prevod</span>
+                      ) : builtIn ? (
+                        <button
+                          type="button"
+                          onClick={() => update(item.text, builtIn)}
+                          className="text-brand-brown/45 underline-offset-2 hover:text-brand-brown hover:underline"
+                        >
+                          izmeni ugrađeni
+                        </button>
+                      ) : (
+                        <span className="text-[#b4472f]">nema prevoda</span>
+                      )}
+                    </div>
+                    <textarea
+                      lang={lang}
+                      rows={rowsFor(own || builtIn || item.text)}
+                      value={drafts[item.text]?.[lang] ?? ''}
+                      onChange={(e) => update(item.text, e.target.value)}
+                      placeholder={builtIn || 'Nema prevoda — na sajtu se vidi srpski tekst'}
+                      aria-label={`${LANG_NAMES_SR[lang]}: ${item.text}`}
+                      className={`${inputClass} max-h-72 resize-y leading-relaxed field-sizing-content`}
+                    />
                   </div>
                 </Card>
               )

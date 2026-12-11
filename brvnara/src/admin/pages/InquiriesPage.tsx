@@ -16,7 +16,7 @@ import {
 import { BUCKET_INQUIRIES, supabase } from '../../lib/supabase'
 import { formatEur } from '../../lib/configurator'
 import { getCountry } from '../../data/countries'
-import { LANG_NAMES } from '../../i18n/translations'
+import { LANG_NAMES_SR } from '../../i18n/translations'
 import Flag from '../../Components/Flag'
 import { Button, Card, ConfirmDialog, ErrorBox, PageHeader, Spinner } from '../ui'
 import { errorText, formatDate, inputClass, useToast } from '../utils'
@@ -95,8 +95,8 @@ function choice(i: Inquiry) {
 /** „Nemačka" — za upite pre uvođenja zemalja prazno */
 const countryName = (code: string | null | undefined) => (code ? getCountry(code).names.sr : '')
 
-/** „Deutsch" — za starije upite prazno */
-const languageName = (lang: string | null | undefined) => (lang ? (LANG_NAMES as Record<string, string>)[lang] ?? lang : '')
+/** „Nemački" — za starije upite prazno */
+const languageName = (lang: string | null | undefined) => (lang ? (LANG_NAMES_SR as Record<string, string>)[lang] ?? lang : '')
 
 /* ---------- CSV (otvara se u Excelu) ---------- */
 

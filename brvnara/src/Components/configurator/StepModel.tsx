@@ -34,7 +34,7 @@ export default function StepModel({
   files: File[]
   setFiles: (f: File[]) => void
 }) {
-  const { t } = useI18n()
+  const { t, count } = useI18n()
   const reduce = useReducedMotion()
   const [filter, setFilter] = useState('sve')
   const [details, setDetails] = useState<HouseModel | null>(null)
@@ -178,8 +178,7 @@ export default function StepModel({
                             <div className="flex items-baseline justify-between gap-3">
                               <h3 className="text-2xl text-brand-green">{m.name}</h3>
                               <span className="text-[11px] font-semibold text-brand-brown/60">
-                                {m.bedrooms} {t(m.bedrooms === 1 ? 'stepModel.room.one' : 'stepModel.room.other')} ·{' '}
-                                {m.bathrooms} {t(m.bathrooms === 1 ? 'stepModel.bath.one' : 'stepModel.bath.other')}
+                                {count(m.bedrooms, 'stepModel.room')} · {count(m.bathrooms, 'stepModel.bath')}
                               </span>
                             </div>
                             <p className="mt-1 text-sm text-brand-brown/65">{m.tagline}</p>

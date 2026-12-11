@@ -8,9 +8,13 @@ import sr from './locales/sr'
  * posetilac iz Nemačke ne preuzima francuski i obrnuto.
  */
 
-export type Lang = 'sr' | 'en' | 'de' | 'fr'
+export type Lang = 'sr' | 'en' | 'de' | 'fr' | 'bg' | 'cs' | 'da' | 'no' | 'sv'
 
-export const LANGS: Lang[] = ['sr', 'en', 'de', 'fr']
+export const LANGS: Lang[] = ['sr', 'en', 'de', 'fr', 'bg', 'cs', 'da', 'no', 'sv']
+
+/** Jezici na koje se prevodi sa srpskog */
+export type Translated = Exclude<Lang, 'sr'>
+export const TRANSLATED = LANGS.filter((l): l is Translated => l !== 'sr')
 
 /** Naziv jezika na tom jeziku (za izbor jezika) */
 export const LANG_NAMES: Record<Lang, string> = {
@@ -18,16 +22,39 @@ export const LANG_NAMES: Record<Lang, string> = {
   en: 'English',
   de: 'Deutsch',
   fr: 'Français',
+  bg: 'Български',
+  cs: 'Čeština',
+  da: 'Dansk',
+  no: 'Norsk',
+  sv: 'Svenska',
+}
+
+/** Naziv jezika na srpskom (za admin panel i poruke kompaniji) */
+export const LANG_NAMES_SR: Record<Lang, string> = {
+  sr: 'Srpski',
+  en: 'Engleski',
+  de: 'Nemački',
+  fr: 'Francuski',
+  bg: 'Bugarski',
+  cs: 'Češki',
+  da: 'Danski',
+  no: 'Norveški',
+  sv: 'Švedski',
 }
 
 type Dict = Record<string, string>
 
 const dicts: Partial<Record<Lang, Dict>> = { sr }
 
-const loaders: Record<Exclude<Lang, 'sr'>, () => Promise<{ default: Dict }>> = {
+const loaders: Record<Translated, () => Promise<{ default: Dict }>> = {
   en: () => import('./locales/en'),
   de: () => import('./locales/de'),
   fr: () => import('./locales/fr'),
+  bg: () => import('./locales/bg'),
+  cs: () => import('./locales/cs'),
+  da: () => import('./locales/da'),
+  no: () => import('./locales/no'),
+  sv: () => import('./locales/sv'),
 }
 
 /** Preuzima prevod jezika (jednom); posle toga je odmah dostupan */
@@ -55,8 +82,16 @@ export function setActiveLang(lang: Lang, swiss = false) {
 
 export const activeLanguage = () => activeLang
 
-/** Švajcarski pravopis za nemački (bez „ß") */
-export const localText = (s: string) => (swissGerman ? s.replace(/ß/g, 'ss') : s)
+/**
+ * Pravopis trenutnog jezika: švajcarski nemački bez „ß", a u češkom predlozi i
+ * veznici od jednog slova („v ceně", „s krbem") ne ostaju sami na kraju reda.
+ */
+export function localText(s: string): string {
+  if (swissGerman) return s.replace(/ß/g, 'ss')
+  if (activeLang === 'cs')
+    return s.replace(/(^|[\s(„*])((?:[ksvzouai] )+)/gi, (_, before: string, words: string) => before + words.replace(/ /g, '\u00a0'))
+  return s
+}
 
 /** Tekst po ključu na trenutnom jeziku (ili zadatom); ako prevod nedostaje — srpski */
 export function translate(key: string, lang: Lang = activeLang): string {
@@ -64,18 +99,39 @@ export function translate(key: string, lang: Lang = activeLang): string {
   return lang === activeLang ? localText(text) : text
 }
 
+/**
+ * Reč uz broj: 1 soubor, 2 soubory, 5 souborů. Oblici su `key.one`, `key.few` i
+ * `key.other`; jezik bez posebnog oblika za „few" koristi `other`.
+ */
+export function translatePlural(key: string, n: number, lang: Lang = activeLang): string {
+  const form = `${key}.${new Intl.PluralRules(lang).select(n)}`
+  return translate(form in (dicts[lang] ?? sr) ? form : `${key}.other`, lang)
+}
+
 /** Zamena {ime} u tekstu: fill('Model {name}', { name: 'Breza' }) */
 export function fill(text: string, values: Record<string, string | number>): string {
   return text.replace(/\{(\w+)\}/g, (m, k: string) => (k in values ? String(values[k]) : m))
 }
 
-/** Procenat: „50%" (srpski, engleski), „50 %" (nemački, francuski) */
-export const percent = (n: number | string) => `${n}${activeLang === 'de' || activeLang === 'fr' ? '\u00a0' : ''}%`
+/** Jezici koji procenat pišu sa razmakom: „50 %" umesto „50%" */
+const SPACED_PERCENT: Lang[] = ['de', 'fr', 'cs', 'da', 'no', 'sv']
+
+/** Procenat na trenutnom jeziku: „50%" ili „50 %" */
+export const percent = (n: number | string) => `${n}${SPACED_PERCENT.includes(activeLang) ? '\u00a0' : ''}%`
+
+/** „50%" u tekstu → „50 %" na jezicima koji ga tako pišu */
+export const spacePercent = (s: string, lang: Lang) =>
+  SPACED_PERCENT.includes(lang) ? s.replace(/(\d)%/g, '$1\u00a0%') : s
 
 /** Oznaka za brojeve i datume na trenutnom jeziku (sr-RS, de-CH…) */
 export function numberLocale(lang: Lang = activeLang): string {
   if (lang === 'sr') return 'sr-RS'
   if (lang === 'en') return 'en-IE'
   if (lang === 'fr') return 'fr-FR'
+  if (lang === 'bg') return 'bg-BG'
+  if (lang === 'cs') return 'cs-CZ'
+  if (lang === 'da') return 'da-DK'
+  if (lang === 'no') return 'nb-NO'
+  if (lang === 'sv') return 'sv-SE'
   return swissGerman ? 'de-CH' : 'de-DE'
 }

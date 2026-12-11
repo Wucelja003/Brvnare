@@ -56,7 +56,7 @@ export default function FaqSection() {
   const q = query.trim().toLowerCase()
   const filtered = faqs.filter((faq) => {
     const matchesTag = activeTag === 'all' || faq.tag === activeTag
-    const matchesQuery = !q || `${faq.question} ${faq.answer}`.toLowerCase().includes(q)
+    const matchesQuery = !q || `${faq.question} ${faq.answer}`.replace(/\u00a0/g, ' ').toLowerCase().includes(q)
     return matchesTag && matchesQuery
   })
 

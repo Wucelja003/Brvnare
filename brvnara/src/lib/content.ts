@@ -9,7 +9,7 @@ import {
   type PackagePlan,
 } from '../data/packages'
 import { houseModels, modelCategories, type HouseModel } from '../data/houseModels'
-import { activeLanguage, localText, type Lang } from '../i18n/translations'
+import { activeLanguage, localText, spacePercent, type Lang, type Translated } from '../i18n/translations'
 import { applyPrices } from './pricing'
 import { supabase } from './supabase'
 
@@ -19,15 +19,11 @@ import { supabase } from './supabase'
  * Paketi, modeli i tekstovi o ceni, roku i plaćanju pišu se na srpskom (u kodu
  * i u admin panelu). Prevod se traži po srpskom tekstu: prvo među prevodima
  * iz admin panela (tabela `content_translations`), pa među ugrađenim
- * prevodima (i18n/contentTranslations.ts). Tekst bez prevoda ostaje na srpskom.
+ * prevodima (i18n/content/*.ts). Tekst bez prevoda ostaje na srpskom.
  *
  * Kao i cene, prevod se upisuje u postojeće nizove (`packagePlans`,
  * `houseModels`…), pa ih komponente koriste kao i do sada.
  */
-
-type Translated = Exclude<Lang, 'sr'>
-/** Redosled prevoda u ugrađenom rečniku: [nemački, engleski, francuski] */
-const COLUMN: Record<Translated, number> = { de: 0, en: 1, fr: 2 }
 
 /** Srpski izvor (ugrađeni podaci; paketi i modeli se zamene podacima iz baze) */
 const source = {
@@ -42,27 +38,37 @@ const source = {
   priceFactors: structuredClone(priceFactors),
 }
 
-let builtIn: Record<string, [string, string, string]> | null = null
+type Dict = Record<string, string>
+/** Ugrađeni prevodi po jeziku — posetilac preuzima samo svoj jezik */
+const loaders: Record<Translated, () => Promise<{ default: Dict }>> = {
+  de: () => import('../i18n/content/de'),
+  en: () => import('../i18n/content/en'),
+  fr: () => import('../i18n/content/fr'),
+  bg: () => import('../i18n/content/bg'),
+  cs: () => import('../i18n/content/cs'),
+  da: () => import('../i18n/content/da'),
+  no: () => import('../i18n/content/no'),
+  sv: () => import('../i18n/content/sv'),
+}
+const builtIn: Partial<Record<Translated, Dict>> = {}
 const fromAdmin: Partial<Record<Translated, Map<string, string>>> = {}
 
 /** Ugrađeni prevodi sadržaja — preuzimaju se samo za strane jezike */
 export async function loadContent(lang: Lang) {
-  if (lang === 'sr' || builtIn) return
-  builtIn = (await import('../i18n/contentTranslations')).default
+  if (lang === 'sr' || builtIn[lang]) return
+  builtIn[lang] = (await loaders[lang]()).default
 }
 
-/** Ugrađeni prevod srpskog teksta (za admin panel) */
+/** Ugrađeni prevodi srpskih tekstova na sve jezike (za admin panel) */
 export async function builtInTranslations() {
-  await loadContent('de')
-  return builtIn ?? {}
+  await Promise.all((Object.keys(loaders) as Translated[]).map(loadContent))
+  return builtIn
 }
 
 export function translateText(text: string, lang: Lang = activeLanguage()): string {
   if (lang === 'sr' || !text.trim()) return text
   const own = fromAdmin[lang]?.get(text)
-  const result = localText(own || builtIn?.[text]?.[COLUMN[lang]] || text)
-  // „50%" → „50 %" na nemačkom i francuskom
-  return lang === 'de' || lang === 'fr' ? result.replace(/(\d)%/g, '$1\u00a0%') : result
+  return spacePercent(localText(own || builtIn[lang]?.[text] || text), lang)
 }
 
 /** Polja koja se ne prevode (oznake, brojevi, slike, nazivi modela i paketa) */
@@ -110,13 +116,8 @@ export function setCatalogSource(packages: PackagePlan[] | null, models: HouseMo
 
 /* ---------- Prevodi iz admin panela ---------- */
 
-export interface ContentTranslationRow {
-  source: string
-  de: string | null
-  en: string | null
-  fr: string | null
-  updated_at?: string
-}
+/** Srpski tekst i prevodi po jezicima (kolona = oznaka jezika) */
+export type ContentTranslationRow = { source: string } & Partial<Record<Translated, string | null>>
 
 const cacheKey = (lang: Lang) => `dreamofhome-content-${lang}`
 
