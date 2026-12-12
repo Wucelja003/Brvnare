@@ -49,6 +49,12 @@ const loaders: Record<Translated, () => Promise<{ default: Dict }>> = {
   da: () => import('../i18n/content/da'),
   no: () => import('../i18n/content/no'),
   sv: () => import('../i18n/content/sv'),
+  sl: () => import('../i18n/content/sl'),
+  sk: () => import('../i18n/content/sk'),
+  hu: () => import('../i18n/content/hu'),
+  ro: () => import('../i18n/content/ro'),
+  el: () => import('../i18n/content/el'),
+  tr: () => import('../i18n/content/tr'),
 }
 const builtIn: Partial<Record<Translated, Dict>> = {}
 const fromAdmin: Partial<Record<Translated, Map<string, string>>> = {}

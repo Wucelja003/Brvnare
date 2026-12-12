@@ -140,7 +140,10 @@ export default function AboutPage() {
                   <CountUp to={f.value} />
                   {f.suffix}
                 </p>
-                <p className={`mt-2 text-[11px] font-bold uppercase tracking-[0.16em] ${i === 0 ? 'text-brand-cream/70' : 'text-brand-brown/60'}`}>
+                {/* Duga složenica („betalingsrater") na uskom telefonu se rastavlja na kraju reda */}
+                <p
+                  className={`mt-2 text-[11px] font-bold uppercase tracking-[0.16em] hyphens-auto [overflow-wrap:anywhere] max-[359px]:tracking-[0.06em] ${i === 0 ? 'text-brand-cream/70' : 'text-brand-brown/60'}`}
+                >
                   {f.label}
                 </p>
                 <p className={`mt-1.5 text-sm leading-snug ${i === 0 ? 'text-brand-cream/65' : 'text-brand-brown/70'}`}>{f.text}</p>

@@ -55,9 +55,9 @@ function PlanCard({ plan, index }: { plan: PackagePlan; index: number }) {
           />
         )}
 
-        {/* Naziv + oznaka */}
-        <div className="relative flex items-start justify-between gap-3">
-          <div>
+        {/* Naziv + oznaka — duga oznaka (npr. „Rekommenderas") prelazi iznad naziva */}
+        <div className="relative flex flex-wrap-reverse items-end justify-between gap-3">
+          <div className="min-w-0 flex-1 basis-[9rem]">
             <h3 className={`font-serif text-[1.7rem] font-bold uppercase tracking-[0.08em] ${featured ? 'text-brand-cream' : 'text-brand-green'}`}>
               {plan.name}
             </h3>
@@ -85,7 +85,8 @@ function PlanCard({ plan, index }: { plan: PackagePlan; index: number }) {
               <span className={`pb-1.5 text-sm font-semibold ${featured ? 'text-brand-cream/60' : 'text-brand-brown/55'}`}>/ m²</span>
             </>
           ) : (
-            <span className="font-serif text-[2.4rem] font-bold leading-[0.95] tracking-tight">{plan.pricePerM2}</span>
+            // Na vrlo uskom telefonu (ispod 360 px) „Na povpraševanje" / „κατόπιν αιτήματος" dobija manja slova
+            <span className="font-serif text-[2.3rem] font-bold leading-[0.95] tracking-tight max-[359px]:text-[1.9rem]">{plan.pricePerM2}</span>
           )}
         </div>
 

@@ -116,8 +116,10 @@ export default function SplitHeading({
   )
   const preWords = words.filter((x) => !x.hl)
   const hlWords = words.filter((x) => x.hl)
-  // Kratka istaknuta fraza (do 3 reči) se ne prelama — „ključ u / ruke" ne izgleda dobro
-  const keepTogether = hlWords.length > 1 && hlWords.length <= 3
+  // Kratka istaknuta fraza (do 3 reči) se ne prelama — „ključ u / ruke" ne izgleda dobro.
+  // Duža fraza („pe măsura dumneavoastră") sme da se prelomi, inače izlazi van ekrana na telefonu,
+  // a na vrlo uskom telefonu (ispod 360 px) sme da se prelomi i kratka.
+  const keepTogether = hlWords.length > 1 && hlWords.length <= 3 && (highlight ?? '').length <= 18
 
   return (
     <Heading aria-label={label} initial="hidden" {...trigger} className={className}>
@@ -137,7 +139,7 @@ export default function SplitHeading({
         <span aria-hidden="true">
           {(preWords.length > 0 || image) && ' '}
           {stack && preWords.length > 0 && <br className={stack === 'mobile' ? 'sm:hidden' : undefined} />}
-          <span className={keepTogether ? 'whitespace-nowrap' : undefined}>
+          <span className={keepTogether ? 'min-[360px]:whitespace-nowrap' : undefined}>
             {hlWords.map(({ w }, j) => (
               <span key={j}>
                 {wordEl(w, true, preWords.length + j)}

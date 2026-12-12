@@ -8,9 +8,9 @@ import sr from './locales/sr'
  * posetilac iz Nemačke ne preuzima francuski i obrnuto.
  */
 
-export type Lang = 'sr' | 'en' | 'de' | 'fr' | 'bg' | 'cs' | 'da' | 'no' | 'sv'
+export type Lang = 'sr' | 'en' | 'de' | 'fr' | 'bg' | 'cs' | 'da' | 'no' | 'sv' | 'sl' | 'sk' | 'hu' | 'ro' | 'el' | 'tr'
 
-export const LANGS: Lang[] = ['sr', 'en', 'de', 'fr', 'bg', 'cs', 'da', 'no', 'sv']
+export const LANGS: Lang[] = ['sr', 'en', 'de', 'fr', 'bg', 'cs', 'da', 'no', 'sv', 'sl', 'sk', 'hu', 'ro', 'el', 'tr']
 
 /** Jezici na koje se prevodi sa srpskog */
 export type Translated = Exclude<Lang, 'sr'>
@@ -27,6 +27,12 @@ export const LANG_NAMES: Record<Lang, string> = {
   da: 'Dansk',
   no: 'Norsk',
   sv: 'Svenska',
+  sl: 'Slovenščina',
+  sk: 'Slovenčina',
+  hu: 'Magyar',
+  ro: 'Română',
+  el: 'Ελληνικά',
+  tr: 'Türkçe',
 }
 
 /** Naziv jezika na srpskom (za admin panel i poruke kompaniji) */
@@ -40,6 +46,12 @@ export const LANG_NAMES_SR: Record<Lang, string> = {
   da: 'Danski',
   no: 'Norveški',
   sv: 'Švedski',
+  sl: 'Slovenački',
+  sk: 'Slovački',
+  hu: 'Mađarski',
+  ro: 'Rumunski',
+  el: 'Grčki',
+  tr: 'Turski',
 }
 
 type Dict = Record<string, string>
@@ -55,6 +67,12 @@ const loaders: Record<Translated, () => Promise<{ default: Dict }>> = {
   da: () => import('./locales/da'),
   no: () => import('./locales/no'),
   sv: () => import('./locales/sv'),
+  sl: () => import('./locales/sl'),
+  sk: () => import('./locales/sk'),
+  hu: () => import('./locales/hu'),
+  ro: () => import('./locales/ro'),
+  el: () => import('./locales/el'),
+  tr: () => import('./locales/tr'),
 }
 
 /** Preuzima prevod jezika (jednom); posle toga je odmah dostupan */
@@ -83,13 +101,14 @@ export function setActiveLang(lang: Lang, swiss = false) {
 export const activeLanguage = () => activeLang
 
 /**
- * Pravopis trenutnog jezika: švajcarski nemački bez „ß", a u češkom predlozi i
- * veznici od jednog slova („v ceně", „s krbem") ne ostaju sami na kraju reda.
+ * Pravopis trenutnog jezika: švajcarski nemački bez „ß", a u češkom, slovačkom i
+ * slovenačkom predlozi i veznici od jednog slova („v ceně", „s krbem") ne ostaju
+ * sami na kraju reda.
  */
 export function localText(s: string): string {
   if (swissGerman) return s.replace(/ß/g, 'ss')
-  if (activeLang === 'cs')
-    return s.replace(/(^|[\s(„*])((?:[ksvzouai] )+)/gi, (_, before: string, words: string) => before + words.replace(/ /g, '\u00a0'))
+  if (activeLang === 'cs' || activeLang === 'sk' || activeLang === 'sl')
+    return s.replace(/(^|[\s(„*])((?:[ksvzouaih] )+)/gi, (_, before: string, words: string) => before + words.replace(/ /g, '\u00a0'))
   return s
 }
 
@@ -100,8 +119,8 @@ export function translate(key: string, lang: Lang = activeLang): string {
 }
 
 /**
- * Reč uz broj: 1 soubor, 2 soubory, 5 souborů. Oblici su `key.one`, `key.few` i
- * `key.other`; jezik bez posebnog oblika za „few" koristi `other`.
+ * Reč uz broj: 1 soubor, 2 soubory, 5 souborů. Oblici su `key.one`, `key.two` (samo
+ * slovenački, dvojina), `key.few` i `key.other`; oblik koji jezik nema je `other`.
  */
 export function translatePlural(key: string, n: number, lang: Lang = activeLang): string {
   const form = `${key}.${new Intl.PluralRules(lang).select(n)}`
@@ -114,10 +133,22 @@ export function fill(text: string, values: Record<string, string | number>): str
 }
 
 /** Jezici koji procenat pišu sa razmakom: „50 %" umesto „50%" */
-const SPACED_PERCENT: Lang[] = ['de', 'fr', 'cs', 'da', 'no', 'sv']
+const SPACED_PERCENT: Lang[] = ['de', 'fr', 'cs', 'da', 'no', 'sv', 'sl', 'sk']
 
-/** Procenat na trenutnom jeziku: „50%" ili „50 %" */
-export const percent = (n: number | string) => `${n}${SPACED_PERCENT.includes(activeLang) ? '\u00a0' : ''}%`
+/** Jezici koji znak za procenat pišu ispred broja: „%50" (turski) */
+const PERCENT_FIRST: Lang[] = ['tr']
+
+/** Znak za procenat na trenutnom jeziku — šta ide ispred, a šta iza broja */
+export const percentSign = () =>
+  PERCENT_FIRST.includes(activeLang)
+    ? { before: '%', after: '' }
+    : { before: '', after: `${SPACED_PERCENT.includes(activeLang) ? '\u00a0' : ''}%` }
+
+/** Procenat na trenutnom jeziku: „50%", „50 %" ili „%50" */
+export const percent = (n: number | string) => {
+  const { before, after } = percentSign()
+  return `${before}${n}${after}`
+}
 
 /** „50%" u tekstu → „50 %" na jezicima koji ga tako pišu */
 export const spacePercent = (s: string, lang: Lang) =>
@@ -133,5 +164,11 @@ export function numberLocale(lang: Lang = activeLang): string {
   if (lang === 'da') return 'da-DK'
   if (lang === 'no') return 'nb-NO'
   if (lang === 'sv') return 'sv-SE'
+  if (lang === 'sl') return 'sl-SI'
+  if (lang === 'sk') return 'sk-SK'
+  if (lang === 'hu') return 'hu-HU'
+  if (lang === 'ro') return 'ro-RO'
+  if (lang === 'el') return 'el-GR'
+  if (lang === 'tr') return 'tr-TR'
   return swissGerman ? 'de-CH' : 'de-DE'
 }

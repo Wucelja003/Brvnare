@@ -34,7 +34,7 @@ const POINTS: Record<Abroad, [lat: number, lon: number, side?: 'left' | 'below']
   sk: [48.7, 19.5],
   hu: [47.15, 19.4],
   pl: [52.0, 19.3],
-  fr: [46.7, 2.5, 'left'],
+  fr: [47.6, 2.0, 'left'],
   be: [50.6, 4.6, 'left'],
   nl: [52.2, 5.6, 'left'],
   dk: [56.0, 9.3, 'left'],
@@ -54,7 +54,7 @@ const POINTS: Record<Abroad, [lat: number, lon: number, side?: 'left' | 'below']
 
 /** Kraći natpis na mapi gde je puno ime predugačko */
 const SHORT: Partial<Record<CountryCode, Record<Lang, string>>> = {
-  ba: { sr: 'BiH', en: 'Bosnia', de: 'Bosnien', fr: 'Bosnie', bg: 'БиХ', cs: 'Bosna', da: 'Bosnien', no: 'Bosnia', sv: 'Bosnien' },
+  ba: { sr: 'BiH', en: 'Bosnia', de: 'Bosnien', fr: 'Bosnie', bg: 'БиХ', cs: 'Bosna', da: 'Bosnien', no: 'Bosnia', sv: 'Bosnien', sl: 'BiH', sk: 'Bosna', hu: 'Bosznia', ro: 'Bosnia', el: 'Βοσνία', tr: 'Bosna' },
 }
 
 /**

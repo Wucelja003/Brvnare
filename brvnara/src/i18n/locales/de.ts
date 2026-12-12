@@ -383,7 +383,7 @@ const de: Record<string, string> = {
   'about.fact.days': 'Bauzeit ab Vertrag und Anzahlung',
   'about.fact.perM2': 'pro m²',
   'about.fact.threePackages': 'drei Pakete: STANDARD, PREMIUM, LUX',
-  'about.fact.packages': 'Ausstattungspakete',
+  'about.fact.packages': 'Ausstattungs\u00adpakete',
   'about.fact.steps': 'Schritte',
   'about.fact.stepsText': 'vom ersten Gespräch bis zum Schlüssel',
   'about.fact.payments': 'Zahlungsraten',

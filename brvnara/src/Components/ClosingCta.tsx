@@ -103,7 +103,13 @@ export default function ClosingCta() {
               highlight={t('closing.tag2')}
               delay={0.1}
               stack
-              className="font-serif text-5xl leading-[1] tracking-tight text-brand-cream sm:text-7xl lg:text-[6.5rem]"
+              // Duga reč („construisons.") na telefonu mora da stane u širinu ekrana; na vrlo uskom
+              // telefonu (ispod 360 px) i kraći red („Noi construim.") dobija malo manja slova
+              className={`font-serif leading-[1] tracking-tight text-brand-cream sm:text-7xl lg:text-[6.5rem] ${
+                /\S{12,}/.test(`${t('closing.tag1')} ${t('closing.tag2')}`)
+                  ? 'text-[10.6vw]'
+                  : 'text-5xl max-[359px]:text-[12.5vw]'
+              }`}
               highlightClassName="font-normal italic text-[#ecd9b4]"
             />
           </div>

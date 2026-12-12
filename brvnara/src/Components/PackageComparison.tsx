@@ -8,8 +8,8 @@ import { useI18n } from '../i18n/LanguageContext'
 const cols = 'grid grid-cols-3 sm:grid-cols-[1.3fr_1fr_1fr_1fr]'
 
 // „Nije uključeno" / „Uključeno…" na svakom jeziku sajta
-const NOT_INCLUDED = /^(nije uklju|nicht inbegriffen|not included|non inclus|не е включ|není v\sceně|ikke inkl|ingår inte)/i
-const INCLUDED = /^(uklju|inbegriffen|included|inclus|включ|v\sceně|inkluder|ingår)/i
+const NOT_INCLUDED = /^(nije uklju|nicht inbegriffen|not included|non inclus|не е включ|není v\sceně|ikke inkl|ingår inte|ni\svključ|nie\sje\sv\scene|nem\startoz|nu\seste\sinclus|δεν\sπεριλαμβ|dahil\sdeğil)/i
+const INCLUDED = /^(uklju|inbegriffen|included|inclus|включ|v\sceně|inkluder|ingår|vključ|v\scene|tartoz|inclus|περιλαμβ|dahil)/i
 
 /** „Nije uključeno" se prikazuje prigušeno, „Uključeno…" sa kvačicom */
 function Value({ text, strong }: { text: string; strong?: boolean }) {
@@ -17,14 +17,14 @@ function Value({ text, strong }: { text: string; strong?: boolean }) {
   const yes = INCLUDED.test(text)
   if (no)
     return (
-      <span className="inline-flex items-start gap-2 text-brand-brown/45">
+      <span className="inline-flex min-w-0 items-start gap-2 text-brand-brown/45 hyphens-auto [overflow-wrap:anywhere]">
         <span className="mt-[7px] hidden h-px w-3 shrink-0 bg-brand-brown/40 sm:block" />
         {text}
       </span>
     )
   return (
     <span
-      className={`inline-flex items-start gap-2 [overflow-wrap:anywhere] ${
+      className={`inline-flex min-w-0 items-start gap-2 hyphens-auto [overflow-wrap:anywhere] ${
         strong ? 'font-serif text-xl font-bold text-brand-brown sm:text-2xl' : 'text-brand-brown/90'
       }`}
     >

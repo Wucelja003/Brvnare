@@ -4,7 +4,7 @@ import { paymentSchedule } from '../data/packages'
 import { softEase } from '../lib/motion'
 import CountUp from './fx/CountUp'
 import { useI18n } from '../i18n/LanguageContext'
-import { percent } from '../i18n/translations'
+import { percent, percentSign } from '../i18n/translations'
 
 const ICONS = [FileSignature, House, KeyRound]
 // Tri nijanse braon — od najtamnije (avans) ka najsvetlijoj
@@ -64,7 +64,9 @@ export default function PaymentSchedule() {
             >
               <div className="flex items-start justify-between gap-3">
                 <span className="font-serif text-5xl font-bold leading-none text-brand-brown sm:text-6xl">
-                  <CountUp to={s.percent} />{percent('')}
+                  {percentSign().before}
+                  <CountUp to={s.percent} />
+                  {percentSign().after}
                 </span>
                 <span className="relative grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-brand-brown text-brand-cream">
                   <Icon className="h-5 w-5" strokeWidth={1.8} />

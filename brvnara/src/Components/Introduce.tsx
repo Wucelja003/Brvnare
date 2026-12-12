@@ -129,7 +129,7 @@ function Photo({ src, alt, position = 'center' }: { src: string; alt: string; po
 function Label({ children, dark = false }: { children: ReactNode; dark?: boolean }) {
   return (
     <span
-      className={`inline-flex items-center gap-2 whitespace-nowrap rounded-full px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.14em] sm:tracking-[0.18em] ${
+      className={`inline-flex items-center gap-2 rounded-2xl px-3 py-1.5 text-[10px] font-bold uppercase leading-[1.5] tracking-[0.14em] sm:whitespace-nowrap sm:rounded-full sm:tracking-[0.18em] ${
         dark ? 'bg-brand-cream/12 text-brand-cream/80' : 'bg-brand-brown/[0.07] text-brand-brown/70'
       }`}
     >
@@ -318,11 +318,12 @@ export default function Introduce() {
                   <CountUp to={90} />
                 </span>
               </div>
-              <p className="mt-1 text-[11px] font-bold uppercase tracking-[0.18em] text-brand-cream/75">
+              {/* Duga reč („calendaristice") na uskom telefonu se rastavlja na kraju reda */}
+              <p className="mt-1 text-[11px] font-bold uppercase tracking-[0.18em] text-brand-cream/75 hyphens-auto [overflow-wrap:anywhere] max-[359px]:tracking-[0.06em]">
                 {t('intro.days.unit')}
               </p>
               <DaysTimeline />
-              <p className="mt-3 text-xs leading-snug text-brand-cream/60">{t('intro.days.text')}</p>
+              <p className="mt-3 text-xs leading-snug text-brand-cream/60 hyphens-auto [overflow-wrap:anywhere]">{t('intro.days.text')}</p>
             </div>
           </Tile>
 
@@ -337,13 +338,18 @@ export default function Introduce() {
               </div>
               <div>
                 {showsPrices() ? (
-                  <p className="whitespace-nowrap font-serif text-brand-brown">
+                  <p className="whitespace-nowrap font-serif text-brand-brown max-[359px]:whitespace-normal">
                     <span className="text-sm font-semibold">{t('intro.pkg.from')} </span>
-                    <span className="text-2xl font-bold sm:text-4xl">{packagePlans[0].pricePerM2}</span>
+                    <span className="text-2xl font-bold max-[359px]:text-xl sm:text-4xl">{packagePlans[0].pricePerM2}</span>
                     <span className="text-sm font-semibold"> / m²</span>
                   </p>
                 ) : (
-                  <p className="font-serif text-2xl font-bold leading-tight text-brand-brown sm:text-3xl">
+                  // Duga reč („povpraševanje") na telefonu ne staje u karticu u punoj veličini
+                  <p
+                    className={`font-serif font-bold leading-tight text-brand-brown sm:text-3xl ${
+                      /\S{11,}/.test(t('price.onRequestLong')) ? 'text-[17px]' : 'text-2xl max-[359px]:text-[19px]'
+                    }`}
+                  >
                     {t('price.onRequestLong')}
                   </p>
                 )}
@@ -371,7 +377,7 @@ export default function Introduce() {
                     </li>
                   ))}
                 </ul>
-                <p className="mt-3 text-[11px] font-bold uppercase tracking-[0.14em] text-brand-brown/60 underline-offset-4 group-hover/pkg:underline">
+                <p className="mt-3 text-[11px] font-bold uppercase tracking-[0.14em] text-brand-brown/60 underline-offset-4 group-hover/pkg:underline hyphens-auto [overflow-wrap:anywhere] max-[359px]:tracking-[0.06em]">
                   {t('intro.pkg.cta')}
                 </p>
               </div>
@@ -394,7 +400,7 @@ export default function Introduce() {
                   whileInView={{ opacity: 1, scale: 1 }}
                   viewport={{ once: true }}
                   transition={{ duration: 0.45, delay: 0.25 + i * 0.08, ease: softEase }}
-                  className="flex items-center gap-2 rounded-xl bg-white/60 px-2.5 py-2 text-[12px] font-semibold leading-tight text-brand-brown shadow-[inset_0_0_0_1px_rgba(107,66,38,0.08)] sm:text-[13px]"
+                  className="flex min-w-0 items-center gap-2 rounded-xl bg-white/60 px-2.5 py-2 text-[12px] font-semibold leading-tight text-brand-brown shadow-[inset_0_0_0_1px_rgba(107,66,38,0.08)] hyphens-auto [overflow-wrap:anywhere] sm:text-[13px]"
                 >
                   <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-brand-brown text-brand-cream">
                     <Check className="h-3 w-3" strokeWidth={3} />

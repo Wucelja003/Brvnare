@@ -301,9 +301,10 @@ export default function PackagesPage() {
           </div>
           <ul className="grid grid-cols-2 gap-3">
             {ownProject.map(({ label, Icon }) => (
+              // Na telefonu ikonica ide iznad reči, da i duže reči („Elképzelés", „Skitseforslag") stanu
               <li
                 key={label}
-                className="flex items-center gap-3 rounded-2xl border border-brand-cream/15 bg-brand-cream/[0.07] px-4 py-4 text-sm font-semibold text-brand-cream"
+                className="flex min-w-0 flex-col items-start gap-2.5 rounded-2xl border border-brand-cream/15 bg-brand-cream/[0.07] px-4 py-4 text-sm font-semibold text-brand-cream hyphens-auto [overflow-wrap:anywhere] sm:flex-row sm:items-center sm:gap-3"
               >
                 <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-brand-cream/15">
                   <Icon className="h-[18px] w-[18px]" />
@@ -382,7 +383,10 @@ export default function PackagesPage() {
 
             <div className="mt-7 flex flex-wrap items-end gap-x-2 gap-y-1">
               <span
-                className={`whitespace-nowrap text-4xl font-bold leading-none ${
+                className={`font-bold leading-none ${
+                  // „Na upit" je na nekim jezicima dugačko i mora da stane u karticu
+                  showsPrices() ? 'whitespace-nowrap text-4xl' : 'text-3xl'
+                } ${
                   plan.highlight ? 'text-brand-cream' : 'text-brand-brown'
                 }`}
               >

@@ -54,12 +54,17 @@ function Check() {
 
 function Spec({ Icon, value, label }: { Icon: () => ReactNode; value: string; label: string }) {
   return (
-    <div className="flex flex-col items-center gap-1.5 rounded-2xl bg-brand-brown/[0.06] px-2 py-3 text-center">
+    <div className="flex flex-col items-center gap-1.5 rounded-2xl bg-brand-brown/[0.06] px-1 py-3 text-center sm:px-2">
       <span className="text-brand-brown/70">
         <Icon />
       </span>
       <span className="text-sm font-bold leading-none text-brand-brown">{value}</span>
-      <span className="text-[9px] font-bold uppercase tracking-[0.14em] text-brand-brown/45">
+      {/* Duga reč („Alapterület", „Dormitoare") na telefonu bez proreda između slova, da stane u polje */}
+      <span
+        className={`font-bold uppercase text-brand-brown/45 sm:text-[9px] sm:tracking-[0.14em] ${
+          label.length >= 11 ? 'text-[8px] tracking-normal' : label.length >= 10 ? 'text-[9px] tracking-normal' : 'text-[9px] tracking-[0.08em]'
+        }`}
+      >
         {label}
       </span>
     </div>
@@ -191,7 +196,8 @@ export default function HouseModelCard({ model, index }: { model: HouseModel; in
 
       {/* Specifikacija i sadržaj */}
       <div className="flex flex-1 flex-col px-4 pb-4 pt-6 sm:px-5">
-        <div className="grid grid-cols-4 gap-2">
+        {/* Na vrlo uskom telefonu (ispod 360 px) polja idu dva po dva, da duge reči stanu */}
+        <div className="grid grid-cols-4 gap-2 max-[359px]:grid-cols-2">
           <Spec Icon={AreaIcon} value={`${model.area} m²`} label={t('model.area')} />
           <Spec Icon={BedIcon} value={String(model.bedrooms)} label={model.bedrooms === 1 ? t('model.room') : t('model.rooms')} />
           <Spec Icon={BathIcon} value={String(model.bathrooms)} label={model.bathrooms === 1 ? t('model.bathroom') : t('model.bathrooms')} />
@@ -241,11 +247,14 @@ export default function HouseModelCard({ model, index }: { model: HouseModel; in
               {t('model.compare')}
             </Link>
           </div>
-          <div className="mt-3 grid grid-cols-3 gap-2">
+          {/* „Na upit" je duže od cene — na telefonu paketi idu jedan ispod drugog */}
+          <div className={`mt-3 grid gap-2 ${showsPrices() ? 'grid-cols-3' : 'sm:grid-cols-3'}`}>
             {estimates.map(({ plan, total }) => (
               <div
                 key={plan.id}
                 className={`rounded-2xl px-3 py-2.5 ${
+                  showsPrices() ? '' : 'flex items-baseline justify-between gap-3 sm:block'
+                } ${
                   plan.highlight
                     ? 'bg-brand-brown text-brand-cream'
                     : 'bg-brand-brown/[0.06] text-brand-brown'
@@ -254,7 +263,7 @@ export default function HouseModelCard({ model, index }: { model: HouseModel; in
                 <div className="text-[9px] font-bold uppercase tracking-[0.16em] opacity-70">
                   {plan.name}
                 </div>
-                <div className="mt-1 text-[15px] font-bold leading-none tabular-nums sm:text-base">
+                <div className={`text-[15px] font-bold leading-none tabular-nums sm:text-base ${showsPrices() ? 'mt-1' : 'sm:mt-1'}`}>
                   {showsPrices() ? `${total} €` : plan.pricePerM2}
                 </div>
               </div>

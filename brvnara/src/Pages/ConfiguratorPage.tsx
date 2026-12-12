@@ -277,7 +277,7 @@ export default function ConfiguratorPage() {
             </button>
           )}
           <div className="min-w-0 flex-1">
-            <div className="truncate text-[10px] font-bold uppercase tracking-[0.18em] text-brand-cream/55">
+            <div className="truncate text-[10px] font-bold uppercase tracking-[0.12em] text-brand-cream/55">
               {state.area} m² · {plan.name}
               {!state.packageId && ` (${t('about.from')})`}
             </div>
