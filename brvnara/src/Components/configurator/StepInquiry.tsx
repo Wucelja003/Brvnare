@@ -78,10 +78,11 @@ export default function StepInquiry({
       {/* Rezime izbora */}
       <dl className="mt-8 divide-y divide-brand-brown/10 rounded-[24px] border border-brand-brown/12 bg-[#faf6ec]/80 px-5">
         {summary.map((r) => (
-          <div key={r.k} className="flex items-center justify-between gap-4 py-3.5">
+          // Kad naziv i vrednost ne staju u jedan red, vrednost prelazi ispod — cena se nikad ne skraćuje
+          <div key={r.k} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 py-3.5">
             <dt className="text-[11px] font-bold uppercase tracking-[0.16em] text-brand-brown/55">{r.k}</dt>
-            <dd className="flex min-w-0 items-center gap-3 text-right text-sm font-semibold text-brand-brown">
-              <span className="truncate">{r.v}</span>
+            <dd className="ml-auto flex min-w-0 max-w-full items-center gap-3 text-right text-sm font-semibold text-brand-brown">
+              <span className="line-clamp-2 [overflow-wrap:anywhere]">{r.v}</span>
               <button
                 type="button"
                 onClick={() => onGo(r.step)}

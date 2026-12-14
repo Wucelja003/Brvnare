@@ -149,7 +149,7 @@ function StepCard({
     <div className={stacked ? 'sticky top-28 flex h-[82svh] items-start' : 'mb-5 last:mb-0'}>
       <motion.article
         style={stacked ? (reduce ? { top: index * 22 } : { top: index * 22, scale }) : undefined}
-        className={`relative grid w-full origin-top overflow-hidden rounded-[34px] border shadow-[0_-26px_60px_-36px_rgba(53,71,51,0.45),0_44px_90px_-52px_rgba(53,71,51,0.7)] lg:h-[min(calc(100svh-180px),580px)] lg:grid-cols-[1fr_1.05fr] ${
+        className={`relative grid w-full grid-cols-[minmax(0,1fr)] origin-top overflow-hidden rounded-[34px] border shadow-[0_-26px_60px_-36px_rgba(53,71,51,0.45),0_44px_90px_-52px_rgba(53,71,51,0.7)] lg:h-[min(calc(100svh-180px),580px)] lg:grid-cols-[1fr_1.05fr] ${
           last
             ? 'border-[#4a2d19] bg-brand-brown text-brand-cream'
             : 'border-brand-brown/12 bg-[#faf6ec] text-brand-brown'
@@ -177,8 +177,9 @@ function StepCard({
               </span>
             </div>
             <div className="flex flex-col items-end gap-2">
-              <span className={`inline-flex items-center gap-2 rounded-full py-1 pl-1 pr-3 text-[10px] font-bold uppercase tracking-[0.16em] ${tone.chip}`}>
-                <span className={`grid h-6 w-6 place-items-center rounded-full ${tone.icon}`}>
+              {/* Na vrlo uskom telefonu duga faza („Przygotowanie") staje samo bez ikone */}
+              <span className={`inline-flex items-center gap-2 rounded-full py-1 pl-1 pr-3 text-[10px] font-bold uppercase tracking-[0.16em] max-[359px]:py-1.5 max-[359px]:pl-3 max-[359px]:tracking-[0.06em] ${tone.chip}`}>
+                <span className={`grid h-6 w-6 place-items-center rounded-full max-[359px]:hidden ${tone.icon}`}>
                   <step.Icon className="h-3.5 w-3.5" />
                 </span>
                 {t(`process.phase.${step.phase}`)}

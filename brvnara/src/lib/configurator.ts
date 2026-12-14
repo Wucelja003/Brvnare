@@ -1,4 +1,4 @@
-import { numberLocale } from '../i18n/translations'
+import { euro, numberLocale } from '../i18n/translations'
 import { onRequestLabel, showsPrices } from './pricing'
 import { packagePlans, type PackagePlan } from '../data/packages'
 import { houseModels, type HouseModel } from '../data/houseModels'
@@ -60,7 +60,7 @@ export const clampArea = (v: number) =>
 /** Informativna cena: kvadratura × cena paketa po m² */
 export const priceFor = (area: number, plan: PackagePlan) => area * plan.priceValue
 
-export const formatEur = (n: number) => `${Math.round(n).toLocaleString(numberLocale())} €`
+export const formatEur = (n: number) => euro(Math.round(n).toLocaleString(numberLocale()))
 
 /** Informativna cena kao tekst — ili „Na upit" ako za zemlju nema cena */
 export const estimateLabel = (area: number, plan: PackagePlan) =>

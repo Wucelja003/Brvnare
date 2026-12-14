@@ -319,7 +319,11 @@ export default function Introduce() {
                 </span>
               </div>
               {/* Duga reč („calendaristice") na uskom telefonu se rastavlja na kraju reda */}
-              <p className="mt-1 text-[11px] font-bold uppercase tracking-[0.18em] text-brand-cream/75 hyphens-auto [overflow-wrap:anywhere] max-[359px]:tracking-[0.06em]">
+              <p
+                className={`mt-1 text-[11px] font-bold uppercase text-brand-cream/75 hyphens-auto [overflow-wrap:anywhere] max-[359px]:tracking-[0.06em] sm:tracking-[0.18em] ${
+                  /\S{12,}/.test(t('intro.days.unit')) ? 'tracking-[0.06em]' : 'tracking-[0.18em]'
+                }`}
+              >
                 {t('intro.days.unit')}
               </p>
               <DaysTimeline />

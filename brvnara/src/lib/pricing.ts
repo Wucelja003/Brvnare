@@ -1,5 +1,5 @@
 import { comparisonRows, packagePlans, type PackagePlan } from '../data/packages'
-import { numberLocale, translate } from '../i18n/translations'
+import { euro, numberLocale, translate } from '../i18n/translations'
 
 /**
  * Cene po zemljama.
@@ -20,7 +20,7 @@ export interface CountryPriceRow {
 }
 
 /** „500 €" — prikaz cene po m² */
-export const formatPricePerM2 = (n: number) => `${n.toLocaleString(numberLocale())} €`
+export const formatPricePerM2 = (n: number) => euro(n.toLocaleString(numberLocale()))
 
 let table = new Map<string, CountryPriceRow>()
 let current = 'rs'

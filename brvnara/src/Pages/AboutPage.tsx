@@ -3,7 +3,7 @@ import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
 import { useRef } from 'react'
 import { ArrowRight, ArrowUpRight, CalendarClock, Footprints, KeyRound, Layers, Wallet } from 'lucide-react'
 import { useI18n } from '../i18n/LanguageContext'
-import { percent } from '../i18n/translations'
+import { euroSign, percent } from '../i18n/translations'
 import { useCountry } from '../i18n/country'
 import { softEase } from '../lib/motion'
 import { packagePlans, priceIncluded } from '../data/packages'
@@ -37,12 +37,12 @@ export default function AboutPage() {
   const fromPrice = packagePlans[0]
 
   const facts = [
-    { Icon: CalendarClock, value: 90, suffix: '', label: t('intro.days.unit'), text: t('about.fact.days') },
+    { Icon: CalendarClock, value: 90, prefix: '', suffix: '', label: t('intro.days.unit'), text: t('about.fact.days') },
     showsPrices()
-      ? { Icon: Layers, value: fromPrice.priceValue, suffix: ' €', label: t('about.fact.perM2'), text: t('about.fact.threePackages') }
-      : { Icon: Layers, value: 3, suffix: '', label: t('about.fact.packages'), text: 'STANDARD, PREMIUM, LUX' },
-    { Icon: Footprints, value: 5, suffix: '', label: t('about.fact.steps'), text: t('about.fact.stepsText') },
-    { Icon: Wallet, value: 3, suffix: '', label: t('about.fact.payments'), text: [50, 20, 30].map((n) => percent(n)).join(' + ') },
+      ? { Icon: Layers, value: fromPrice.priceValue, prefix: euroSign().before, suffix: euroSign().after, label: t('about.fact.perM2'), text: t('about.fact.threePackages') }
+      : { Icon: Layers, value: 3, prefix: '', suffix: '', label: t('about.fact.packages'), text: 'STANDARD, PREMIUM, LUX' },
+    { Icon: Footprints, value: 5, prefix: '', suffix: '', label: t('about.fact.steps'), text: t('about.fact.stepsText') },
+    { Icon: Wallet, value: 3, prefix: '', suffix: '', label: t('about.fact.payments'), text: [50, 20, 30].map((n) => percent(n)).join(' + ') },
   ]
 
   const steps = [1, 2, 3, 4, 5].map((n) => ({
@@ -136,7 +136,8 @@ export default function AboutPage() {
               </span>
               <div className="mt-8">
                 <p className="font-serif text-4xl font-bold leading-none sm:text-5xl">
-                  {i === 1 && <span className="mr-1 text-base font-semibold opacity-70">{t('about.from')}</span>}
+                  {i === 1 && showsPrices() && <span className="mr-1 text-base font-semibold opacity-70">{t('about.from')}</span>}
+                  {f.prefix}
                   <CountUp to={f.value} />
                   {f.suffix}
                 </p>
@@ -146,7 +147,7 @@ export default function AboutPage() {
                 >
                   {f.label}
                 </p>
-                <p className={`mt-1.5 text-sm leading-snug ${i === 0 ? 'text-brand-cream/65' : 'text-brand-brown/70'}`}>{f.text}</p>
+                <p className={`mt-1.5 text-sm leading-snug max-[359px]:hyphens-auto ${i === 0 ? 'text-brand-cream/65' : 'text-brand-brown/70'}`}>{f.text}</p>
               </div>
             </motion.div>
           ))}

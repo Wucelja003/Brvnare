@@ -224,7 +224,7 @@ export default function HandoverVisual() {
                     )}
                   </span>
                   <span
-                    className={`text-[11px] leading-snug transition-colors duration-300 sm:text-[13px] ${
+                    className={`min-w-0 text-[11px] leading-snug transition-colors duration-300 hyphens-auto [overflow-wrap:anywhere] sm:text-[13px] ${
                       ok ? 'font-semibold text-brand-brown' : 'text-brand-brown/45'
                     }`}
                   >

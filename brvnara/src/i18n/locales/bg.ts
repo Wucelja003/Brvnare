@@ -200,7 +200,7 @@ const bg: Record<string, string> = {
 
   'meta.title': 'Dream of Home — дървени къщи и къщи от трупи по мярка',
   'meta.description': 'Dream of Home в сътрудничество с Jela Komerc строи дървени къщи и къщи от трупи по мярка — от проекта и 3D визуализацията до интериора и нанасянето.',
-  'price.onRequest': 'По запитване',
+  'price.onRequest': 'По запит\u00adване',
   'price.onRequestLong': 'Цена по запитване',
   'price.onRequestText': 'За Вашата държава изпращаме цената по запитване — изпратете запитване и ще получите точна оферта.',
   'delivery.eyebrow': '(03) — Доставка',

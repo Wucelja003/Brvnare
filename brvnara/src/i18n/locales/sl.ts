@@ -200,7 +200,7 @@ const sl: Record<string, string> = {
 
   'meta.title': 'Dream of Home – brunarice in lesene hiše po meri',
   'meta.description': 'Dream of Home v sodelovanju s podjetjem Jela Komerc gradi brunarice in lesene hiše po meri – od projekta in 3D-vizualizacije do notranjosti in vselitve.',
-  'price.onRequest': 'Na povpraševanje',
+  'price.onRequest': 'Na povpra\u00adše\u00advanje',
   'price.onRequestLong': 'Cena na povpraševanje',
   'price.onRequestText': 'Za vašo državo ceno sporočimo na povpraševanje – pošljite povpraševanje in prejeli boste natančno ponudbo.',
   'delivery.eyebrow': '(03) — Dostava',

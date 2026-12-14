@@ -6,7 +6,7 @@ import { packagePlans } from '../data/packages'
 import { showsPrices } from '../lib/pricing'
 import { modelCategories, type HouseModel } from '../data/houseModels'
 import { useI18n } from '../i18n/LanguageContext'
-import { numberLocale } from '../i18n/translations'
+import { euro, numberLocale } from '../i18n/translations'
 
 const icon = {
   viewBox: '0 0 24 24',
@@ -214,11 +214,11 @@ export default function HouseModelCard({ model, index }: { model: HouseModel; in
           </p>
           <ul className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2.5">
             {model.features.map((f) => (
-              <li key={f} className="flex items-center gap-2.5 text-sm text-brand-brown/85">
+              <li key={f} className="flex min-w-0 items-center gap-2.5 text-sm text-brand-brown/85 max-[359px]:gap-1.5 max-[359px]:text-[13px]">
                 <span className="grid h-4 w-4 shrink-0 place-items-center rounded-full bg-brand-brown text-brand-cream">
                   <Check />
                 </span>
-                {f}
+                <span className="min-w-0 hyphens-auto [overflow-wrap:anywhere]">{f}</span>
               </li>
             ))}
           </ul>
@@ -252,7 +252,7 @@ export default function HouseModelCard({ model, index }: { model: HouseModel; in
             {estimates.map(({ plan, total }) => (
               <div
                 key={plan.id}
-                className={`rounded-2xl px-3 py-2.5 ${
+                className={`rounded-2xl px-3 py-2.5 max-[359px]:px-2 ${
                   showsPrices() ? '' : 'flex items-baseline justify-between gap-3 sm:block'
                 } ${
                   plan.highlight
@@ -260,11 +260,11 @@ export default function HouseModelCard({ model, index }: { model: HouseModel; in
                     : 'bg-brand-brown/[0.06] text-brand-brown'
                 }`}
               >
-                <div className="text-[9px] font-bold uppercase tracking-[0.16em] opacity-70">
+                <div className="text-[9px] font-bold uppercase tracking-[0.16em] opacity-70 max-[359px]:tracking-[0.06em]">
                   {plan.name}
                 </div>
-                <div className={`text-[15px] font-bold leading-none tabular-nums sm:text-base ${showsPrices() ? 'mt-1' : 'sm:mt-1'}`}>
-                  {showsPrices() ? `${total} €` : plan.pricePerM2}
+                <div className={`text-[15px] font-bold leading-none tabular-nums max-[359px]:text-[13px] sm:text-base ${showsPrices() ? 'mt-1' : 'sm:mt-1'}`}>
+                  {showsPrices() ? euro(total) : plan.pricePerM2}
                 </div>
               </div>
             ))}
