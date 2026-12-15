@@ -1,14 +1,19 @@
 import { lazy, Suspense, useCallback, useRef, useState } from 'react'
+import { preload } from 'react-dom'
 import { motion, useInView, useReducedMotion } from 'motion/react'
 import { useI18n } from '../i18n/LanguageContext'
 import { softEase } from '../lib/motion'
 import SplitHeading from './fx/SplitHeading'
 import ErrorBoundary from './fx/ErrorBoundary'
+import { HERO_MODELS } from './hero/houseModels'
 
 // three.js scena je zaseban chunk — natpis se prikazuje odmah, kuće čim se učitaju
 const HeroScene = lazy(() => import('./hero/HeroScene'))
 
 export default function Hero() {
+  // Modeli kuća se preuzimaju uporedo sa scenom, da gradnja krene što pre
+  Object.values(HERO_MODELS).forEach((url) => preload(url, { as: 'fetch', crossOrigin: 'anonymous' }))
+
   const { t } = useI18n()
   const reduce = !!useReducedMotion()
   const ref = useRef<HTMLElement>(null)
@@ -38,7 +43,7 @@ export default function Hero() {
           className="pointer-events-none absolute inset-0"
           initial={{ opacity: 0 }}
           animate={{ opacity: loaded ? 1 : 0 }}
-          transition={{ duration: 1, ease: softEase }}
+          transition={{ duration: 0.5, ease: softEase }}
         >
           <Suspense fallback={null}>
             <HeroScene play={loaded} reduce={reduce} active={inView} onReady={onReady} />

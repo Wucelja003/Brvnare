@@ -14,7 +14,6 @@ export const LANGS: Lang[] = ['sr', 'en', 'de', 'fr', 'bg', 'cs', 'da', 'no', 's
 
 /** Jezici na koje se prevodi sa srpskog */
 export type Translated = Exclude<Lang, 'sr'>
-export const TRANSLATED = LANGS.filter((l): l is Translated => l !== 'sr')
 
 /** Naziv jezika na tom jeziku (za izbor jezika) */
 export const LANG_NAMES: Record<Lang, string> = {

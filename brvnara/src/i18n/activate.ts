@@ -1,11 +1,10 @@
-import { applyCachedTranslations, loadContent, localizeContent } from '../lib/content'
+import { loadContent, localizeContent } from '../lib/content'
 import { setPricingCountry } from '../lib/pricing'
 import type { Locale } from './locale'
 import { loadLang, setActiveLang } from './translations'
 
 /** Preuzima prevode za zemlju i jezik (pre prikaza) */
 export async function prepareLocale({ lang }: Locale) {
-  applyCachedTranslations(lang)
   await Promise.all([loadLang(lang), loadContent(lang)])
 }
 

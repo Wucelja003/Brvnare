@@ -12,7 +12,6 @@ import ConfiguratorPage from './Pages/ConfiguratorPage'
 import Contact from './Pages/Contact'
 import AboutPage from './Pages/AboutPage'
 import { refreshCatalog } from './lib/catalog'
-import { refreshContentTranslations } from './lib/content'
 import { useCountry } from './i18n/country'
 import SeoLinks from './i18n/SeoLinks'
 
@@ -35,14 +34,13 @@ const creamSilk = [
 
 /** Javni sajt: pozadina, zaglavlje, stranice i podnožje */
 function Site() {
-  // Cene, modeli i prevodi sadržaja iz baze — kada stignu, sajt se ponovo
+  // Cene i modeli iz baze — kada stignu, sajt se ponovo
   // iscrta sa novim podacima (Site se ponovo postavlja pri promeni zemlje/jezika)
   const [, setCatalogVersion] = useState(0)
   useEffect(() => {
     let alive = true
     const rerender = (changed: boolean) => alive && changed && setCatalogVersion((v) => v + 1)
     refreshCatalog().then(rerender).catch(() => {})
-    refreshContentTranslations().then(rerender).catch(() => {})
     return () => {
       alive = false
     }

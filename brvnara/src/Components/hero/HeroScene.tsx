@@ -2,6 +2,7 @@ import { Suspense, useEffect, useMemo, useRef, type MutableRefObject } from 'rea
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Environment, Lightformer, useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
+import { HERO_MODELS } from './houseModels'
 
 /**
  * Hero 3D scena: tri kuće se grade jedna pored druge.
@@ -20,14 +21,21 @@ const PHASE_OF: Record<string, 1 | 2 | 3 | 4> = {
   roof: 3, roof_boards: 3, roof_trim: 3, roof_seams: 3, annex_roof: 3, chimney: 3, solar: 3,
 }
 
-// Vremenska linija jedne kuće (sekunde od početka njene gradnje)
+/**
+ * Brzina gradnje. Vremena ispod su u „sekundama scene"; posetilac ih vidi
+ * toliko puta brže. Sa 1.8 glavna kuća je gotova za oko 2,5 s, a sve tri za
+ * oko 3 s — da se animacija završi pre nego što posetilac krene da skroluje.
+ */
+const BUILD_SPEED = 1.8
+
+// Vremenska linija jedne kuće (sekunde scene od početka njene gradnje)
 const PHASE_START = { 1: 0.55, 2: 1.2, 3: 2.0, 4: 2.7 } as const
 const STAGGER = 0.11
 const PART_DUR = 0.7
 const GHOST_IN = 0.7
 const GHOST_OUT: [number, number] = [3.6, 4.3]
 const GLOW: [number, number] = [3.6, 4.6]
-/** Faze za indikator (prati srednju kuću): granice u sekundama */
+/** Faze za indikator (prati srednju kuću): granice u sekundama scene */
 const PHASE_BOUNDS = [0.55, 1.2, 2.0, 2.7, 3.6]
 
 /**
@@ -36,20 +44,20 @@ const PHASE_BOUNDS = [0.55, 1.2, 2.0, 2.7, 3.6]
  */
 const HOUSES = [
   {
-    url: '/3dmodels/a_frame_kuca_kompletna.glb',
+    url: HERO_MODELS.main,
     start: 0,
     wide: { x: 0, z: 0, rotY: -0.08 },
     narrow: { x: 0, z: 2, rotY: -0.08 },
   },
   {
-    url: '/3dmodels/alpska_kuca.glb',
-    start: 0.8,
+    url: HERO_MODELS.left,
+    start: 0.5,
     wide: { x: -23, z: -3, rotY: 0.32 },
     narrow: { x: -8.5, z: -17, rotY: 0.5 },
   },
   {
-    url: '/3dmodels/a_frame_kuca.glb',
-    start: 1.6,
+    url: HERO_MODELS.right,
+    start: 1,
     wide: { x: 22, z: -2, rotY: -0.36 },
     narrow: { x: 8.5, z: -18, rotY: -0.5 },
   },
@@ -440,7 +448,9 @@ function BuildClock({
   }, [runId, reduce, timeRef])
 
   useFrame((_, delta) => {
-    if (play && !reduce) timeRef.current += Math.min(delta, 0.05)
+    // Ograničenje je samo za zastoj (npr. povratak na karticu) — na sporom telefonu
+    // gradnja i dalje traje isto, samo sa manje sličica
+    if (play && !reduce) timeRef.current += Math.min(delta, 0.12) * BUILD_SPEED
     const t = timeRef.current - HOUSES[0].start
     let ph = PHASE_BOUNDS.findIndex((b) => t < b)
     if (ph === -1) ph = PHASE_COUNT - 1
