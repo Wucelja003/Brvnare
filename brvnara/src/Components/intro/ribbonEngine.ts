@@ -1,4 +1,5 @@
 import {
+  CustomBlending,
   DoubleSide,
   LinearFilter,
   LinearMipmapLinearFilter,
@@ -8,10 +9,12 @@ import {
   Raycaster,
   Scene,
   ShaderMaterial,
+  SrcAlphaFactor,
   Texture,
   TextureLoader,
   Vector2,
   WebGLRenderer,
+  ZeroFactor,
 } from 'three'
 
 /**
@@ -54,8 +57,17 @@ export interface Clearance {
   y: number
 }
 
+/** Tačka kartice na ekranu (od sredine trake): `edge` od -0.5 (ka sredini) do 0.5 (ka ivici ekrana) */
+function project(path: Pick<Path, 'size' | 'x'>, s: number, edge: number, distance: number) {
+  const size = path.size(s)
+  const turn = turnAt(s)
+  const z = bendAt(s) * edge * edge * size
+  const near = distance / (distance - (edge * size * Math.sin(turn) + z * Math.cos(turn)))
+  return { x: (path.x(s) + edge * size * Math.cos(turn) - z * Math.sin(turn)) * near, y: 0.5 * size * near }
+}
+
 /** Put jednog kraka: veličina raste eksponencijalno, razmak prati vidljivu širinu kartice */
-function buildPath(half: number, big: number): Path {
+function buildPath(half: number, big: number, distance: number): Path {
   const small = clamp(big * 0.18, 34, 76)
   const size = (s: number) => small * Math.pow(big / small, s)
   // Koliki deo kartice ostaje otkriven ispod sledeće
@@ -63,7 +75,7 @@ function buildPath(half: number, big: number): Path {
   const step = (s: number) => size(s) * Math.cos(turnAt(s)) * shown(s)
 
   const N = 320
-  const LIMIT = 1.8
+  const LIMIT = 2.2
   const ds = LIMIT / N
   const sum = new Float32Array(N + 1)
   for (let i = 1; i <= N; i++) sum[i] = sum[i - 1] + step((i - 0.5) * ds) * ds
@@ -75,9 +87,9 @@ function buildPath(half: number, big: number): Path {
   const perUnit = half / at(1)
   const x = (s: number) => at(s) * perUnit
 
-  // Kartica nestaje tek kada je cela van ekrana
+  // Kartica nestaje tek kada je cela van ekrana — i njena dalja ivica, koju perspektiva vuče ka sredini
   let end = 1
-  while (end < LIMIT - 0.05 && x(end) - 0.6 * size(end) * Math.cos(turnAt(end)) < half) end += 0.02
+  while (end < LIMIT - 0.1 && project({ size, x }, end, -0.5, distance).x < half + 12) end += 0.02
   const count = Math.min(MAX_CARDS, Math.ceil(perUnit * end))
   return { count, end: count / perUnit, size, x }
 }
@@ -85,13 +97,8 @@ function buildPath(half: number, big: number): Path {
 /** Obilazi ivice kartica duž puta: x i pola visine, kako se vide na ekranu */
 function someEdge(path: Path, distance: number, test: (x: number, y: number) => boolean): boolean {
   for (let s = 0; s <= path.end; s += 0.02) {
-    const size = path.size(s)
-    const turn = turnAt(s)
     for (const edge of [-0.5, 0, 0.5]) {
-      const z = bendAt(s) * edge * edge * size
-      const near = distance / (distance - (edge * size * Math.sin(turn) + z * Math.cos(turn)))
-      const x = (path.x(s) + edge * size * Math.cos(turn) - z * Math.sin(turn)) * near
-      const y = 0.5 * size * near
+      const { x, y } = project(path, s, edge, distance)
       if (test(x, y)) return true
     }
   }
@@ -105,15 +112,15 @@ const touches = (path: Path, distance: number, clear: Clearance[]) =>
 /** Najveća traka koja ne prelazi preko teksta */
 function fitPath(half: number, height: number, distance: number, clear: Clearance[]): Path {
   let high = Math.min(height * 0.5, half * (half < 380 ? 1.02 : 0.68))
-  const largest = buildPath(half, high)
+  const largest = buildPath(half, high, distance)
   if (!touches(largest, distance, clear)) return largest
   let low = 70
   for (let i = 0; i < 9; i++) {
     const mid = (low + high) / 2
-    if (touches(buildPath(half, mid), distance, clear)) high = mid
+    if (touches(buildPath(half, mid, distance), distance, clear)) high = mid
     else low = mid
   }
-  return buildPath(half, low)
+  return buildPath(half, low, distance)
 }
 
 const VERTEX = /* glsl */ `
@@ -158,6 +165,27 @@ void main() {
   float a = card + shadow * (1.0 - card);
   vec3 rgb = (photo * card + vec3(0.165, 0.102, 0.059) * shadow * (1.0 - card)) / max(a, 0.001);
   gl_FragColor = vec4(rgb, a * uOpacity);
+}`
+
+// Uz levu i desnu ivicu ekrana cela traka se postepeno utapa u pozadinu
+const EDGE_VERTEX = /* glsl */ `
+varying vec2 vUv;
+void main() {
+  vUv = uv;
+  gl_Position = vec4(position.xy * 2.0, 0.0, 1.0);
+}`
+
+const EDGE_FRAGMENT = /* glsl */ `
+precision highp float;
+uniform float uFade;
+varying vec2 vUv;
+void main() {
+  // Sama ivica (2,5%) je prazna, da se ni senka poslednje fotografije ne vidi kao linija
+  float k = clamp((min(vUv.x, 1.0 - vUv.x) - 0.025) / uFade, 0.0, 1.0);
+  float side = k * k * k * (k * (k * 6.0 - 15.0) + 10.0);
+  // I senka se smiri pre gornje i donje ivice platna
+  float ends = 1.0 - smoothstep(0.84, 1.0, abs(vUv.y * 2.0 - 1.0));
+  gl_FragColor = vec4(0.0, 0.0, 0.0, side * ends);
 }`
 
 interface Card {
@@ -222,7 +250,26 @@ export function createRibbon({ host, stage, above, below, arms, still, onOpen }:
       cards.push({ mesh, arm, index, photo: -1, lift: 0 })
     }
 
-  let path = buildPath(600, 400)
+  // Poslednji sloj: ono što je već nacrtano množi se providnošću ivice
+  const edges = new Mesh(
+    new PlaneGeometry(1, 1),
+    new ShaderMaterial({
+      vertexShader: EDGE_VERTEX,
+      fragmentShader: EDGE_FRAGMENT,
+      transparent: true,
+      depthTest: false,
+      depthWrite: false,
+      blending: CustomBlending,
+      blendSrc: ZeroFactor,
+      blendDst: SrcAlphaFactor,
+      uniforms: { uFade: { value: 0.16 } },
+    }),
+  )
+  edges.frustumCulled = false
+  edges.renderOrder = 1000
+  scene.add(edges)
+
+  let path = buildPath(600, 400, 900)
   let width = 1
   let height = 1
   const fit = () => {
@@ -253,6 +300,7 @@ export function createRibbon({ host, stage, above, below, arms, still, onOpen }:
     height = Math.ceil(2 * tallest * 1.32)
     canvas.style.top = `${Math.round(midY - r.top - height / 2)}px`
     canvas.style.height = `${height}px`
+    edges.material.uniforms.uFade.value = clamp(width * 0.17, 58, 320) / width
     camera.position.z = distance
     camera.fov = (2 * Math.atan(height / 2 / distance) * 180) / Math.PI
     camera.aspect = width / height
@@ -283,7 +331,7 @@ export function createRibbon({ host, stage, above, below, arms, still, onOpen }:
       const map = list[card.photo]
       card.lift += ((card === hovered ? 1 : 0) - card.lift) * (1 - Math.exp(-dt * 9))
       u.uMap.value = map
-      u.uOpacity.value = map ? clamp(s / 0.07, 0, 1) : 0
+      u.uOpacity.value = map ? clamp(s / 0.07, 0, 1) * clamp((path.end * open - s) / 0.06, 0, 1) : 0
       u.uHaze.value = 0.55 * (1 - Math.min(s, 1)) ** 4
       u.uBend.value = bendAt(s)
       u.uLift.value = card.lift
@@ -439,6 +487,8 @@ export function createRibbon({ host, stage, above, below, arms, still, onOpen }:
     host.removeEventListener('click', onClick)
     host.style.cursor = ''
     geometry.dispose()
+    edges.geometry.dispose()
+    edges.material.dispose()
     cards.forEach((c) => c.mesh.material.dispose())
     textures.flat().forEach((tex) => tex?.dispose())
     renderer.dispose()
