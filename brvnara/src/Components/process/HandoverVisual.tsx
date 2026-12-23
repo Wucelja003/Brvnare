@@ -1,8 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { motion } from 'motion/react'
+import { House, Wrench, Zap } from 'lucide-react'
 import { useI18n } from '../../i18n/LanguageContext'
 import { Badge, Window } from './shared'
-import { ease, inOut, useScene } from './scene'
+import { ease, inOut, useScene, WARRANTY_YEARS } from './scene'
+
+/** Uz stavku „Garancija i servis": krov, elektroinstalacije, servis */
+const WARRANTY_ICONS = [House, Zap, Wrench]
 
 // Položaj ključaonice u kadru (%) — vrata su na 24–76% širine i 17–91% visine
 const KEYHOLE = { left: '67%', top: '57%' }
@@ -22,7 +26,7 @@ function KeyShape() {
 }
 
 /**
- * Korak 5 — Primopredaja.
+ * Korak 7 — Primopredaja.
  * Obilazak kuće se štiklira, posetilac klikne ključ, ključ se okrene u bravi,
  * vrata se otvore i kuća zasija — „Dobrodošli kući!".
  */
@@ -60,7 +64,7 @@ export default function HandoverVisual() {
     })
     later(reduce ? 0 : 700, () => setStage((st) => Math.max(st, 1)))
     // Ako posetilac ne klikne, ključ se sam okrene posle nekoliko sekundi
-    later(reduce ? 0 : 5600, unlock)
+    later(reduce ? 0 : 3600, unlock)
     return clearTimers
   }, [seen, run, reduce, unlock, clearTimers])
 
@@ -224,11 +228,32 @@ export default function HandoverVisual() {
                     )}
                   </span>
                   <span
-                    className={`min-w-0 text-[11px] leading-snug transition-colors duration-300 hyphens-auto [overflow-wrap:anywhere] sm:text-[13px] ${
+                    className={`min-w-0 text-[11px] leading-snug transition-colors duration-300 hyphens-auto [overflow-wrap:anywhere] max-[359px]:text-[10px] sm:text-[13px] ${
                       ok ? 'font-semibold text-brand-brown' : 'text-brand-brown/45'
                     }`}
                   >
                     {pt}
+                    {i === 2 && ok && (
+                      <span className="mt-1.5 flex flex-wrap gap-1 max-[359px]:hidden sm:mt-2 sm:gap-1.5" aria-hidden="true">
+                        {WARRANTY_YEARS.map((years, k) => {
+                          const Icon = WARRANTY_ICONS[k]
+                          return (
+                            <motion.span
+                              key={years}
+                              initial={reduce ? false : { opacity: 0, scale: 0.4 }}
+                              animate={{ opacity: 1, scale: 1 }}
+                              transition={{ type: 'spring', stiffness: 380, damping: 18, delay: 0.5 + k * 0.18 }}
+                              className={`inline-flex items-center gap-1 rounded-full py-0.5 pl-1.5 pr-2 text-[11px] font-bold tabular-nums sm:py-1 sm:pl-2 sm:pr-2.5 sm:text-[13px] ${
+                                k === 2 ? 'bg-brand-brown text-brand-cream' : 'bg-brand-brown/10 text-brand-brown'
+                              }`}
+                            >
+                              <Icon className="h-3 w-3 sm:h-3.5 sm:w-3.5" strokeWidth={2.2} />
+                              {years}
+                            </motion.span>
+                          )
+                        })}
+                      </span>
+                    )}
                   </span>
                 </li>
               )

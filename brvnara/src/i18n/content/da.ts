@@ -189,6 +189,7 @@ const da: Record<string, string> = {
   "Svi troškovi carine i PDV-a.": "Alle udgifter til told og moms.",
   "Smeštaj radnika tokom izvođenja radova.": "Indkvartering af håndværkere, mens arbejdet står på.",
   "Troškovi organizacije i logistike gradnje.": "Udgifter til organisering og logistik af byggeriet.",
+  "Kompletna papirologija za uknjižbu kuće u katastar, zajedno sa projektantom.": "Alt papirarbejdet med at få huset registreret i matriklen, sammen med arkitekten.",
   "Kompletna izrada i montaža brvnare.": "Komplet produktion og montage af bjælkehuset.",
   "Svi radovi i materijali predviđeni specifikacijom izabranog paketa.": "Alt arbejde og alle materialer, der fremgår af specifikationen for den valgte pakke.",
   "Završetak objekta po sistemu KLJUČ U RUKE.": "Færdiggørelse af huset NØGLEFÆRDIGT.",

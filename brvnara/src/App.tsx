@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useState } from 'react'
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import Header from './Components/Header'
 import Footer from './Components/Footer'
+import ErrorBoundary from './Components/fx/ErrorBoundary'
 import LanguageDock from './Components/LanguageDock'
 import SmoothScroll from './Components/fx/SmoothScroll'
 import Home from './Pages/Home'
@@ -51,18 +52,21 @@ function Site() {
       {/* Globalna animirana pozadina u krem tonovima */}
       <Suspense fallback={null}>
         <div className="pointer-events-none fixed inset-0 -z-10 bg-brand-cream">
-          <SilkWaves
-            colors={creamSilk}
-            speed={0.6}
-            scale={2}
-            distortion={1}
-            curve={1}
-            contrast={1}
-            brightness={1}
-            opacity={0.5}
-            frequency={1}
-            complexity={1}
-          />
+          {/* Bez WebGL-a ostaje mirna krem pozadina, a ne prazna strana */}
+          <ErrorBoundary fallback={null}>
+            <SilkWaves
+              colors={creamSilk}
+              speed={0.6}
+              scale={2}
+              distortion={1}
+              curve={1}
+              contrast={1}
+              brightness={1}
+              opacity={0.5}
+              frequency={1}
+              complexity={1}
+            />
+          </ErrorBoundary>
         </div>
       </Suspense>
 

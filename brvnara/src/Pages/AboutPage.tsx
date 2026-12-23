@@ -41,13 +41,13 @@ export default function AboutPage() {
     showsPrices()
       ? { Icon: Layers, value: fromPrice.priceValue, prefix: euroSign().before, suffix: euroSign().after, label: t('about.fact.perM2'), text: t('about.fact.threePackages') }
       : { Icon: Layers, value: 3, prefix: '', suffix: '', label: t('about.fact.packages'), text: 'STANDARD, PREMIUM, LUX' },
-    { Icon: Footprints, value: 5, prefix: '', suffix: '', label: t('about.fact.steps'), text: t('about.fact.stepsText') },
+    { Icon: Footprints, value: 7, prefix: '', suffix: '', label: t('about.fact.steps'), text: t('about.fact.stepsText') },
     { Icon: Wallet, value: 3, prefix: '', suffix: '', label: t('about.fact.payments'), text: [50, 20, 30].map((n) => percent(n)).join(' + ') },
   ]
 
-  const steps = [1, 2, 3, 4, 5].map((n) => ({
-    title: t(`process.step${n}.title`),
-    desc: t(`process.step${n}.desc`),
+  const steps = ['step0', 'step1', 'step2', 'papers', 'step3', 'step4', 'step5'].map((key) => ({
+    title: t(`process.${key}.title`),
+    desc: t(`process.${key}.desc`),
   }))
 
   return (
@@ -221,12 +221,13 @@ export default function AboutPage() {
               </span>
             </Link>
           </div>
-          <ol className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          <ol className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {steps.map((s, i) => (
               <motion.li
                 key={s.title}
                 {...reveal(i * 0.07)}
-                className="relative rounded-[22px] bg-brand-cream/[0.07] p-5 ring-1 ring-brand-cream/10"
+                // Sedmi korak popuni red do kraja
+                className="relative rounded-[22px] bg-brand-cream/[0.07] p-5 ring-1 ring-brand-cream/10 sm:last:col-span-2"
               >
                 <span className="font-serif text-3xl font-bold text-brand-cream/35">{String(i + 1).padStart(2, '0')}</span>
                 <p className="mt-3 font-semibold leading-snug">{s.title}</p>

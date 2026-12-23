@@ -14,6 +14,14 @@
   color-scheme: light;
 }
 
+/* Bez „odskoka" na vrhu i dnu — Safari bi sa stranom povukao i zaglavlje.
+   Samo miš i trackpad: na telefonu ostaje povlačenje za osvežavanje. */
+@media (hover: hover) and (pointer: fine) {
+  html {
+    overscroll-behavior-y: none;
+  }
+}
+
 body {
   margin: 0;
   font-family: var(--font-sans);

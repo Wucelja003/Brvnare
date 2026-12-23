@@ -14,7 +14,7 @@ const MAX = 200
 const STEP = 5
 
 /**
- * Korak 1 — Konsultacije.
+ * Korak 2 — Konsultacije.
  * Video poziv, kratak dogovor i okvirna cena koja se računa uživo:
  * posetilac bira paket i kvadraturu (iste cene kao u konfiguratoru).
  */

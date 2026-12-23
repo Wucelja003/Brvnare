@@ -1,7 +1,6 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
-  AnimatePresence,
   motion,
   useInView,
   useReducedMotion,
@@ -9,14 +8,22 @@ import {
   useTransform,
   type MotionValue,
 } from 'motion/react'
-import { ArrowUpRight, Check, FileUp, House, KeyRound, TriangleAlert } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ArrowUpRight, Check, FileUp, House, KeyRound, TriangleAlert } from 'lucide-react'
 import { useI18n } from '../i18n/LanguageContext'
 import { percent } from '../i18n/translations'
 import { packagePlans } from '../data/packages'
 import { showsPrices } from '../lib/pricing'
 import { softEase } from '../lib/motion'
 import CountUp from './fx/CountUp'
+import ErrorBoundary from './fx/ErrorBoundary'
 import Eyebrow from './fx/Eyebrow'
+import Lightbox from './Lightbox'
+import TreeRings from './intro/TreeRings'
+import { EXTERIOR_FULL, INTERIOR_FULL } from './intro/photos'
+import { logoMask } from './process/scene'
+
+// three.js — preuzima se tek kada se posetilac približi uvodu
+const PhotoRibbon = lazy(() => import('./intro/PhotoRibbon'))
 
 /* ---------- Naslov koji se „pali" reč po reč dok se skroluje ---------- */
 
@@ -60,13 +67,13 @@ function splitHighlight(text: string) {
 /** `*reči*` u tekstu se ističu braon kurzivom */
 function RevealHeadline({ text }: { text: string }) {
   const ref = useRef<HTMLHeadingElement>(null)
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start 88%', 'end 50%'] })
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start 92%', 'end 62%'] })
   const words = splitHighlight(text)
   const n = words.length
   return (
     <h2
       ref={ref}
-      className="max-w-5xl text-[2.15rem] font-bold leading-[1.08] tracking-tight text-brand-green sm:text-5xl lg:text-[4rem]"
+      className="max-w-[20ch] text-balance text-[2rem] font-bold leading-[1.08] tracking-tight text-brand-green sm:max-w-3xl sm:text-[2.7rem] lg:text-[3.3rem] lg:leading-[1.06]"
     >
       {words.map((w, i) => (
         <Word key={i} progress={scrollYProgress} range={[i / n, (i + 1) / n]} highlight={w.highlight}>
@@ -77,66 +84,21 @@ function RevealHeadline({ text }: { text: string }) {
   )
 }
 
-/* ---------- Kartice ---------- */
+/* ---------- Delovi table ---------- */
 
-function Tile({
-  className = '',
-  delay = 0,
-  children,
-}: {
-  className?: string
-  delay?: number
-  children: ReactNode
-}) {
-  const reduce = useReducedMotion()
+/** Mala oznaka iznad vrednosti */
+function CellLabel({ children, dark = false }: { children: string; dark?: boolean }) {
   return (
-    <motion.div
-      initial={reduce ? false : { opacity: 0, y: 34 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: '-8% 0px' }}
-      transition={{ duration: 0.8, delay, ease: softEase }}
-      className={`relative overflow-hidden rounded-[28px] ${className}`}
+    <p
+      className={`text-[10px] font-bold uppercase leading-[1.5] tracking-[0.18em] hyphens-auto [overflow-wrap:anywhere] max-[359px]:tracking-[0.08em] ${dark ? 'text-brand-cream/65' : 'text-brand-brown/60'}`}
     >
       {children}
-    </motion.div>
+    </p>
   )
 }
 
-const lightTile =
-  'border border-brand-brown/12 bg-[#faf6ec]/85 shadow-[0_26px_60px_-40px_rgba(53,71,51,0.6)] backdrop-blur-sm'
-
-/** Fotografija sa blagim paralaksom dok se skroluje i uvećanjem na hover */
-function Photo({ src, alt, position = 'center' }: { src: string; alt: string; position?: string }) {
-  const ref = useRef<HTMLDivElement>(null)
-  const reduce = useReducedMotion()
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] })
-  const y = useTransform(scrollYProgress, [0, 1], ['-7%', '7%'])
-  return (
-    <div ref={ref} className="absolute inset-0 transition-transform duration-[1.4s] ease-out group-hover:scale-[1.04]">
-      <motion.img
-        src={src}
-        alt={alt}
-        loading="lazy"
-        decoding="async"
-        style={reduce ? { objectPosition: position } : { y, scale: 1.16, objectPosition: position }}
-        className="h-full w-full object-cover"
-      />
-    </div>
-  )
-}
-
-/** Mala oznaka u uglu kartice */
-function Label({ children, dark = false }: { children: ReactNode; dark?: boolean }) {
-  return (
-    <span
-      className={`inline-flex items-center gap-2 rounded-2xl px-3 py-1.5 text-[10px] font-bold uppercase leading-[1.5] tracking-[0.14em] sm:whitespace-nowrap sm:rounded-full sm:tracking-[0.18em] ${
-        dark ? 'bg-brand-cream/12 text-brand-cream/80' : 'bg-brand-brown/[0.07] text-brand-brown/70'
-      }`}
-    >
-      {children}
-    </span>
-  )
-}
+const cornerArrow =
+  'grid h-8 w-8 shrink-0 place-items-center rounded-full bg-brand-brown text-brand-cream transition-transform duration-300 group-hover/cell:-translate-y-0.5 group-hover/cell:translate-x-0.5'
 
 /** 90 dana kao traka od 9 delova (po 10 dana) koji se pune redom */
 function DaysTimeline() {
@@ -177,24 +139,11 @@ function ProjectSwitch() {
     { own: false, label: t('intro.project.a'), Icon: House },
     { own: true, label: t('intro.project.b'), Icon: FileUp },
   ]
-  const Icon = own ? FileUp : House
 
   return (
     <div ref={ref}>
-      <div className="absolute right-5 top-5 grid h-11 w-11 place-items-center overflow-hidden rounded-xl bg-brand-brown text-brand-cream sm:right-6 sm:top-6">
-        <AnimatePresence mode="popLayout" initial={false}>
-          <motion.span
-            key={own ? 'own' : 'catalog'}
-            initial={{ y: 24, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            exit={{ y: -24, opacity: 0 }}
-            transition={{ duration: 0.45, ease: softEase }}
-          >
-            <Icon className="h-5 w-5" strokeWidth={1.8} />
-          </motion.span>
-        </AnimatePresence>
-      </div>
-      <div className="flex rounded-full bg-brand-brown/[0.07] p-1">
+      {/* Kada oba natpisa ne staju u red (duži jezici), prelaze jedan ispod drugog */}
+      <div className="flex flex-wrap rounded-[22px] bg-brand-brown/[0.07] p-1">
         {options.map((o) => (
           <button
             key={o.label}
@@ -204,7 +153,7 @@ function ProjectSwitch() {
               setManual(true)
               setOwn(o.own)
             }}
-            className={`relative flex-1 cursor-pointer rounded-full px-2 py-2 text-[11px] font-bold uppercase tracking-[0.1em] transition-colors duration-300 ${
+            className={`relative flex-auto cursor-pointer rounded-full px-2.5 py-2 text-[11px] font-bold uppercase tracking-[0.1em] transition-colors duration-300 ${
               own === o.own ? 'text-brand-cream' : 'text-brand-brown/65 hover:text-brand-brown'
             }`}
           >
@@ -215,7 +164,10 @@ function ProjectSwitch() {
                 className="absolute inset-0 rounded-full bg-brand-brown"
               />
             )}
-            <span className="relative whitespace-nowrap">{o.label}</span>
+            <span className="relative inline-flex items-center gap-1.5 whitespace-nowrap">
+              <o.Icon className="h-3.5 w-3.5 max-[359px]:hidden lg:max-xl:hidden" strokeWidth={2} aria-hidden="true" />
+              {o.label}
+            </span>
           </button>
         ))}
       </div>
@@ -233,10 +185,24 @@ const PAY = [
 
 export default function Introduce() {
   const { t } = useI18n()
-  const reduce = useReducedMotion()
-  const included = t('intro.included.items').split('|')
+  const reduce = !!useReducedMotion()
+  const stageRef = useRef<HTMLDivElement>(null)
+  const heroRef = useRef<HTMLDivElement>(null)
+  const aboveRef = useRef<HTMLDivElement>(null)
+  const belowRef = useRef<HTMLDivElement>(null)
+  const near = useInView(heroRef, { once: true, margin: '700px 0px' })
+  const [photo, setPhoto] = useState<number | null>(null)
+
+  // Papirologija za uknjižbu je takođe u ceni
+  const included = [...t('intro.included.items').split('|'), t('process.papers.title')]
   const paySteps = t('intro.pay.steps').split('|')
   const maxPrice = Math.max(...packagePlans.map((p) => p.priceValue))
+  const gallery = [
+    ...EXTERIOR_FULL.map((src) => ({ src, caption: t('intro.exterior') })),
+    ...INTERIOR_FULL.map((src) => ({ src, caption: t('intro.interior') })),
+  ]
+  // Ime partnera se u tekstu istakne, na svakom jeziku
+  const [before, after] = t('intro.body1').split('Jela Komerc')
 
   const fadeUp = (delay = 0) => ({
     initial: reduce ? false : { opacity: 0, y: 22 },
@@ -244,36 +210,97 @@ export default function Introduce() {
     viewport: { once: true, margin: '-10% 0px' },
     transition: { duration: 0.8, delay, ease: softEase },
   })
+  const pop = (x: number, delay: number) => ({
+    initial: reduce ? false : { opacity: 0, x, scale: 0.8 },
+    whileInView: { opacity: 1, x: 0, scale: 1 },
+    viewport: { once: true, margin: '0px 0px -18% 0px' },
+    transition: { duration: 0.8, delay, ease: softEase },
+  })
+  const armLabel =
+    'pointer-events-auto inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-brand-brown/12 bg-[#faf6ec]/92 px-3 text-[10px] font-bold uppercase tracking-[0.14em] text-brand-brown shadow-[0_10px_24px_-12px_rgba(42,26,15,0.7)] max-[359px]:gap-1 max-[359px]:px-2.5 max-[359px]:tracking-[0.05em] transition-colors duration-300 hover:bg-brand-brown hover:text-brand-cream sm:h-9 sm:px-4 sm:tracking-[0.18em]'
 
   return (
-    <section className="relative px-5 py-20 sm:px-8 sm:py-28">
-      <div className="mx-auto max-w-7xl">
-        {/* Zaglavlje */}
-        <Eyebrow text={t('intro.eyebrow')} />
+    <section className="relative pb-20 sm:pb-28">
+      {/* Scena: fotografije izlaze iz sredine — levo eksterijer, desno enterijer */}
+      <div
+        ref={heroRef}
+        className="relative flex flex-col items-center justify-center overflow-x-clip pb-14 pt-20 sm:pt-24 lg:min-h-[min(100svh,960px)] lg:pb-16 lg:pt-28"
+      >
+        <TreeRings stage={stageRef} above={aboveRef} below={belowRef} still={reduce} />
+        {near && (
+          <ErrorBoundary fallback={null}>
+            <Suspense fallback={null}>
+              <PhotoRibbon
+                stage={stageRef}
+                above={aboveRef}
+                below={belowRef}
+                still={reduce}
+                onOpen={(arm, i) => setPhoto(arm === 0 ? i : EXTERIOR_FULL.length + i)}
+              />
+            </Suspense>
+          </ErrorBoundary>
+        )}
 
-        <div className="mt-7">
-          <RevealHeadline text={t('intro.headline')} />
+        <div className="pointer-events-none relative z-10 flex flex-col items-center px-5 text-center">
+          <Eyebrow text={t('intro.eyebrow')} />
+          <div ref={aboveRef} className="mt-6">
+            <RevealHeadline text={t('intro.headline')} />
+          </div>
         </div>
 
-        <div className="mt-8 flex flex-col gap-7 lg:mt-10 lg:flex-row lg:items-end lg:justify-between">
-          <motion.p {...fadeUp(0.1)} className="max-w-xl text-lg leading-relaxed text-brand-brown/85">
-            {t('intro.body1')}
+        {/* Sredina trake: znak iz kog izlaze fotografije */}
+        <div
+          ref={stageRef}
+          className="pointer-events-none relative z-10 my-5 flex h-[210px] items-center justify-center gap-2 sm:my-8 sm:h-[200px] sm:gap-3 lg:my-7 lg:h-[196px]"
+        >
+          <motion.button type="button" {...pop(40, 0.35)} onClick={() => setPhoto(0)} className={armLabel}>
+            <ArrowLeft className="h-3.5 w-3.5" strokeWidth={2.2} aria-hidden="true" />
+            {t('intro.exterior')}
+          </motion.button>
+          <motion.span
+            {...pop(0, 0.1)}
+            className="relative grid h-14 w-14 shrink-0 place-items-center rounded-full bg-brand-brown shadow-[0_18px_40px_-14px_rgba(42,26,15,0.9),0_0_0_6px_rgba(250,246,236,0.9)] sm:h-[72px] sm:w-[72px]"
+            aria-hidden="true"
+          >
+            {!reduce && (
+              <motion.span
+                className="absolute inset-0 rounded-full border border-brand-brown"
+                animate={{ scale: [1, 1.9], opacity: [0.5, 0] }}
+                transition={{ duration: 2.8, repeat: Infinity, ease: 'easeOut' }}
+              />
+            )}
+            <span className="h-8 w-9 bg-brand-cream sm:h-10 sm:w-12" style={logoMask} />
+          </motion.span>
+          <motion.button
+            type="button"
+            {...pop(-40, 0.35)}
+            onClick={() => setPhoto(EXTERIOR_FULL.length)}
+            className={armLabel}
+          >
+            {t('intro.interior')}
+            <ArrowRight className="h-3.5 w-3.5" strokeWidth={2.2} aria-hidden="true" />
+          </motion.button>
+        </div>
+
+        <div ref={belowRef} className="pointer-events-none relative z-10 flex flex-col items-center px-5 text-center">
+          <motion.p {...fadeUp(0.1)} className="max-w-[30rem] text-pretty text-base leading-relaxed text-brand-brown/85 sm:text-lg">
+            {before}
+            <strong className="font-bold text-brand-brown">Jela Komerc</strong>
+            {after}
           </motion.p>
-          <motion.div {...fadeUp(0.2)} className="flex shrink-0 flex-wrap items-center gap-x-7 gap-y-4">
+          <motion.div {...fadeUp(0.2)} className="mt-7 flex flex-wrap items-center justify-center gap-x-7 gap-y-4">
             <Link
               to="/modeli"
-              className="group flex h-[52px] items-center gap-4 rounded-full bg-brand-brown pl-7 pr-2 text-[11px] font-bold uppercase tracking-[0.16em] text-brand-cream shadow-[0_18px_40px_-18px_rgba(107,66,38,0.9)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#7c4e2f]"
+              className="group pointer-events-auto flex h-[52px] items-center gap-4 rounded-full bg-brand-brown pl-7 pr-2 text-[11px] font-bold uppercase tracking-[0.16em] text-brand-cream shadow-[0_18px_40px_-18px_rgba(107,66,38,0.9)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#7c4e2f]"
             >
               {t('intro.cta')}
               <span className="grid h-9 w-9 place-items-center rounded-full bg-brand-cream text-brand-brown transition-transform duration-300 group-hover:translate-x-0.5">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4" aria-hidden="true">
-                  <path d="M5 12h13M13 6l6 6-6 6" />
-                </svg>
+                <ArrowRight className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />
               </span>
             </Link>
             <Link
               to="/proces"
-              className="group/link relative inline-flex items-center gap-2 pb-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-brand-brown"
+              className="group/link pointer-events-auto relative inline-flex items-center gap-2 pb-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-brand-brown"
             >
               {t('intro.cta2')}
               <span aria-hidden="true" className="transition-transform duration-500 group-hover/link:translate-x-1">→</span>
@@ -282,61 +309,47 @@ export default function Introduce() {
             </Link>
           </motion.div>
         </div>
+      </div>
 
-        {/* Mreža kartica */}
-        <div className="mt-12 grid grid-cols-2 gap-3 sm:gap-4 lg:mt-16 lg:grid-cols-4 lg:grid-rows-[repeat(3,minmax(232px,auto))]">
-          {/* 1 — Velika fotografija + partner */}
-          <Tile className="group col-span-2 h-[360px] bg-[#2a1a0f] sm:h-[440px] lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:h-auto">
-            <Photo src="/brvnara_photo/Photo_7.jpg" alt={t('intro.exterior')} position="50% 60%" />
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-black/25" />
-            <div className="absolute left-5 top-5 sm:left-6 sm:top-6">
-              <Label dark>Dream of Home</Label>
-            </div>
-            <div className="absolute inset-x-5 bottom-5 sm:inset-x-7 sm:bottom-7">
-              <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-brand-cream/70">
-                {t('intro.partner')}
-              </p>
-              <p className="mt-1 font-serif text-4xl font-bold leading-none text-brand-cream sm:text-5xl">Jela Komerc</p>
-            </div>
-          </Tile>
-
-          {/* 2 — Rok izrade */}
-          <Tile
-            delay={0.08}
-            className="flex min-h-[220px] flex-col justify-between border border-[#4a2d19] bg-brand-brown p-5 text-brand-cream shadow-[0_30px_70px_-40px_rgba(74,45,25,0.85)] sm:p-6 lg:col-start-3 lg:row-start-1"
-          >
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute -bottom-16 -right-16 h-48 w-48 rounded-full bg-[radial-gradient(circle,rgba(240,230,210,0.16),transparent_65%)]"
-            />
-            <div>
-              <Label dark>{t('intro.days.label')}</Label>
-            </div>
-            <div className="relative">
-              <div className="flex items-baseline gap-2">
+      {/* Tabla: rok, paketi, plaćanje, projekat i šta je uključeno */}
+      <div className="relative z-10 px-5 sm:px-8">
+        <motion.div
+          initial={reduce ? false : { opacity: 0, y: 40 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: '-8% 0px' }}
+          transition={{ duration: 0.9, ease: softEase }}
+          className="mx-auto max-w-7xl overflow-hidden rounded-[34px] border border-brand-brown/12 bg-[#faf6ec]/90 p-2.5 shadow-[0_44px_90px_-52px_rgba(53,71,51,0.7)] backdrop-blur-sm"
+        >
+          <div className="grid grid-cols-2 lg:grid-cols-4">
+            {/* 1 — Rok izrade */}
+            <div className="relative flex min-h-[230px] flex-col justify-between overflow-hidden rounded-[26px] bg-brand-brown p-5 text-brand-cream sm:p-6 lg:min-h-[264px]">
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute -bottom-16 -right-16 h-48 w-48 rounded-full bg-[radial-gradient(circle,rgba(240,230,210,0.16),transparent_65%)]"
+              />
+              <CellLabel dark>{t('intro.days.label')}</CellLabel>
+              <div className="relative">
                 <span className="font-serif text-6xl font-bold leading-none sm:text-7xl">
                   <CountUp to={90} />
                 </span>
+                {/* Duga reč („calendaristice") na uskom telefonu se rastavlja na kraju reda */}
+                <p
+                  className={`mt-1 text-[11px] font-bold uppercase text-brand-cream/75 hyphens-auto [overflow-wrap:anywhere] max-[359px]:tracking-[0.06em] sm:tracking-[0.18em] ${
+                    /\S{12,}/.test(t('intro.days.unit')) ? 'tracking-[0.06em]' : 'tracking-[0.18em]'
+                  }`}
+                >
+                  {t('intro.days.unit')}
+                </p>
+                <DaysTimeline />
+                <p className="mt-3 text-xs leading-snug text-brand-cream/65 hyphens-auto [overflow-wrap:anywhere]">{t('intro.days.text')}</p>
               </div>
-              {/* Duga reč („calendaristice") na uskom telefonu se rastavlja na kraju reda */}
-              <p
-                className={`mt-1 text-[11px] font-bold uppercase text-brand-cream/75 hyphens-auto [overflow-wrap:anywhere] max-[359px]:tracking-[0.06em] sm:tracking-[0.18em] ${
-                  /\S{12,}/.test(t('intro.days.unit')) ? 'tracking-[0.06em]' : 'tracking-[0.18em]'
-                }`}
-              >
-                {t('intro.days.unit')}
-              </p>
-              <DaysTimeline />
-              <p className="mt-3 text-xs leading-snug text-brand-cream/60 hyphens-auto [overflow-wrap:anywhere]">{t('intro.days.text')}</p>
             </div>
-          </Tile>
 
-          {/* 3 — Tri paketa */}
-          <Tile delay={0.14} className={`${lightTile} lg:col-start-4 lg:row-start-1`}>
-            <Link to="/paketi" className="group/pkg flex h-full min-h-[220px] flex-col justify-between p-5 sm:p-6">
+            {/* 2 — Tri paketa */}
+            <Link to="/paketi" className="group/cell flex min-w-0 flex-col justify-between gap-5 p-4 sm:p-6">
               <div className="flex items-start justify-between gap-2">
-                <Label>{t('intro.pkg.label')}</Label>
-                <span className="hidden h-8 w-8 place-items-center rounded-full bg-brand-brown text-brand-cream transition-transform duration-300 group-hover/pkg:-translate-y-0.5 group-hover/pkg:translate-x-0.5 sm:grid">
+                <CellLabel>{t('intro.pkg.label')}</CellLabel>
+                <span className={`${cornerArrow} max-sm:hidden`}>
                   <ArrowUpRight className="h-4 w-4" />
                 </span>
               </div>
@@ -350,8 +363,8 @@ export default function Introduce() {
                 ) : (
                   // Duga reč („povpraševanje") na telefonu ne staje u karticu u punoj veličini
                   <p
-                    className={`font-serif font-bold leading-tight text-brand-brown sm:text-3xl ${
-                      /\S{11,}/.test(t('price.onRequestLong')) ? 'text-[17px]' : 'text-2xl max-[359px]:text-[19px]'
+                    className={`font-serif font-bold leading-tight text-brand-brown sm:text-3xl lg:max-xl:text-2xl ${
+                      /\S{11,}/.test(t('price.onRequestLong')) ? 'text-[17px] max-[359px]:text-[14px]' : 'text-2xl max-[359px]:text-[19px]'
                     }`}
                   >
                     {t('price.onRequestLong')}
@@ -381,70 +394,20 @@ export default function Introduce() {
                     </li>
                   ))}
                 </ul>
-                <p className="mt-3 text-[11px] font-bold uppercase tracking-[0.14em] text-brand-brown/60 underline-offset-4 group-hover/pkg:underline hyphens-auto [overflow-wrap:anywhere] max-[359px]:tracking-[0.06em]">
+                <p className="mt-3 text-[11px] font-bold uppercase tracking-[0.14em] text-brand-brown/60 underline-offset-4 group-hover/cell:underline hyphens-auto [overflow-wrap:anywhere] max-[359px]:tracking-[0.06em]">
                   {t('intro.pkg.cta')}
                 </p>
               </div>
             </Link>
-          </Tile>
 
-          {/* 4 — Ključ u ruke: šta je uključeno */}
-          <Tile delay={0.1} className={`${lightTile} col-span-2 p-5 sm:p-7 lg:col-start-3 lg:row-start-2`}>
-            <div className="flex items-center gap-3">
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand-brown text-brand-cream">
-                <KeyRound className="h-5 w-5" strokeWidth={1.8} />
-              </span>
-              <p className="text-base font-bold leading-snug text-brand-brown sm:text-lg">{t('intro.included.title')}</p>
-            </div>
-            <ul className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-3">
-              {included.map((item, i) => (
-                <motion.li
-                  key={item}
-                  initial={reduce ? false : { opacity: 0, scale: 0.9 }}
-                  whileInView={{ opacity: 1, scale: 1 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.45, delay: 0.25 + i * 0.08, ease: softEase }}
-                  className="flex min-w-0 items-center gap-2 rounded-xl bg-white/60 px-2.5 py-2 text-[12px] font-semibold leading-tight text-brand-brown shadow-[inset_0_0_0_1px_rgba(107,66,38,0.08)] hyphens-auto [overflow-wrap:anywhere] sm:text-[13px]"
-                >
-                  <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-brand-brown text-brand-cream">
-                    <Check className="h-3 w-3" strokeWidth={3} />
-                  </span>
-                  {item}
-                </motion.li>
-              ))}
-            </ul>
-            <p className="mt-4 flex items-start gap-2 text-xs leading-snug text-brand-brown/65">
-              <TriangleAlert className="mt-px h-3.5 w-3.5 shrink-0" strokeWidth={2} />
-              {t('intro.included.note')}
-            </p>
-          </Tile>
-
-          {/* 5 — Vaš projekat ili naš model */}
-          <Tile delay={0.06} className={`${lightTile} col-span-2 sm:col-span-1 lg:col-start-1 lg:row-start-3`}>
-            <div className="flex h-full min-h-[220px] flex-col justify-between gap-5 p-5 sm:p-6">
-              <div>
-                <p className="pr-14 text-base font-bold leading-snug text-brand-brown">{t('intro.project.title')}</p>
-                <p className="mt-2 text-sm leading-relaxed text-brand-brown/70">{t('intro.project.text')}</p>
-              </div>
-              <div className="space-y-3">
-                <ProjectSwitch />
-                <Link
-                  to="/konfigurator"
-                  className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-brand-brown underline-offset-4 hover:underline"
-                >
-                  {t('intro.project.cta')}
-                  <ArrowUpRight className="h-3.5 w-3.5" />
-                </Link>
-              </div>
-            </div>
-          </Tile>
-
-          {/* 6 — Plaćanje 50 / 20 / 30 */}
-          <Tile delay={0.12} className={`${lightTile} col-span-2 sm:col-span-1 lg:col-start-2 lg:row-start-3`}>
-            <Link to="/paketi#rok" className="group/pay flex h-full min-h-[220px] flex-col justify-between gap-5 p-5 sm:p-6">
+            {/* 3 — Plaćanje 50 / 20 / 30 */}
+            <Link
+              to="/paketi#rok"
+              className="group/cell col-span-2 flex flex-col justify-between gap-5 border-t border-brand-brown/10 p-4 max-sm:mt-2.5 sm:col-span-1 sm:p-6 lg:border-l lg:border-t-0"
+            >
               <div className="flex items-start justify-between gap-2">
-                <p className="text-base font-bold leading-snug text-brand-brown">{t('intro.pay.title')}</p>
-                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-brand-brown text-brand-cream transition-transform duration-300 group-hover/pay:-translate-y-0.5 group-hover/pay:translate-x-0.5">
+                <CellLabel>{t('intro.pay.title')}</CellLabel>
+                <span className={cornerArrow}>
                   <ArrowUpRight className="h-4 w-4" />
                 </span>
               </div>
@@ -476,21 +439,62 @@ export default function Introduce() {
                 </ul>
               </div>
             </Link>
-          </Tile>
 
-          {/* 7 — Enterijer */}
-          <Tile delay={0.18} className="group col-span-2 h-[280px] bg-[#2a1a0f] sm:h-[320px] lg:col-start-3 lg:row-start-3 lg:h-auto">
-            <Photo src="/brvnara_photo/Ent_8.jpg" alt={t('intro.interior')} position="50% 55%" />
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 via-black/5 to-transparent" />
-            <div className="absolute left-5 top-5 sm:left-6 sm:top-6">
-              <Label dark>{t('intro.interior')}</Label>
+            {/* 4 — Vaš projekat ili naš model */}
+            <div className="col-span-2 flex min-w-0 flex-col justify-between gap-5 border-t border-brand-brown/10 p-4 sm:col-span-1 sm:border-l sm:p-6 lg:border-t-0">
+              <div>
+                <CellLabel>{t('intro.project.title')}</CellLabel>
+                <p className="mt-3 text-[15px] font-medium leading-relaxed text-brand-brown/85">{t('intro.project.text')}</p>
+              </div>
+              <div className="space-y-3">
+                <ProjectSwitch />
+                <Link
+                  to="/konfigurator"
+                  className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-brand-brown underline-offset-4 hover:underline"
+                >
+                  {t('intro.project.cta')}
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                </Link>
+              </div>
             </div>
-            <p className="absolute inset-x-5 bottom-5 max-w-md font-serif text-2xl font-bold leading-snug text-brand-cream sm:inset-x-7 sm:bottom-6 sm:text-[1.7rem]">
-              {t('intro.cardCaption')}
+          </div>
+
+          {/* 5 — Ključ u ruke: šta je uključeno */}
+          <div className="mt-2.5 rounded-[26px] bg-brand-brown/[0.06] p-4 sm:p-6">
+            <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:gap-7">
+              <div className="flex shrink-0 items-center gap-3">
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand-brown text-brand-cream">
+                  <KeyRound className="h-5 w-5" strokeWidth={1.8} />
+                </span>
+                <p className="text-base font-bold leading-snug text-brand-brown xl:max-w-[11.5rem]">{t('intro.included.title')}</p>
+              </div>
+              <ul className="grid flex-1 grid-cols-2 gap-x-3 gap-y-2.5 sm:grid-cols-3 xl:flex xl:flex-wrap xl:gap-x-6">
+                {included.map((item, i) => (
+                  <motion.li
+                    key={item}
+                    initial={reduce ? false : { opacity: 0, y: 8 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.45, delay: 0.2 + i * 0.07, ease: softEase }}
+                    className="flex min-w-0 items-center gap-2 text-[13px] font-semibold leading-tight text-brand-brown hyphens-auto [overflow-wrap:anywhere] sm:text-sm"
+                  >
+                    <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-brand-brown text-brand-cream">
+                      <Check className="h-3 w-3" strokeWidth={3} />
+                    </span>
+                    {item}
+                  </motion.li>
+                ))}
+              </ul>
+            </div>
+            <p className="mt-4 flex items-start gap-2 border-t border-brand-brown/10 pt-3.5 text-xs leading-snug text-brand-brown/70">
+              <TriangleAlert className="mt-px h-3.5 w-3.5 shrink-0" strokeWidth={2} />
+              {t('intro.included.note')}
             </p>
-          </Tile>
-        </div>
+          </div>
+        </motion.div>
       </div>
+
+      <Lightbox images={gallery} index={photo} onIndex={setPhoto} onClose={() => setPhoto(null)} />
     </section>
   )
 }

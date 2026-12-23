@@ -173,7 +173,7 @@ function RoomAfter({ gid, night }: { gid: string; night: boolean }) {
 }
 
 /**
- * Korak 4 — Enterijer i završni radovi.
+ * Korak 6 — Enterijer i završni radovi.
  * Pre / posle: posetilac prevlači razdelnik preko sobe i pali svetlo.
  */
 export default function InteriorVisual() {

@@ -189,6 +189,7 @@ const hu: Record<string, string> = {
   "Svi troškovi carine i PDV-a.": "A vám és az áfa minden költségét.",
   "Smeštaj radnika tokom izvođenja radova.": "A munkások szállását a munkák idejére.",
   "Troškovi organizacije i logistike gradnje.": "Az építés szervezésének és logisztikájának költségeit.",
+  "Kompletna papirologija za uknjižbu kuće u katastar, zajedno sa projektantom.": "A ház földhivatali bejegyzésének teljes ügyintézése, a tervezővel együtt.",
   "Kompletna izrada i montaža brvnare.": "A rönkház teljes gyártását és szerelését.",
   "Svi radovi i materijali predviđeni specifikacijom izabranog paketa.": "A választott csomag specifikációjában szereplő összes munkát és anyagot.",
   "Završetak objekta po sistemu KLJUČ U RUKE.": "Az épület KULCSRAKÉSZ befejezését.",

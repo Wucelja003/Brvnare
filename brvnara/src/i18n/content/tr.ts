@@ -189,6 +189,7 @@ const tr: Record<string, string> = {
   "Svi troškovi carine i PDV-a.": "Tüm gümrük ve KDV masrafları.",
   "Smeštaj radnika tokom izvođenja radova.": "İşler süresince işçilerin konaklaması.",
   "Troškovi organizacije i logistike gradnje.": "Yapımın organizasyon ve lojistik masrafları.",
+  "Kompletna papirologija za uknjižbu kuće u katastar, zajedno sa projektantom.": "Evin kadastro kaydı için gereken tüm evrak işleri, proje mimarıyla birlikte.",
   "Kompletna izrada i montaža brvnare.": "Kütük evin eksiksiz üretimi ve montajı.",
   "Svi radovi i materijali predviđeni specifikacijom izabranog paketa.": "Seçilen paketin özelliklerinde öngörülen tüm işler ve malzemeler.",
   "Završetak objekta po sistemu KLJUČ U RUKE.": "Yapının ANAHTAR TESLİM tamamlanması.",

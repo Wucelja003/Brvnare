@@ -72,6 +72,14 @@ export const countries: Country[] = ROWS.map(([code, sr, en, de, fr, bg, cs, da,
   translated: langs.some((l) => l !== 'en'),
 }))
 
+/** Pozivni broj zemlje (za primer telefona u upitniku) */
+export const DIAL: Record<string, string> = {
+  rs: '+381', ba: '+387', hr: '+385', si: '+386', at: '+43', ch: '+41', de: '+49', lu: '+352',
+  gr: '+30', bg: '+359', ro: '+40', tr: '+90', hu: '+36', sk: '+421', cz: '+420', it: '+39',
+  pl: '+48', ee: '+372', lv: '+371', lt: '+370', dk: '+45', nl: '+31', be: '+32', fr: '+33',
+  es: '+34', no: '+47', fi: '+358', se: '+46',
+}
+
 export const getCountry = (code: string | null | undefined) =>
   countries.find((c) => c.code === code) ?? countries[0]
 

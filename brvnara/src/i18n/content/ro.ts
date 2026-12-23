@@ -189,6 +189,7 @@ const ro: Record<string, string> = {
   "Svi troškovi carine i PDV-a.": "Toate costurile cu vama și TVA.",
   "Smeštaj radnika tokom izvođenja radova.": "Cazarea muncitorilor pe durata lucrărilor.",
   "Troškovi organizacije i logistike gradnje.": "Costurile de organizare și logistică a construcției.",
+  "Kompletna papirologija za uknjižbu kuće u katastar, zajedno sa projektantom.": "Toate actele pentru înscrierea casei în cadastru, împreună cu proiectantul.",
   "Kompletna izrada i montaža brvnare.": "Execuția și montajul complet al casei din bârne.",
   "Svi radovi i materijali predviđeni specifikacijom izabranog paketa.": "Toate lucrările și materialele prevăzute în specificația pachetului ales.",
   "Završetak objekta po sistemu KLJUČ U RUKE.": "Finalizarea construcției LA CHEIE.",

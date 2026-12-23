@@ -189,6 +189,7 @@ const et: Record<string, string> = {
   "Svi troškovi carine i PDV-a.": "Kõik tolli- ja käibemaksukulud.",
   "Smeštaj radnika tokom izvođenja radova.": "Töötajate majutus tööde ajal.",
   "Troškovi organizacije i logistike gradnje.": "Ehituse korralduse ja logistika kulud.",
+  "Kompletna papirologija za uknjižbu kuće u katastar, zajedno sa projektantom.": "Kogu paberimajandus maja kandmiseks katastrisse, koos projekteerijaga.",
   "Kompletna izrada i montaža brvnare.": "Palkmaja täielik valmis\u00adtamine ja paigaldus.",
   "Svi radovi i materijali predviđeni specifikacijom izabranog paketa.": "Kõik valitud paketi spetsifikatsioonis ette nähtud tööd ja materjalid.",
   "Završetak objekta po sistemu KLJUČ U RUKE.": "Maja valmimine VÕTMED KÄTTE.",

@@ -189,6 +189,7 @@ const bg: Record<string, string> = {
   "Svi troškovi carine i PDV-a.": "Всички разходи за мито и ДДС.",
   "Smeštaj radnika tokom izvođenja radova.": "Настаняване на работниците по време на строежа.",
   "Troškovi organizacije i logistike gradnje.": "Разходи за организация и логистика на строежа.",
+  "Kompletna papirologija za uknjižbu kuće u katastar, zajedno sa projektantom.": "Всички документи за вписването на къщата в кадастъра, заедно с проектанта.",
   "Kompletna izrada i montaža brvnare.": "Цялостна изработка и монтаж на дървената къща.",
   "Svi radovi i materijali predviđeni specifikacijom izabranog paketa.": "Всички дейности и материали, предвидени в спецификацията на избрания пакет.",
   "Završetak objekta po sistemu KLJUČ U RUKE.": "Завършване на къщата ДО КЛЮЧ.",

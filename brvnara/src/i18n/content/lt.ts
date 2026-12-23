@@ -189,6 +189,7 @@ const lt: Record<string, string> = {
   "Svi troškovi carine i PDV-a.": "Visos muito ir PVM išlaidos.",
   "Smeštaj radnika tokom izvođenja radova.": "Darbininkų apgyven\u00addinimas darbų metu.",
   "Troškovi organizacije i logistike gradnje.": "Statybos organizavimo ir logistikos išlaidos.",
+  "Kompletna papirologija za uknjižbu kuće u katastar, zajedno sa projektantom.": "Visi dokumentai namo registracijai kadastre, kartu su projektuotoju.",
   "Kompletna izrada i montaža brvnare.": "Visa rąstinio namo gamyba ir monta\u00advimas.",
   "Svi radovi i materijali predviđeni specifikacijom izabranog paketa.": "Visi pasirinkto paketo specifikacijoje numatyti darbai ir medžiagos.",
   "Završetak objekta po sistemu KLJUČ U RUKE.": "Namo užbaigimas IKI RAKTO.",

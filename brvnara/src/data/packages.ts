@@ -444,6 +444,7 @@ export const priceIncluded = {
     'Svi troškovi carine i PDV-a.',
     'Smeštaj radnika tokom izvođenja radova.',
     'Troškovi organizacije i logistike gradnje.',
+    'Kompletna papirologija za uknjižbu kuće u katastar, zajedno sa projektantom.',
     'Kompletna izrada i montaža brvnare.',
     'Svi radovi i materijali predviđeni specifikacijom izabranog paketa.',
     'Završetak objekta po sistemu KLJUČ U RUKE.',

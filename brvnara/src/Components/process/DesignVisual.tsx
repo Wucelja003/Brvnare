@@ -180,7 +180,7 @@ function House3D({ gid }: { gid: string }) {
 }
 
 /**
- * Korak 2 — Projektovanje.
+ * Korak 3 — Projektovanje.
  * Nacrt se iscrtava zid po zid, prostorije se mogu kliknuti, a zatim se
  * renderuje 3D prikaz iste kuće (posetilac sam prebacuje 2D / 3D).
  */

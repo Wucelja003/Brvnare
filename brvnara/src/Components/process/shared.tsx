@@ -97,9 +97,9 @@ export function Badge({
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 6, scale: 0.96 }}
           transition={{ duration: 0.5, ease }}
-          className={`pointer-events-none absolute z-20 flex items-center gap-2 whitespace-nowrap rounded-full bg-brand-brown py-1.5 pl-1.5 pr-3.5 text-[11px] font-bold text-brand-cream shadow-[0_16px_36px_-14px_rgba(74,45,25,0.9)] ${className}`}
+          className={`pointer-events-none absolute z-20 flex items-center gap-2 whitespace-nowrap rounded-full bg-brand-brown py-1.5 pl-1.5 pr-3.5 text-[11px] font-bold text-brand-cream shadow-[0_16px_36px_-14px_rgba(74,45,25,0.9)] max-[359px]:gap-1 max-[359px]:pr-2.5 max-[359px]:text-[9px] ${className}`}
         >
-          <span className="grid h-6 w-6 place-items-center rounded-full bg-brand-cream text-brand-brown">
+          <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-brand-cream text-brand-brown max-[359px]:h-4 max-[359px]:w-4">
             <Check className="h-3.5 w-3.5" strokeWidth={3} />
           </span>
           {children}

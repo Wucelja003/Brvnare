@@ -189,6 +189,7 @@ const el: Record<string, string> = {
   "Svi troškovi carine i PDV-a.": "Όλα τα έξοδα τελωνείου και ΦΠΑ.",
   "Smeštaj radnika tokom izvođenja radova.": "Η διαμονή του συνεργείου κατά τη διάρκεια των εργασιών.",
   "Troškovi organizacije i logistike gradnje.": "Τα έξοδα οργάνωσης και logistics της κατασκευής.",
+  "Kompletna papirologija za uknjižbu kuće u katastar, zajedno sa projektantom.": "Όλα τα έγγραφα για την εγγραφή του σπιτιού στο κτηματολόγιο, μαζί με τον μελετητή.",
   "Kompletna izrada i montaža brvnare.": "Η πλήρης κατασκευή και συναρμολόγηση του σπιτιού.",
   "Svi radovi i materijali predviđeni specifikacijom izabranog paketa.": "Όλες οι εργασίες και τα υλικά που προβλέπουν οι προδιαγραφές του επιλεγμένου πακέτου.",
   "Završetak objekta po sistemu KLJUČ U RUKE.": "Η ολοκλήρωση του σπιτιού ΜΕ ΤΟ ΚΛΕΙΔΙ ΣΤΟ ΧΕΡΙ.",

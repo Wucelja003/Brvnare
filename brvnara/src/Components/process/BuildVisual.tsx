@@ -64,7 +64,7 @@ function Pop({
 }
 
 /**
- * Korak 3 — Izrada konstrukcije.
+ * Korak 5 — Izrada konstrukcije.
  * Kuća se sklapa brvno po brvno, pa krov i stolarija. Posetilac klizačem
  * sam „gradi" kuću napred-nazad.
  */

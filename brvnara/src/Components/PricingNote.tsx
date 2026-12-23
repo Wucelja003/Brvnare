@@ -8,6 +8,7 @@ import {
   ListChecks,
   Package,
   Receipt,
+  Stamp,
   TriangleAlert,
   Truck,
 } from 'lucide-react'
@@ -22,6 +23,7 @@ const ICONS: ComponentType<{ className?: string; strokeWidth?: number }>[] = [
   Receipt,
   BedDouble,
   ClipboardList,
+  Stamp,
   Hammer,
   ListChecks,
   KeyRound,
@@ -98,7 +100,7 @@ export function ImportantNote({
 
 function IncludedGrid({ dense = false }: { dense?: boolean }) {
   return (
-    <ul className={`grid gap-2.5 ${dense ? '' : 'sm:grid-cols-2 lg:grid-cols-4'}`}>
+    <ul className={`grid gap-2.5 ${dense ? '' : 'sm:grid-cols-2 sm:max-lg:[&>li:last-child]:col-span-2 lg:grid-cols-3'}`}>
       {priceIncluded.items.map((item, i) => {
         const Icon = ICONS[i] ?? ListChecks
         return (

@@ -189,6 +189,7 @@ const nl: Record<string, string> = {
   "Svi troškovi carine i PDV-a.": "Alle kosten voor douane en btw.",
   "Smeštaj radnika tokom izvođenja radova.": "Verblijf van de vakmensen tijdens de werkzaamheden.",
   "Troškovi organizacije i logistike gradnje.": "Kosten voor de organisatie en logistiek van de bouw.",
+  "Kompletna papirologija za uknjižbu kuće u katastar, zajedno sa projektantom.": "Al het papierwerk voor de inschrijving van het huis in het kadaster, samen met de ontwerper.",
   "Kompletna izrada i montaža brvnare.": "Volledige bouw en montage van het blokhuis.",
   "Svi radovi i materijali predviđeni specifikacijom izabranog paketa.": "Alle werkzaamheden en materialen uit de specificatie van het gekozen pakket.",
   "Završetak objekta po sistemu KLJUČ U RUKE.": "Oplevering van het huis, SLEUTELKLAAR.",

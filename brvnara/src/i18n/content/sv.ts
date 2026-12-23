@@ -189,6 +189,7 @@ const sv: Record<string, string> = {
   "Svi troškovi carine i PDV-a.": "Alla kostnader för tull och moms.",
   "Smeštaj radnika tokom izvođenja radova.": "Boende för hantverkarna medan arbetet pågår.",
   "Troškovi organizacije i logistike gradnje.": "Kostnader för organisation och logistik kring bygget.",
+  "Kompletna papirologija za uknjižbu kuće u katastar, zajedno sa projektantom.": "Allt pappersarbete för att registrera huset i fastighetsregistret, tillsammans med arkitekten.",
   "Kompletna izrada i montaža brvnare.": "Komplett tillverkning och montering av timmerhuset.",
   "Svi radovi i materijali predviđeni specifikacijom izabranog paketa.": "Allt arbete och allt material som anges i specifikationen för valt paket.",
   "Završetak objekta po sistemu KLJUČ U RUKE.": "Färdigställande av huset NYCKELFÄRDIGT.",

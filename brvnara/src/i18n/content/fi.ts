@@ -189,6 +189,7 @@ const fi: Record<string, string> = {
   "Svi troškovi carine i PDV-a.": "Kaikki tulli- ja arvonlisäverokulut.",
   "Smeštaj radnika tokom izvođenja radova.": "Työntekijöiden majoitus töiden aikana.",
   "Troškovi organizacije i logistike gradnje.": "Rakentamisen organisointi- ja logistiikkakulut.",
+  "Kompletna papirologija za uknjižbu kuće u katastar, zajedno sa projektantom.": "Kaikki paperityöt talon merkitsemiseksi kiinteistörekisteriin yhdessä suunnittelijan kanssa.",
   "Kompletna izrada i montaža brvnare.": "Hirsitalon koko valmistus ja pystytys.",
   "Svi radovi i materijali predviđeni specifikacijom izabranog paketa.": "Kaikki valitun paketin erittelyyn kuuluvat työt ja materiaalit.",
   "Završetak objekta po sistemu KLJUČ U RUKE.": "Talon valmistuminen AVAIMET KÄTEEN.",

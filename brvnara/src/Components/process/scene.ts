@@ -16,6 +16,9 @@ export const logoMask: CSSProperties = {
   WebkitMaskPosition: 'center',
 }
 
+/** Godine: garancija na krov, garancija na elektroinstalacije, besplatan servis */
+export const WARRANTY_YEARS = [5, 2, 20]
+
 /**
  * Stanje jedne mini-scene:
  * - `seen` — scena kreće kada je panel dovoljno na ekranu (samo prvi put)
