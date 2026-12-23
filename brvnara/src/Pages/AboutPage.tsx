@@ -6,7 +6,7 @@ import { useI18n } from '../i18n/LanguageContext'
 import { euroSign, percent } from '../i18n/translations'
 import { useCountry } from '../i18n/country'
 import { softEase } from '../lib/motion'
-import { packagePlans, priceIncluded } from '../data/packages'
+import { buildDeadline, packagePlans, priceIncluded } from '../data/packages'
 import { showsPrices } from '../lib/pricing'
 import { sortedCountries } from '../data/countries'
 import Flag from '../Components/Flag'
@@ -37,7 +37,7 @@ export default function AboutPage() {
   const fromPrice = packagePlans[0]
 
   const facts = [
-    { Icon: CalendarClock, value: 90, prefix: '', suffix: '', label: t('intro.days.unit'), text: t('about.fact.days') },
+    { Icon: CalendarClock, value: buildDeadline.days, prefix: '', suffix: '', label: t('intro.days.unit'), text: t('about.fact.days') },
     showsPrices()
       ? { Icon: Layers, value: fromPrice.priceValue, prefix: euroSign().before, suffix: euroSign().after, label: t('about.fact.perM2'), text: t('about.fact.threePackages') }
       : { Icon: Layers, value: 3, prefix: '', suffix: '', label: t('about.fact.packages'), text: 'STANDARD, PREMIUM, LUX' },

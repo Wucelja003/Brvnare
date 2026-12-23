@@ -416,7 +416,7 @@ export const comparisonRows: { label: string; values: [string, string, string] }
   },
   { label: 'Temeljna ploča', values: ['Nije uključena', 'Nije uključena', 'Nije uključena'] },
   { label: 'Način izgradnje', values: ['Ključ u ruke', 'Ključ u ruke', 'Ključ u ruke'] },
-  { label: 'Rok izrade', values: ['90 dana', '90 dana', '90 dana'] },
+  { label: 'Rok izrade', values: ['{days} dana', '{days} dana', '{days} dana'] },
   { label: 'Avans', values: ['50%', '50%', '50%'] },
   { label: 'Plaćanje po stavljanju pod krov', values: ['20%', '20%', '20%'] },
   { label: 'Završna uplata', values: ['30%', '30%', '30%'] },
@@ -461,8 +461,9 @@ export const priceIncluded = {
 /** Rok za izradu i završetak objekta (tekst klijenta) */
 export const buildDeadline = {
   title: 'Rok za izradu i završetak objekta',
+  /** Zavisi od zemlje (vidi `buildDays` u data/countries.ts); isti broj ulazi u {days} u tekstovima */
   days: 90,
-  lead: 'Rok za izradu i završetak brvnare iznosi 90 kalendarskih dana.',
+  lead: 'Rok za izradu i završetak brvnare iznosi {days} kalendarskih dana.',
   conditionsTitle: 'Rok počinje da teče od dana kada su ispunjena oba sledeća uslova:',
   conditions: [
     'Potpisan ugovor između naručioca i izvođača.',
@@ -511,7 +512,7 @@ export const configuratorPricing = {
   notes: [
     'Cena uključuje prevoz, carinu, PDV, smeštaj radnika, organizaciju gradnje i izradu kuće ključ u ruke.',
     'Temeljna ploča nije uračunata u cenu i obaveza je naručioca.',
-    'Rok izrade: 90 dana od potpisivanja ugovora i uplate avansa od 50%.',
+    'Rok izrade: {days} dana od potpisivanja ugovora i uplate avansa od 50%.',
     'Plaćanje: 50% + 20% + 30%.',
   ],
 }

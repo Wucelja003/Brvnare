@@ -9,7 +9,7 @@ import {
   type PackagePlan,
 } from '../data/packages'
 import { houseModels, modelCategories, type HouseModel } from '../data/houseModels'
-import { activeLanguage, localText, spacePercent, type Lang, type Translated } from '../i18n/translations'
+import { activeLanguage, deadlineDays, localText, spacePercent, withDays, type Lang, type Translated } from '../i18n/translations'
 import { applyPrices } from './pricing'
 
 /**
@@ -72,8 +72,8 @@ export async function loadContent(lang: Lang) {
 }
 
 export function translateText(text: string, lang: Lang = activeLanguage()): string {
-  if (lang === 'sr' || !text.trim()) return text
-  return spacePercent(localText(builtIn[lang]?.[text] || text), lang)
+  if (lang === 'sr' || !text.trim()) return withDays(text)
+  return withDays(spacePercent(localText(builtIn[lang]?.[text] || text), lang))
 }
 
 /** Polja koja se ne prevode (oznake, brojevi, slike, nazivi modela i paketa) */
@@ -105,7 +105,7 @@ export function localizeContent() {
   replace(comparisonRows, tr(source.comparisonRows))
   replace(priceFactors, tr(source.priceFactors))
   Object.assign(priceIncluded, tr(source.priceIncluded))
-  Object.assign(buildDeadline, tr(source.buildDeadline))
+  Object.assign(buildDeadline, tr(source.buildDeadline), { days: deadlineDays() })
   Object.assign(paymentSchedule, tr(source.paymentSchedule))
   Object.assign(configuratorPricing, tr(source.configuratorPricing))
   // Cene se upisuju posle prevoda (prevod polazi od srpskog izvora)

@@ -123,6 +123,18 @@ export function setActiveLang(lang: Lang, swiss = false) {
 
 export const activeLanguage = () => activeLang
 
+let days = 90
+
+/** Rok izrade u izabranoj zemlji — upisuje se umesto {days} u svim tekstovima */
+export function setDeadlineDays(n: number) {
+  days = n
+}
+
+export const deadlineDays = () => days
+
+/** „{days} dana" → „90 dana" ili „120 dana" */
+export const withDays = (s: string) => s.replaceAll('{days}', String(days))
+
 /**
  * Pravopis trenutnog jezika: švajcarski nemački bez „ß", a u češkom, slovačkom,
  * slovenačkom i poljskom predlozi i veznici od jednog slova („v ceně", „s krbem") ne ostaju
@@ -137,7 +149,7 @@ export function localText(s: string): string {
 
 /** Tekst po ključu na trenutnom jeziku (ili zadatom); ako prevod nedostaje — srpski */
 export function translate(key: string, lang: Lang = activeLang): string {
-  const text = dicts[lang]?.[key] ?? sr[key] ?? key
+  const text = withDays(dicts[lang]?.[key] ?? sr[key] ?? key)
   return lang === activeLang ? localText(text) : text
 }
 

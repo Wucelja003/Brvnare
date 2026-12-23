@@ -5,7 +5,7 @@ import { useI18n } from '../i18n/LanguageContext'
 
 const CONDITION_ICONS = [FileSignature, Wallet]
 
-/** Rok za izradu i završetak objekta — 90 kalendarskih dana */
+/** Rok za izradu i završetak objekta — 90 kalendarskih dana, van Balkana 120 */
 export default function BuildDeadline() {
   const { t } = useI18n()
   return (

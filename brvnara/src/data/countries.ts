@@ -72,6 +72,12 @@ export const countries: Country[] = ROWS.map(([code, sr, en, de, fr, bg, cs, da,
   translated: langs.some((l) => l !== 'en'),
 }))
 
+/** Balkan: rok izrade je 90 dana. Sve ostale zemlje, i Slovenija i Turska: 120 dana. */
+const BALKAN: ReadonlySet<string> = new Set<CountryCode>(['rs', 'ba', 'hr', 'bg', 'ro', 'gr'])
+
+/** Rok za izradu i završetak brvnare u toj zemlji (kalendarski dani) */
+export const buildDays = (code: string) => (BALKAN.has(code) ? 90 : 120)
+
 /** Pozivni broj zemlje (za primer telefona u upitniku) */
 export const DIAL: Record<string, string> = {
   rs: '+381', ba: '+387', hr: '+385', si: '+386', at: '+43', ch: '+41', de: '+49', lu: '+352',

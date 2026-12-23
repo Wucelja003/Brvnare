@@ -11,7 +11,7 @@ import {
 import { ArrowLeft, ArrowRight, ArrowUpRight, Check, FileUp, House, KeyRound, TriangleAlert } from 'lucide-react'
 import { useI18n } from '../i18n/LanguageContext'
 import { percent } from '../i18n/translations'
-import { packagePlans } from '../data/packages'
+import { buildDeadline, packagePlans } from '../data/packages'
 import { showsPrices } from '../lib/pricing'
 import { softEase } from '../lib/motion'
 import CountUp from './fx/CountUp'
@@ -100,23 +100,31 @@ function CellLabel({ children, dark = false }: { children: string; dark?: boolea
 const cornerArrow =
   'grid h-8 w-8 shrink-0 place-items-center rounded-full bg-brand-brown text-brand-cream transition-transform duration-300 group-hover/cell:-translate-y-0.5 group-hover/cell:translate-x-0.5'
 
-/** 90 dana kao traka od 9 delova (po 10 dana) koji se pune redom */
-function DaysTimeline() {
+/** Rok izrade kao traka sa po jednim delom na 10 dana; delovi se pune redom */
+function DaysTimeline({ days }: { days: number }) {
   const reduce = useReducedMotion()
+  const parts = Math.round(days / 10)
   return (
-    <div className="mt-4 flex gap-1" aria-hidden="true">
-      {Array.from({ length: 9 }, (_, i) => (
+    // Ulazak u ekran prati cela traka: deo širine 0 pregledač ume da ne primeti
+    <motion.div
+      className="mt-4 flex gap-1"
+      aria-hidden="true"
+      initial={reduce ? false : 'empty'}
+      whileInView="full"
+      viewport={{ once: true }}
+    >
+      {Array.from({ length: parts }, (_, i) => (
         <span key={i} className="relative h-1.5 flex-1 overflow-hidden rounded-full bg-brand-cream/15">
           <motion.span
             className="absolute inset-0 origin-left rounded-full bg-brand-cream"
-            initial={reduce ? false : { scaleX: 0 }}
-            whileInView={{ scaleX: 1 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.25, delay: 0.4 + i * 0.13, ease: 'easeOut' }}
+            variants={{
+              empty: { scaleX: 0 },
+              full: { scaleX: 1, transition: { duration: 0.25, delay: 0.4 + (i / parts) * 1.17, ease: 'easeOut' } },
+            }}
           />
         </span>
       ))}
-    </div>
+    </motion.div>
   )
 }
 
@@ -330,7 +338,7 @@ export default function Introduce() {
               <CellLabel dark>{t('intro.days.label')}</CellLabel>
               <div className="relative">
                 <span className="font-serif text-6xl font-bold leading-none sm:text-7xl">
-                  <CountUp to={90} />
+                  <CountUp to={buildDeadline.days} />
                 </span>
                 {/* Duga reč („calendaristice") na uskom telefonu se rastavlja na kraju reda */}
                 <p
@@ -340,7 +348,7 @@ export default function Introduce() {
                 >
                   {t('intro.days.unit')}
                 </p>
-                <DaysTimeline />
+                <DaysTimeline days={buildDeadline.days} />
                 <p className="mt-3 text-xs leading-snug text-brand-cream/65 hyphens-auto [overflow-wrap:anywhere]">{t('intro.days.text')}</p>
               </div>
             </div>
