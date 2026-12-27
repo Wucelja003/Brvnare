@@ -43,6 +43,9 @@ const sr: Record<string, string> = {
   'home.fact3': 'Enterijer po meri',
   'home.scroll': 'Skrolujte',
 
+  'mosaic.title': 'Ovako izgledaju *naše kuće*',
+  'mosaic.ask': 'Koja vam se najviše dopada?',
+  'mosaic.text': 'Kliknite na fotografiju da je pogledate izbliza ili izaberite svoju kuću među našim modelima.',
   'intro.eyebrow': '(01) — Saradnja',
   'intro.headline': 'Izaberite model, paket i kvadraturu — mi gradimo vašu brvnaru po sistemu *ključ u ruke.*',
   'intro.partner': 'U saradnji sa',

@@ -43,6 +43,9 @@ const hu: Record<string, string> = {
   'home.fact3': 'Egyedi belső tér',
   'home.scroll': 'Görgessen lefelé',
 
+  'mosaic.title': 'Így néznek ki *a házaink*',
+  'mosaic.ask': 'Melyik tetszik a legjobban?',
+  'mosaic.text': 'Kattintson egy fotóra, hogy közelről is megnézze, vagy találja meg a saját házát a modelljeink között.',
   'intro.eyebrow': '(01) — Együttműködés',
   'intro.headline': 'Válasszon modellt, csomagot és alapterületet – rönkházát *kulcsrakészen* építjük fel.',
   'intro.partner': 'Együttműködő partnerünk',

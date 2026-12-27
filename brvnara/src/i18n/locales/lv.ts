@@ -44,6 +44,9 @@ const lv: Record<string, string> = {
   'home.fact3': 'Interjers pēc pasūtījuma',
   'home.scroll': 'Ritiniet',
 
+  'mosaic.title': 'Šādas ir *mūsu mājas*',
+  'mosaic.ask': 'Kura jums patīk vislabāk?',
+  'mosaic.text': 'Noklikšķiniet uz fotoattēla, lai to aplūkotu tuvāk, vai atrodiet savu māju starp mūsu modeļiem.',
   'intro.eyebrow': '(01) — Sadarbība',
   'intro.headline': 'Izvēlieties modeli, paketi un platību – mēs uzbūvēsim jūsu guļbūvi *līdz atslēgai.*',
   'intro.partner': 'Sadarbībā ar',

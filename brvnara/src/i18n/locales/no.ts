@@ -43,6 +43,9 @@ const no: Record<string, string> = {
   'home.fact3': 'Interiør etter mål',
   'home.scroll': 'Rull ned',
 
+  'mosaic.title': 'Slik ser *husene våre* ut',
+  'mosaic.ask': 'Hvilket liker du best?',
+  'mosaic.text': 'Klikk på et bilde for å se det på nært hold, eller finn ditt hus blant modellene våre.',
   'intro.eyebrow': '(01) — Samarbeid',
   'intro.headline': 'Velg modell, pakke og areal – vi bygger tømmerhuset ditt *nøkkelferdig.*',
   'intro.partner': 'I samarbeid med',

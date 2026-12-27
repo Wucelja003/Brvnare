@@ -43,6 +43,9 @@ const sv: Record<string, string> = {
   'home.fact3': 'Måttanpassad interiör',
   'home.scroll': 'Scrolla ned',
 
+  'mosaic.title': 'Så här ser *våra hus* ut',
+  'mosaic.ask': 'Vilket tycker du bäst om?',
+  'mosaic.text': 'Klicka på ett foto för att se det på nära håll, eller hitta ditt hus bland våra modeller.',
   'intro.eyebrow': '(01) — Samarbete',
   'intro.headline': 'Välj modell, paket och yta – vi bygger ditt timmerhus *nyckelfärdigt.*',
   'intro.partner': 'I samarbete med',

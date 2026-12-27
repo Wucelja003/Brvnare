@@ -43,6 +43,9 @@ const ro: Record<string, string> = {
   'home.fact3': 'Interior la comandă',
   'home.scroll': 'Derulați în jos',
 
+  'mosaic.title': 'Așa arată *casele noastre*',
+  'mosaic.ask': 'Care vă place cel mai mult?',
+  'mosaic.text': 'Faceți clic pe o fotografie pentru a o vedea de aproape sau găsiți-vă casa printre modelele noastre.',
   'intro.eyebrow': '(01) — Colaborare',
   'intro.headline': 'Alegeți modelul, pachetul și suprafața – noi vă construim casa din bârne *la cheie.*',
   'intro.partner': 'În colaborare cu',

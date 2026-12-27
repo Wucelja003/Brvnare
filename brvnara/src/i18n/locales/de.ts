@@ -44,6 +44,9 @@ const de: Record<string, string> = {
   'home.fact3': 'Interieur nach Maß',
   'home.scroll': 'Scrollen',
 
+  'mosaic.title': 'So sehen *unsere Häuser* aus',
+  'mosaic.ask': 'Welches gefällt Ihnen am besten?',
+  'mosaic.text': 'Klicken Sie auf ein Foto, um es aus der Nähe zu sehen, oder finden Sie Ihr Haus unter unseren Modellen.',
   'intro.eyebrow': '(01) — Zusammenarbeit',
   'intro.headline': 'Sie wählen Modell, Paket und Größe — wir bauen Ihr Blockhaus *schlüsselfertig.*',
   'intro.partner': 'In Zusammenarbeit mit',

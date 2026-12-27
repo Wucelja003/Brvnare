@@ -44,6 +44,9 @@ const et: Record<string, string> = {
   'home.fact3': 'Sisustus eritellimusel',
   'home.scroll': 'Kerige',
 
+  'mosaic.title': 'Sellised on *meie majad*',
+  'mosaic.ask': 'Milline neist teile kõige rohkem meeldib?',
+  'mosaic.text': 'Klõpsake fotol, et seda lähemalt vaadata, või leidke oma maja meie mudelite seast.',
   'intro.eyebrow': '(01) — Koostöö',
   'intro.headline': 'Valige mudel, pakett ja pindala – meie ehitame teie palkmaja *võtmed kätte.*',
   'intro.partner': 'Koostöös',

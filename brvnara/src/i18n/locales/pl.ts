@@ -43,6 +43,9 @@ const pl: Record<string, string> = {
   'home.fact3': 'Wnętrza na wymiar',
   'home.scroll': 'Przewiń w dół',
 
+  'mosaic.title': 'Tak wyglądają *nasze domy*',
+  'mosaic.ask': 'Który podoba Ci się najbardziej?',
+  'mosaic.text': 'Kliknij zdjęcie, aby zobaczyć je z bliska, albo znajdź swój dom wśród naszych modeli.',
   'intro.eyebrow': '(01) — Współpraca',
   'intro.headline': 'Wybierz model, pakiet i metraż – my zbudujemy Twój dom z bali *pod klucz.*',
   'intro.partner': 'We współpracy z',

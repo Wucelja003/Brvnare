@@ -1,10 +1,9 @@
 import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useLenis } from 'lenis/react'
-import { useI18n } from '../i18n/LanguageContext'
 import Hero from '../Components/Hero'
 import Introduce from '../Components/Introduce'
-import Marquee from '../Components/fx/Marquee'
+import HouseMosaic from '../Components/HouseMosaic'
 import ProcessSection from '../Components/ProcessSection'
 import DeliveryMap from '../Components/delivery/DeliveryMap'
 import InteriorShowcase from '../Components/InteriorShowcase'
@@ -14,7 +13,6 @@ import FaqSection from '../Components/FaqSection'
 import ClosingCta from '../Components/ClosingCta'
 
 export default function Home() {
-  const { t } = useI18n()
   const { hash } = useLocation()
   const lenis = useLenis()
 
@@ -43,7 +41,8 @@ export default function Home() {
       {/* Saradnja — spolja → iznutra */}
       <Introduce />
 
-      <Marquee items={t('marquee.items').split('|')} />
+      {/* Jedna kuća preko celog ekrana → skrolom se oko nje slože i ostale */}
+      <HouseMosaic />
 
       {/* Proces (teaser) → /proces */}
       <ProcessSection viewAllHref="/proces" />

@@ -43,6 +43,9 @@ const fi: Record<string, string> = {
   'home.fact3': 'Sisustus mittojen mukaan',
   'home.scroll': 'Vieritä',
 
+  'mosaic.title': 'Tältä *talomme* näyttävät',
+  'mosaic.ask': 'Mikä miellyttää sinua eniten?',
+  'mosaic.text': 'Napsauta kuvaa nähdäksesi sen läheltä tai etsi oma talosi malliemme joukosta.',
   'intro.eyebrow': '(01) — Yhteistyö',
   'intro.headline': 'Valitse malli, paketti ja pinta-ala – me rakennamme hirsitalosi *avaimet käteen.*',
   'intro.partner': 'Yhteistyössä',

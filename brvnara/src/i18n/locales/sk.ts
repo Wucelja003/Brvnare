@@ -43,6 +43,9 @@ const sk: Record<string, string> = {
   'home.fact3': 'Interiér na mieru',
   'home.scroll': 'Posuňte nadol',
 
+  'mosaic.title': 'Takto vyzerajú *naše domy*',
+  'mosaic.ask': 'Ktorý sa vám páči najviac?',
+  'mosaic.text': 'Kliknite na fotografiu a pozrite si ju zblízka, alebo si nájdite svoj dom medzi našimi modelmi.',
   'intro.eyebrow': '(01) — Spolupráca',
   'intro.headline': 'Vyberte si model, balík a výmeru – my vám zrub postavíme *na kľúč.*',
   'intro.partner': 'V spolupráci s',

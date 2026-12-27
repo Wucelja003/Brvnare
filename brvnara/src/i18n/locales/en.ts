@@ -44,6 +44,9 @@ const en: Record<string, string> = {
   'home.fact3': 'Custom interiors',
   'home.scroll': 'Scroll',
 
+  'mosaic.title': 'This is what *our houses* look like',
+  'mosaic.ask': 'Which one do you like best?',
+  'mosaic.text': 'Click a photo to see it up close, or find your house among our models.',
   'intro.eyebrow': '(01) — Partnership',
   'intro.headline': 'Choose the model, package and size — we build your log cabin *turnkey.*',
   'intro.partner': 'In partnership with',

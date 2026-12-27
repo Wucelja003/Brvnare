@@ -44,6 +44,9 @@ const lt: Record<string, string> = {
   'home.fact3': 'Interjeras pagal užsakymą',
   'home.scroll': 'Slinkite',
 
+  'mosaic.title': 'Taip atrodo *mūsų namai*',
+  'mosaic.ask': 'Kuris jums patinka labiausiai?',
+  'mosaic.text': 'Spustelėkite nuotrauką ir apžiūrėkite ją iš arčiau arba raskite savo namą tarp mūsų modelių.',
   'intro.eyebrow': '(01) — Bendradarbiavimas',
   'intro.headline': 'Pasirinkite modelį, paketą ir plotą – mes pastatysime jūsų rąstinį namą *iki rakto.*',
   'intro.partner': 'Bendradarbiaujant su',

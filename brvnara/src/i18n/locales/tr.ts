@@ -46,6 +46,9 @@ const tr: Record<string, string> = {
   'home.fact3': 'Size özel iç mekân',
   'home.scroll': 'Aşağı kaydırın',
 
+  'mosaic.title': '*Evlerimiz* böyle görünüyor',
+  'mosaic.ask': 'En çok hangisini beğendiniz?',
+  'mosaic.text': 'Yakından görmek için bir fotoğrafa tıklayın ya da evinizi modellerimiz arasında bulun.',
   'intro.eyebrow': '(01) — İş birliği',
   'intro.headline': 'Modeli, paketi ve alanı seçin – kütük evinizi *anahtar teslim* inşa edelim.',
   'intro.partner': 'İş birliği',

@@ -43,6 +43,9 @@ const es: Record<string, string> = {
   'home.fact3': 'Interior a medida',
   'home.scroll': 'Desliza',
 
+  'mosaic.title': 'Así son *nuestras casas*',
+  'mosaic.ask': '¿Cuál te gusta más?',
+  'mosaic.text': 'Haz clic en una foto para verla de cerca o encuentra tu casa entre nuestros modelos.',
   'intro.eyebrow': '(01) — Colaboración',
   'intro.headline': 'Elige el modelo, el paquete y la superficie: nosotros construimos tu casa de troncos *llave en mano.*',
   'intro.partner': 'En colaboración con',

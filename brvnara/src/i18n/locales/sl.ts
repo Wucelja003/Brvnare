@@ -43,6 +43,9 @@ const sl: Record<string, string> = {
   'home.fact3': 'Notranjost po meri',
   'home.scroll': 'Pomaknite se navzdol',
 
+  'mosaic.title': 'Takšne so *naše hiše*',
+  'mosaic.ask': 'Katera vam je najbolj všeč?',
+  'mosaic.text': 'Kliknite na fotografijo in si jo oglejte od blizu ali poiščite svojo hišo med našimi modeli.',
   'intro.eyebrow': '(01) — Sodelovanje',
   'intro.headline': 'Izberite model, paket in površino – vašo brunarico zgradimo *na ključ.*',
   'intro.partner': 'V sodelovanju s podjetjem',

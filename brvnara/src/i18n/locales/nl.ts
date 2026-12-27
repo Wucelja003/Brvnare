@@ -43,6 +43,9 @@ const nl: Record<string, string> = {
   'home.fact3': 'Interieur op maat',
   'home.scroll': 'Scroll omlaag',
 
+  'mosaic.title': 'Zo zien *onze huizen* eruit',
+  'mosaic.ask': 'Welk huis vindt u het mooist?',
+  'mosaic.text': 'Klik op een foto om die van dichtbij te bekijken, of vind uw huis tussen onze modellen.',
   'intro.eyebrow': '(01) — Samenwerking',
   'intro.headline': 'Kies het model, het pakket en de oppervlakte – wij bouwen uw blokhuis *sleutelklaar.*',
   'intro.partner': 'In samenwerking met',

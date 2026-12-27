@@ -14,13 +14,9 @@
   color-scheme: light;
 }
 
-/* Bez „odskoka" na vrhu i dnu — Safari bi sa stranom povukao i zaglavlje.
-   Samo miš i trackpad: na telefonu ostaje povlačenje za osvežavanje. */
-@media (hover: hover) and (pointer: fine) {
-  html {
-    overscroll-behavior-y: none;
-  }
-}
+/* NE stavljati `overscroll-behavior` na html: Safari tada potpuno blokira
+   točkić običnog miša čim na strani postoji ne-pasivan `wheel` slušalac
+   (Lenis, mapa dostave). Trackpad i dalje radi, pa se greška lako previdi. */
 
 body {
   margin: 0;
